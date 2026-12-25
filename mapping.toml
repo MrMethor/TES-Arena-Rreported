@@ -411,6 +411,11 @@ field = "buttons.flags"
 at = "button_flags"
 
 [[map]]
+field = "creating.page_there"
+at = "ACD.EXE+3CC99"
+type = "u8"
+
+[[map]]
 field = "buttons.index"
 at = "button_index"
 
@@ -991,6 +996,18 @@ note = "the light tables' file the buffer holds (normal.lgt or fog.lgt), which t
 field = "sky_block"
 via = "sky_colour_segment"
 type = "u8[792]"
+
+[[present]]
+field = "page_under"
+at = "EMS#1+120000"
+type = "u8[26553]"
+note = "EMS context 12h's start (DS:1032's): the page +12BFE kept (167 x 159), which a point given puts back where the page wasn't drawn"
+
+[[present]]
+field = "arrows_under"
+at = "EMS#1+50000"
+type = "u8[576]"
+note = "EMS context 5's start: what +12C35 kept under the attributes' arrows (8 x 72), or what another screen left there since; put back where the page isn't drawn again"
 
 [[present]]
 field = "horizon_pictures"

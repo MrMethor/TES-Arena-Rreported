@@ -14,13 +14,12 @@ use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// The equipment's list (DS:1296 on): the item selected (FFh none), the first shown, which list (1, the items),
-/// DS:1299, DS:1270, DS:1272, and the entries after the items (DS:126C).
+/// DS:1270, DS:1272, and the entries after the items (DS:126C).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct List {
     pub selected: u8,
     pub top: u8,
     pub mode: u8,
-    pub closes: u8,
     pub beyond: u16,
     pub more: u16,
     /// DS:1272: the staff pieces' entry selected (`+13896`).
@@ -87,6 +86,9 @@ fn helm_block_left(leaked: &mut u32, (w, h): (u16, u16)) -> bool {
     crate::guild::heap_block_left(leaked, ((u32::from(bytes) + 0xF) >> 4) + 1)
 }
 
+/// The instructions a switch of the equipment page's list took the original (sheetspells: 0.42 s of an 8 million a
+/// second PC between the click's poll and the page copied).
+const SWITCHED: u64 = 3_400_000;
 /// A name in the program's data.
 fn page_name(at: u32) -> String {
     crate::texts::name(rrc_runtime::original::program().bytes(at, 13))
@@ -524,8 +526,18 @@ impl Arena {
         s.list.selected = 0;
         s.list.top = 0;
         self.list_marks_drawn();
+        // The page's rounds don't wait for the buttons (DS:B7C4 & 4, for the list's arrows), so the list goes on being
+        // switched while the button is held, and which it is left at is where it is let go (quirk
+        // `spellbook_flips_while_held`). Kept, a switch takes the page's drawing; fixed, it is one a click.
+        if rrc_runtime::keeps("spellbook_flips_while_held") {
+            self.drawn.push(Drawn::Stays(SWITCHED));
+        }
         let page = self.figure_page();
         self.drawn.extend(page);
+        if !rrc_runtime::keeps("spellbook_flips_while_held") {
+            self.drawn.push(Drawn::Copied);
+            self.buttons_let_go(tick);
+        }
     }
 
     /// The rows in the list shown: the items present and the entries after them (DS:129D, DS:126C), or the spells
@@ -786,7 +798,9 @@ impl Arena {
         if s.page == 0 {
             return;
         }
-        // +13020: no list closing, nothing past the items, the items' list, its first selected and shown.
+        // +13020: no list closing (DS:1299, which a level-up's page is drawn by too), nothing past the items, the items'
+        // list, its first selected and shown.
+        self.creating.page_there = 0;
         s.list = List {
             mode: 1,
             ..List::default()
@@ -989,15 +1003,11 @@ impl Arena {
         self.resting.room = selected;
         self.item_remove(index);
         self.weapon_type();
-        let closes = match &mut self.sheet {
-            Some(s) => {
-                s.list.selected = 0xFF;
-                s.list.closes
-            }
-            None => 0,
-        };
+        if let Some(s) = &mut self.sheet {
+            s.list.selected = 0xFF;
+        }
         self.buttons_let_go(tick);
-        if closes != 0 {
+        if self.creating.page_there != 0 {
             self.buttons.flags |= crate::buttons::CLOSE;
         } else {
             self.list_marks_drawn();
@@ -1066,9 +1076,7 @@ impl Arena {
     fn drop_what(&mut self, tick: &Tick) {
         self.sheet_lines_drawn(&crate::choice::text(DROP_WHAT), 1, 0xA0, 0xFE, 0xFE);
         self.buttons_let_go(tick);
-        if let Some(s) = &mut self.sheet {
-            s.list.closes = 1;
-        }
+        self.creating.page_there = 1;
         self.drawn.push(Drawn::PointerOff);
         self.enter(Screen::DropWhat);
     }
@@ -1083,9 +1091,7 @@ impl Arena {
         if self.buttons.index != 4 {
             self.list_row(tick);
         }
-        if let Some(s) = &mut self.sheet {
-            s.list.closes = 0;
-        }
+        self.creating.page_there = 0;
         self.buttons.flags &= !CLOSE;
         self.drawn.extend([Drawn::Copied, Drawn::MessagePutBack, Drawn::Copied]);
         if self.sheet.as_ref().is_some_and(|s| s.list.selected != 0xFF) {
@@ -1131,7 +1137,7 @@ impl Arena {
         let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else {
             return;
         };
-        if list.closes != 0 {
+        if self.creating.page_there != 0 {
             // +1340D: "Drop what?"'s screen: the buttons let go and it closes (+31596).
             self.buttons_let_go(tick);
             self.buttons.flags |= CLOSE;

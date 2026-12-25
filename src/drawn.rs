@@ -94,6 +94,9 @@ pub enum Drawn {
     Cleared,
     /// The buffer copied to the screen (`+09466`).
     Copied,
+    /// The screen as it is while the original drew so many instructions of what comes next, which nothing else paced
+    /// (Rrecreate D278).
+    Stays(u64),
     /// So many of the buffer's rows copied to the screen from `top` (`+094EE`), as a loop that waits for nothing does each
     /// time round (a question's scroll held): a picture, there for as long as its round's `instructions` take.
     CopiedRows {

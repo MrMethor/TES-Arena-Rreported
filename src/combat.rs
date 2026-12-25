@@ -112,6 +112,8 @@ pub struct Fighter<'a> {
     pub capture: &'a mut Option<usize>,
     /// The player's weapon broken in a blow (`Attack::broken`), for `Arena::item_breaks` after the weapon's code.
     pub broken: &'a mut Option<usize>,
+    /// DS:1299 (`creating.page_there`), the high byte of the word a blow leaves in DS:1298 (0 or 1): 0.
+    pub page_there: &'a mut u8,
     /// `missiles`, which a bow's arrow joins (its record left in `launched` for the view's lists).
     pub missiles: &'a mut Missiles,
     /// `moved_position` (x, z, y): the view's place, which an arrow flies from.
@@ -328,8 +330,8 @@ impl Fighter<'_> {
             hits += 1;
             // ACD.EXE+03B6D (an enemy, from record 15): its side check (ACD.EXE+03D17: the actor's heading against
             // the way to what its +6 links) is lost to the XOR at +03B73, which clears the carry: the attack always
-            // gets 0 at DS:1298, which nothing reads in play. The original's slip changes nothing the game does
-            // (Rrecreate D163). The hits are taken in the actors' order after the look (each looks at its own actor).
+            // gets 0 at DS:1298, which nothing reads in play, where a check that failed gave 1; and DS:1299, the
+            // word's high byte, is 0 either way. The original's slip changes nothing the game does (Rrecreate D163). The hits are taken in the actors' order after the look (each looks at its own actor).
             enemies.push(i);
         }
         for i in enemies {
@@ -402,6 +404,7 @@ impl Fighter<'_> {
             status_line: &mut *self.status_line,
             capture: &mut *self.capture,
             broken: &mut *self.broken,
+            page_there: &mut *self.page_there,
         }
     }
 

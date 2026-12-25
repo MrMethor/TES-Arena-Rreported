@@ -100,11 +100,14 @@ pub struct Attack<'a> {
     /// The player's weapon broken by the blow (`+2AB8C`'s `item_breaks`, `+2AC2B`), its slot: no longer worn here,
     /// its message and the weapon's type again for `Arena::item_breaks` after the swing.
     pub broken: &'a mut Option<usize>,
+    /// DS:1299 (`creating.page_there`), the high byte of the word a blow leaves in DS:1298 (0 or 1): 0.
+    pub page_there: &'a mut u8,
 }
 
 impl Attack<'_> {
     /// ACD.EXE+2AA10: the player attacks actor `actor` (an enemy).
     pub fn attack(&mut self, actor: usize) {
+        *self.page_there = 0;
         let data = self.actors[actor].data;
         if data % RECORD != 0 {
             unported("a defender record not at a record's start");
@@ -795,6 +798,7 @@ mod tests {
             status_line: &mut crate::Status::default(),
             capture: &mut None,
             broken: &mut None,
+            page_there: &mut 0,
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
@@ -892,6 +896,7 @@ mod tests {
             status_line: &mut crate::Status::default(),
             capture: &mut None,
             broken: &mut None,
+            page_there: &mut 0,
         }
         .kill(1, 16);
         let a = &actors[16];

@@ -261,8 +261,8 @@ impl Arena {
         let pieces = self.pieces_worn();
         self.drawn.extend(pieces);
         self.drawn.push(Drawn::Copied);
-        if !self.creating.rolled {
-            self.creating.rolled = true;
+        if self.creating.page_there == 0 {
+            self.creating.page_there = 1;
             // +12FD5: the sheet's palette; +144BD: a message box (DS:37C5) in the screen's tiles (DS:103A's).
             self.drawn
                 .push(Drawn::Palette(picture(crate::sheet_page::PALETTE)));

@@ -25,6 +25,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   as `play-live.cmd` plays the original, `arena play --ips N` for another PC. Where the original worked or waited within a
   pass the port says it: `tick.inputs.worked()` past a load or a closed screen (`devices_again`, `level_entered`),
   `worked_for` a level's stairs and a cinematic's beginning and end, `waited_for(70)` a song faded out (`stop_song`).
+- **2026-12-25, what the person found in the release b5cdf3be**, each measured in the program's window with its sound: the
+  level-up's page black (the port's fault: DS:1299, `notes/systems.md`); the intro's song a beat late (the music foretold
+  by a copy of the driver, `Live::ahead`; `SONG_LEADS`; the play begun once the sound output runs: Rrecreate D282); the
+  clicks and gaps in a speech (its parts joined, quirk `speech_gaps`, fixed where the port plays on its own; a part had
+  been lost where a pass followed in the same frame: D283); the character sheet slow to open (the black screens not held,
+  D285; the fade that is left is the game's, and `arena-settings` can leave it out); the spellbook's list shutting as the
+  button is let go (quirk `spellbook_flips_while_held`, fixed so too). Every cinematic now fades the screen it begins over
+  (`+1EE20`), which a live play hadn't. `arena-settings.exe` (Rrecreate's `settings/`, D284) sets the display, the shape, the
+  fades, the console and the bugs' switches.
 - **2026-12-25, what the person found in the release played at full speed**: the world slow, the class list lagging, a
   question's scroll dead, the music stumbling at clicks. All four were real, with every session matching (the playbook's
   "Pitfalls of a port as it is played" has each and what catches it). The world's own limit is the timer's next count

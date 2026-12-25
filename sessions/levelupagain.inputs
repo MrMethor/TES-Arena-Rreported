@@ -1,0 +1,29 @@
+# From levelup's end (tick 38: a level gained in the run, its screen's round having made DS:1299 1). Experience for the
+# next level (an edit): the message box answered (320, 80), and the attributes' page isn't drawn. The agility picked (50, 80) and
+# given the points by its arrow (84, 74), Done (30, 178). Then the character sheet (F1), Next Page (264, 185), whose
+# page makes DS:1299 0, Exit (40, 194), Done; experience for one more level (an edit): the message box answered, and the
+# page is drawn; the points to the strength, picked again (84, 50), Done.
+670000:{click 320 80}
+672400:{click 50 80}
+673000:{click 84 74}
+673600:{click 84 74}
+674200:{click 84 74}
+674800:{click 84 74}
+675400:{click 84 74}
+676000:{click 84 74}
+676600:{click 84 74}
+678000:{click 30 178}
+683000:{keydown f1}
+683300:{keyup f1}
+686000:{click 264 185}
+688500:{click 40 194}
+691000:{click 30 178}
+703000:{click 320 80}
+706000:{click 84 50}
+706600:{click 84 50}
+707200:{click 84 50}
+707800:{click 84 50}
+708400:{click 84 50}
+709000:{click 84 50}
+709600:{click 84 50}
+711000:{click 30 178}

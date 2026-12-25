@@ -751,6 +751,7 @@ impl Arena {
             status_line: &mut self.status,
             capture: &mut None,
             broken: &mut None,
+            page_there: &mut self.creating.page_there,
         }
         .kill(defender, actor);
         self.harm_played = played;

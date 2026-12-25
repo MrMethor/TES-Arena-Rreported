@@ -72,6 +72,8 @@ pub struct Creatures<'a> {
     pub interface_stale: &'a mut bool,
     /// An item a blow broke (`+2AC07`), for `item_breaks` after the actors.
     pub broken: &'a mut Option<usize>,
+    /// DS:1299 (`creating.page_there`), the high byte of the word a blow leaves in DS:1298 (0 or 1): 0.
+    pub page_there: &'a mut u8,
     /// The spells creatures cast on themselves this pass (their active record, their actor), for `spell_apply` after.
     pub self_casts: &'a mut Vec<(u16, usize)>,
     /// `missile_hit` (DS:7A44), which every actor test (`+28CE7`) writes.
@@ -760,6 +762,7 @@ impl Creatures<'_> {
 
     /// The bite (ACD.EXE+2AAE8): monster `c` attacks the player.
     fn bite(&mut self, c: usize) {
+        *self.page_there = 0;
         let blow = location(self.random);
         let attacker = self.creatures[c].clone();
         let hit = hit_roll(

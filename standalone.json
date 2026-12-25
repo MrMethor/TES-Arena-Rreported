@@ -1310,6 +1310,12 @@
       "type": "u8"
     },
     {
+      "field": "creating.page_there",
+      "offset": 248985,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "buttons.index",
       "offset": 291270,
       "size": 2,

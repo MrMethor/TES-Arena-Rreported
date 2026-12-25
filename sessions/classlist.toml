@@ -3,7 +3,7 @@ inputs = "classlist.inputs"
 seconds = 130.0
 
 [trace]
-hash = "daab9f0ca413d7488f1cac5a4f2f9580576926165ca7394ac977bb2c1926ab55"
+hash = "7e3c3f1ace084aa2e353df0fbcfe0cd3a72aa52ac9b75ad020b7a28669c79804"
 run = "43b3c3f7578dd1ccf7e3c7b886760b35c1c650716212d6a0d79f015a5cc1e8f9"
 ticks = 37
 clockwork = "0.1.0"

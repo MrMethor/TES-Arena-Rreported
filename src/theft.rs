@@ -245,7 +245,13 @@ impl Arena {
     /// with the house's people taken out, `+050B9`).
     fn guards_called(&mut self, tick: &Tick, voice: u16) {
         let name = String::from_utf8_lossy(&Arena::ds_text(voice)).into_owned();
-        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell, volume: None });
+        self.sounds.push(crate::sound::Started {
+            sound: 0xFF,
+            name,
+            cell: self.player.cell,
+            volume: None,
+            joined: false,
+        });
         self.people_gone();
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let (province, location_type) = (self.location.province, self.location.kind);
@@ -286,5 +292,7 @@ impl Arena {
             spell_timers: &mut self.spells.timers,
         }
         .guards(province, location_type, &party, gone);
+        // +14D2B: the guards' level at DS:1298, a word: DS:1299 0.
+        self.creating.page_there = 0;
     }
 }

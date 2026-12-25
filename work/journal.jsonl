@@ -22185,3 +22185,559 @@
 {"t":1798224747,"cmd":"suspects","args":["classlist"],"ok":true}
 {"t":1798224842,"cmd":"suspects","args":["questionscroll"],"ok":true}
 {"t":1798229238,"cmd":"suspects","args":["cellfast"],"ok":true}
+{"t":1798230649,"cmd":"show","args":["ACD.EXE+12B6C","--asm"],"ok":true}
+{"t":1798230649,"cmd":"refs","args":["DS:1299"],"ok":false}
+{"t":1798230649,"cmd":"show","args":["DS:1299"],"ok":true}
+{"t":1798230655,"cmd":"show","args":["ACD.EXE+13DD8","--asm","--lines","60"],"ok":false}
+{"t":1798230655,"cmd":"show","args":["ACD.EXE+14470","--asm","--lines","60"],"ok":false}
+{"t":1798230655,"cmd":"show","args":["ACD.EXE+12A18","--asm","--lines","60"],"ok":false}
+{"t":1798230655,"cmd":"show","args":["ACD.EXE+12A58","--asm","--lines","60"],"ok":false}
+{"t":1798230655,"cmd":"show","args":["ACD.EXE+12B8A","--asm","--lines","60"],"ok":false}
+{"t":1798230660,"cmd":"show","args":["ACD.EXE+13DD8","--asm","--lines","60"],"ok":false}
+{"t":1798230660,"cmd":"show","args":["ACD.EXE+13DD8","--asm"],"ok":true}
+{"t":1798230660,"cmd":"show","args":["ACD.EXE+14407","--asm"],"ok":true}
+{"t":1798230660,"cmd":"show","args":["ACD.EXE+12974","--asm"],"ok":true}
+{"t":1798230660,"cmd":"show","args":["ACD.EXE+12B8A","--asm"],"ok":true}
+{"t":1798230772,"cmd":"show","args":["ACD.EXE+13CA5","--asm"],"ok":true}
+{"t":1798230796,"cmd":"show","args":["ACD.EXE+133C0","--asm"],"ok":true}
+{"t":1798231325,"cmd":"show","args":["ACD.EXE+12B6F","--asm"],"ok":true}
+{"t":1798231326,"cmd":"show","args":["DS:1299"],"ok":true}
+{"t":1798231332,"cmd":"show","args":["ACD.EXE+13406","--asm"],"ok":true,"sourced":2}
+{"t":1798231332,"cmd":"show","args":["ACD.EXE+12FFD","--asm"],"ok":true,"sourced":3}
+{"t":1798231332,"cmd":"show","args":["ACD.EXE+13C65","--asm"],"ok":true}
+{"t":1798231332,"cmd":"show","args":["ACD.EXE+12B8A","--asm"],"ok":true}
+{"t":1798231333,"cmd":"show","args":["ACD.EXE+14407","--asm"],"ok":true}
+{"t":1798231333,"cmd":"show","args":["ACD.EXE+12A5D","--asm"],"ok":true}
+{"t":1798231333,"cmd":"show","args":["ACD.EXE+12974","--asm"],"ok":true}
+{"t":1798231337,"cmd":"show","args":["ACD.EXE+12FFD","--asm"],"ok":true,"sourced":3}
+{"t":1798231337,"cmd":"show","args":["ACD.EXE+13020","--asm"],"ok":true}
+{"t":1798231359,"cmd":"show","args":["DS:1296"],"ok":true}
+{"t":1798231359,"cmd":"show","args":["DS:1297"],"ok":true}
+{"t":1798231360,"cmd":"show","args":["DS:1298"],"ok":true}
+{"t":1798231360,"cmd":"show","args":["DS:1299"],"ok":true}
+{"t":1798231360,"cmd":"show","args":["DS:129A"],"ok":true}
+{"t":1798231360,"cmd":"show","args":["DS:129C"],"ok":true}
+{"t":1798231370,"cmd":"show","args":["ACD.EXE+2F130","--asm"],"ok":true}
+{"t":1798231370,"cmd":"show","args":["ACD.EXE+12D48","--asm"],"ok":true}
+{"t":1798231652,"cmd":"show","args":["ACD.EXE+16EF6","--asm"],"ok":true}
+{"t":1798231658,"cmd":"show","args":["ACD.EXE+05E3E","--asm"],"ok":true}
+{"t":1798231696,"cmd":"show","args":["ACD.EXE+09B56","--asm"],"ok":true}
+{"t":1798231696,"cmd":"show","args":["ACD.EXE+12638","--asm"],"ok":true,"sourced":1}
+{"t":1798231696,"cmd":"show","args":["ACD.EXE+27E7A","--asm"],"ok":true}
+{"t":1798232322,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at b5cdf3b started 1798229477"}
+{"t":1798232593,"cmd":"quirk","args":["levelup_page_undrawn","--at","ACD.EXE+12B9C","--what","the level-up's attributes page (+12B6C) is drawn only where DS:1299 is 0, a byte the equipment list keeps too (its closing): made 1 by the page's own drawing at a character's making or a level gained and by Drop what?'s list, 0 again only by the equipment page's opening (+1302F) and Drop what?'s end: after either, with the equipment page not opened since, the palette comes back over a page never drawn, and the screen is black but for the pointer","--fix","DS:1299 0 as the level-up begins: the page drawn each time","--fixed"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["spellbook_flips_while_held","--at","ACD.EXE+13CA5","--what","the equipment page's rounds don't wait for the buttons to be let go (DS:B7C4 & 4, for its list's arrows), so Spellbook (+13CA5) switches the list again each round while the button is down: which list is left is chance, by how long the button was held","--fix","one switch a click: the button waited for after it","--fixed"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["speech_gaps","--at","ACD.EXE+230AC","--what","a cinematic's speech is one recording cut into files, in a word's middle too, and the callback (+230AC) starts the next only at the first picture after the driver says the last has ended: 17 to 112 ms of silence between them (63 on average, on any PC)","--fix","the next file joined to the last where it ends","--fixed"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["argonian_helm_block_leaks","--plain","An Argonian's plain helm slowly uses up memory"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["armour_never_stops_disease","--plain","Armour never protects against diseases"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["arrival_box_click_acts","--plain","Closing the arrival text also clicks what is behind it"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["arrow_start_ahead_lost","--plain","Your arrows start at your feet, not ahead of you"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["artifact_level_draws_by_pointer","--plain","Oghma Infinium's level-up bonus depends on the mouse"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["aura_own_coordinates","--plain","Monsters' auras almost never reach you"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_cells_reversed","--plain","The automap comes back scrambled"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_margin_note_never_found","--plain","Automap notes in the margin can't be edited"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_new_file_low_memory","--plain","A new automap can show stray squares"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_note_above_map","--plain","A note placed just above the map ends up elsewhere"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_note_column_zero","--plain","Notes in the map's first column are lost"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["automap_note_empty_kept","--plain","Empty automap notes use up space"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["bash_open_flag_kept","--plain","Bashing a wall from too far opens the next lock"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["boss_effects_first_enemy","--plain","The final boss's timers are given to another enemy"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["building_open_by_kind","--plain","Open on a building ignores how good its lock is"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["burn_numbers_left_over","--plain","Burns last nearly forever"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["carried_armour_plate","--plain","Armour carried by creatures is always plate"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["carried_item_class_past_table","--plain","Some monsters carry the wrong items"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["cell_sound_at_taken_key","--plain","One-time texts play their sound from the wrong place"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["cell_text_kind_from_cell","--plain","Old texts can show again"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["checks_read_record_0","--plain","Weapon immunity looks at the wrong creature"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["chest_lock_roll_dropped","--plain","Clicking a locked chest wastes a random roll"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["chest_pilfered_check_player_record","--plain","A chest you failed to pick can be tried again"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["citizen_release_clears_memory","--plain","Citizens out of range damage other creatures' data"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["citizen_theft_five_gold_never","--plain","Stealing from a citizen never gives five gold pieces"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["class_4d_chance_from_loop","--plain","One enemy class has the wrong critical chance"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["class_blow_byte_add","--plain","One enemy class's strongest blows turn weak"],"ok":true}
+{"t":1798232593,"cmd":"quirk","args":["class_blow_flags_misread","--plain","One enemy class can't recognise monsters"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["class_blow_race_from_damage","--plain","One enemy class's bonus depends on its damage"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["collision_stale_registers","--plain","Only the first of several creatures blocks you"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["contact_again_draw_astray","--plain","The artifact's contact says the wrong words later"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["contact_gives_up_twice","--plain","The artifact's contact says goodbye twice"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["creature_levels_from_memory","--plain","Creatures' levels come from leftover memory"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["creature_missile_cell_lost","--plain","Creatures' missiles can hit from the wrong square"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["creature_missile_wall_strikes_player","--plain","Spells that hit a wall still strike you"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["creature_opens_last_door","--plain","Creatures can open the wrong door"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["cure_all_counter_clobbered","--plain","A temple's \"cure all\" can miss something"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["cure_all_priced_by_row","--plain","A temple's \"cure all\" costs almost nothing"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["day_job_message_last_record","--plain","An expired job's message can name another job"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["disease_table_overrun","--plain","Spells can give a disease that doesn't exist"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["disintegrate_chance_inverted","--plain","Disintegrate works when it should fail"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["disintegrate_creature_segment_kept","--plain","Disintegrate can hang the game"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["disintegrate_player_as_creature","--plain","Disintegrate on yourself doesn't kill you properly"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["door_click_replaces_citizens","--plain","Clicking a locked house moves every citizen"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["door_past_its_list_count","--plain","Some shops get another one's name and stock"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["drink_effect_by_tolerance","--plain","Drunkenness goes by the wrong drink"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["drinks_beer_listed_again","--plain","Beer can be on the list twice"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["drop_what_exit_closes_page","--plain","Exit in \"Drop what?\" also closes the page"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["editor_cursor_first_width","--plain","Clicking in a text misplaces the cursor"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["editor_insert_keeps_zero","--plain","Typing in the middle of a text can add garbage"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["encumbrance_byte_wraps","--plain","Carrying far too much suddenly weighs nothing"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["ending_win_song_kept_out","--plain","The ending's own song is never played"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["enemy_timers_one_low","--plain","Silence on enemies ends after a minute"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["faced_door_past_its_list_count","--plain","Some shops' doors aren't named or marked"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["faction_codes_write_segment_3276","--plain","Some job texts damage the game's data"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["fight_bonus_fifty","--plain","The luck bonus in a fight is the same for everyone"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["first_vision_part_level_one","--plain","The first vision is cut short past level 1"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["fists_hit_immune","--plain","Bare hands can hurt immune monsters"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["flat_back_last_woken","--plain","A sleeping creature can turn into another one"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["flat_cell_keeps_floor_target","--plain","Squares with objects can keep the wrong height"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["flc_key_wait_any_key_up","--plain","A key held can skip two cinematics"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["free_cell_past_the_map","--plain","Creatures can be placed outside the map"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_identify_potion_adds_one","--plain","Identifying a stack of potions leaves one"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_potion_margins_fixed","--plain","Every mages' guild haggles alike over potions"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_spell_bought_again","--plain","The mages' guild sells spells you know"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_spell_holiday_price_base","--plain","Holiday spell prices differ from those shown"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_spell_page_leaks","--plain","Looking at guild spells uses up memory"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_spells_open_magic_items","--plain","\"Spells\" opens magic items in some guilds"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_spells_past_book","--plain","Too many spells bought damage your character"],"ok":true}
+{"t":1798232594,"cmd":"quirk","args":["guild_stock_file_x_plus_z","--plain","A guild's stock depends on where you stand"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["guild_stock_keys_summed","--plain","Mages' guilds leave out some items as doubles"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["guild_stock_terms_left","--plain","A guild's second visit in a day haggles oddly"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["haggle_halved_price_paid_half","--plain","Very dear things sell for half the price"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["haggle_offer_low_word","--plain","Offers over 65535 gold count as small ones"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["haggle_price_past_word","--plain","Prices over 131071 gold wrap round"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["holiday_date_read_astray","--plain","Late in the year, the next holiday is wrong"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["hour_job_message_last_record","--plain","A palace job's message can name another job"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["item_level_table_overrun","--plain","Some items have the wrong level"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["item_off_attribute_wraps","--plain","Taking off an item can max a drained attribute"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["item_off_status_any_record","--plain","Taking off an item changes others' drains"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_ended_province_record_left","--plain","A job ended elsewhere loads the wrong province"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_endings_full_seventh","--plain","With many jobs ended, one is forgotten"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_endings_never_freed","--plain","Ended jobs keep their places for good"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_journey_place_low_bits","--plain","Jobs to villages allow the wrong travel time"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_offer_days_kind_from_name","--plain","Dungeon jobs can give half the time"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_other_town_grid_left","--plain","Jobs to other towns mix up this town's plan"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_place_kind_off_by_one","--plain","One town pays as a city, one village as a town"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_place_palace_kind_misread","--plain","A job's text can name the wrong palace"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["job_seed_not_made_odd","--plain","Some days' jobs are less random"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["journey_days_variation_lost","--plain","Only rangers' long journeys vary in length"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["journey_terrain_header_read","--plain","Travel time reads the map slightly off"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["key_artifact_used_on_day_64","--plain","The Skeleton's Key fails on one day a year"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["key_f0_prefix","--plain","One rare key confuses the keyboard"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["key_message_boxed_by_leftover","--plain","A key's message can come in a box"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["key_overflow_marks_last","--plain","Many keys at once: the wrong one is remembered"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["key_ring_full_unwrapped","--plain","Many keys at once: some are lost"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["leech_toward_base","--plain","Spells that steal an attribute steal nothing"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["list_drawing_forgets_entry","--plain","A job's item can be dropped after scrolling"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["list_row_colour_stack","--plain","A coloured row in a list can lose a word"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["list_rows_none","--plain","An empty list draws garbage and takes very long"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["logbook_click_stays","--plain","A click in the logbook counts as held down"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["logbook_exit_ends_paging_only","--plain","Exit needs two clicks in a long logbook"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["logbook_first_entry_never_dropped","--plain","A full logbook never drops old entries"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["logbook_print_reads_stale_frame","--plain","Printing an empty logbook prints garbage"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["loot_item_mark_astray","--plain","Loot from bodies is already identified"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["loot_potion_stack_kept","--plain","Potions taken from a body are doubled"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["made_blocks_locks_and_texts_unplaced","--plain","Random dungeons' locks are all in one corner"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["missile_no_element_held_by_pointer","--plain","Some spells are delayed by the mouse's place"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["nearest_place_imperial_as_province_0","--plain","Wrong nearest town around the Imperial City"],"ok":true}
+{"t":1798232595,"cmd":"quirk","args":["new_game_tavern_jobs_kept","--plain","New characters keep old tavern jobs"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["noon_light_kept_past_its_level","--plain","Some levels stay as bright as noon"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["palace_escort_warning_inverted","--plain","An escort leaves a day early, unwarned"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["people_shield_flag_past_record","--plain","People's shields don't count in a fight"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_cuirass_word_overlaps","--plain","People's chest armour is counted wrongly"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_gauntlets_misread","--plain","Bare-handed people don't use their gauntlets"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_level_zero_class_rolled","--plain","Some guards get a random class"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_material_level_from_list","--plain","Some people's armour goes by the wrong level"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_portrait_roll_in_map","--plain","Portraits can change a piece of the map"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["person_race_flag_in_record","--plain","A person's blow changes another's item"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["pilfer_cancel_tests_other_flags","--plain","Stealing isn't switched off when it should be"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["poison_period_element","--plain","Poison's first moments run at the wrong rate"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["quest_step_run_twice_at_keeper","--plain","A refused favour is asked again at once"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["rain_drop_past_left_kept","--plain","Rain thins out at the left of the view"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["renderer_moves_by_record","--plain","Some moving things drift the wrong way"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["repair_pickup_weighed_when_full","--plain","Repairs you can't take still weigh you down"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["repair_ready_minutes_wrap","--plain","A very long repair is done early"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["repair_terms_low_words","--plain","Very large repair prices wrap round"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["repair_typed_kept_on_asking","--plain","A refused repair number stays in the box"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["rescue_beside_past_table","--plain","People to rescue can be put far away"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["rescue_found_by_number","--plain","With two rescue jobs, the wrong one can be done"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["resist_last_spell_level","--plain","Spell Shield goes by the last spell cast"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["riddle_door_sound_cell_counter","--plain","A riddle's door is heard from the wrong place"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["riddle_right_untaken_without_locks","--plain","Some riddles return after the right answer"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["right_click_refunds_last_cast","--plain","Cancelling an item's spell gives spell points"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["room_rest_woken_unsaved","--plain","Being woken in a tavern gives the hours back"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["screen_release_clicks","--plain","Closing a screen also clicks what is behind it"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["side_step_own_coordinates","--plain","Monsters step round things on the wrong side"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["single_spell_stale_row","--plain","A monster with one spell can pick a wrong one"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["sneak_room_hours_from_end","--plain","A room sneaked into is yours almost forever"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["snow_flats_read_past_the_map","--plain","Snow in towns leaves out the wrong things"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["snow_respawn_falls_fastest","--plain","New snow flakes fall too fast"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["speed_wait_one_short","--plain","The game speed's setting is one step short"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["speeds_by_count","--plain","Some enemies keep another enemy's speed"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spell_chance_no_text","--plain","Failed and cured spells never say so"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spell_delete_first_skips","--plain","Deleting your first spell skips the next"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spell_delete_last_page_kept","--plain","Deleting your last spell keeps its page up"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spell_drain_no_clamp","--plain","Stolen spell points can pass your most"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spell_seen_chance_wraps","--plain","Spells in town are seen at the wrong chance"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spellmaker_attribute_cancel","--plain","Cancelling the attribute list picks one"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spellmaker_cost_word","--plain","Very strong spells can cost next to nothing"],"ok":true}
+{"t":1798232596,"cmd":"quirk","args":["spellmaker_delete_keeps_target","--plain","Deleting an effect can keep its target"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["spellmaker_flags_by_slot","--plain","Some Spellmaker costs are wrong"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["spellmaker_least_target_index","--plain","The Spellmaker allows some wrong targets"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["spellmaker_least_target_none","--plain","Spellmaker targets depend on effects' order"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["spellmaker_spells_past_book","--plain","Too many spells made damage your character"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["status_check_bits","--plain","Some long effects end at once"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["status_kill_stray_cell","--plain","A death by poison changes a floor square"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["status_second_from_dx","--plain","Some effects begin with a leftover number"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["steal_magic_stays_in_stock","--plain","Magic items can be stolen again and again"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["store_counter_marks_contact","--plain","Shop haggling counts as the contact's"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["store_name_cell_written_far","--plain","A shop's name in a text damages memory"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["template_last_part_unpicked","--plain","The last version of each text is never used"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["temple_blessing_same_day_lost","--plain","A day's second donation never blesses"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["terrain_header_read","--plain","Climates are read slightly off the map"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["theft_escape_by_box_register","--plain","Escaping after a theft ignores your skill"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["town_block_numbers","--plain","Some buildings are never used in towns"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["treasure_cap_from_page_frame","--plain","A level's amount of treasure is wrong"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["treasure_magic_kind_leaked","--plain","A level's magic items are all of one kind"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["village_house_gold_odd_dropped","--plain","Half the gold in village houses is missing"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["volcano_near_never","--plain","The volcano never shows at full size"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["volendrung_chance_from_player","--plain","Volendrung uses your resistance, not the enemy's"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["wild_coast_written_below_grid","--plain","The sea is missing near the coast"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["wild_inn_room_file_town_name","--plain","A room rented in a wilderness inn is forgotten"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["wild_town_raised_walls_lost","--plain","Towns seen from outside lack raised walls"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["wild_town_walls_next_map2","--plain","Towns seen from outside have wrong wall heights"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["woken_speed_from_floor","--plain","A woken creature's speed depends on the floor"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["world_round_province_regions","--plain","The world map keeps the province's buttons"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["zero_attribute_creatures_when_dead","--plain","Creatures drained to zero don't die"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["zero_attribute_loop_in_data_segment","--plain","Of two creatures drained to zero, one dies"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["levelup_page_undrawn","--plain","The level-up screen stays black"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["spellbook_flips_while_held","--plain","The Spellbook button flips while held"],"ok":true}
+{"t":1798232597,"cmd":"quirk","args":["speech_gaps","--plain","Gaps between the parts of a speech"],"ok":true}
+{"t":1798232643,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false}
+{"t":1798232643,"cmd":"compare","args":["sheetspells","--transplant","1"],"ok":false}
+{"t":1798232643,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":false}
+{"t":1798232643,"cmd":"compare","args":["levelup","--transplant","1","--fix","levelup_page_undrawn"],"ok":false}
+{"t":1798232651,"cmd":"record","args":["sheetspells"],"ok":true}
+{"t":1798232651,"cmd":"record","args":["levelup"],"ok":true}
+{"t":1798232652,"cmd":"record","args":["sheetdropwhat"],"ok":true}
+{"t":1798232652,"cmd":"record","args":["sheet"],"ok":true}
+{"t":1798232659,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1798232662,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 2: creating.page_there","sourced":3}
+{"t":1798232663,"cmd":"compare","args":["sheetspells","--transplant","1"],"ok":false,"session":"sheetspells","end":"tick 14: the screen"}
+{"t":1798232663,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":true,"session":"sheetdropwhat","end":"match"}
+{"t":1798232669,"cmd":"compare","args":["levelup","--transplant","1","--fix","levelup_page_undrawn"],"ok":false,"sourced":3}
+{"t":1798232679,"cmd":"show","args":["ACD.EXE+12B6C","--asm"],"ok":true}
+{"t":1798232679,"cmd":"peek","args":["levelup","--tick","1","ACD.EXE+3CC99","--len","1"],"ok":true}
+{"t":1798232692,"cmd":"watch","args":["levelup","ACD.EXE+3CC99"],"ok":true}
+{"t":1798232692,"cmd":"show","args":["DS:1299"],"ok":true}
+{"t":1798232699,"cmd":"show","args":["ACD.EXE+12A5E","--asm"],"ok":true}
+{"t":1798232699,"cmd":"show","args":["ACD.EXE+14470","--asm"],"ok":true}
+{"t":1798232699,"cmd":"show","args":["ACD.EXE+13DE0","--asm"],"ok":true}
+{"t":1798232750,"cmd":"peek","args":["levelup","--tick","38","DS:01A4","--len","110"],"ok":true}
+{"t":1798232757,"cmd":"peek","args":["levelup","--tick","38","DS:05AD","--len","4"],"ok":true}
+{"t":1798232757,"cmd":"show","args":["ACD.EXE+36F0E","--bytes","64"],"ok":true}
+{"t":1798232757,"cmd":"show","args":["ACD.EXE+12A5D","--asm"],"ok":true}
+{"t":1798232778,"cmd":"session","args":["add","levelupagain","--from","levelup","--tick","38","--inputs","/tmp/claude-0/s/779491527089/scratchpad/in/levelupagain.inputs","--seconds","715","--description","Two levels gained after one in the same run: the first's attributes' page not drawn (DS:1299 1 still), the second's drawn, the equipment page opened between"],"ok":true}
+{"t":1798232779,"cmd":"session","args":["add","spellhold","--from","mainload","--tick","30","--inputs","/tmp/claude-0/s/779491527089/scratchpad/in/spellhold.inputs","--seconds","95","--description","from mainload's end (a caster, its spells edited to nine): the equipment page's Spellbook held for two seconds, the list switched again and again"],"ok":true}
+{"t":1798232779,"cmd":"session","args":["edit","levelupagain","2","ACD.EXE+3BFAD","2500","--type","u32","--note","a scenario: experience for the second level"],"ok":true}
+{"t":1798232779,"cmd":"session","args":["edit","spellhold","2","ACD.EXE+3BF0A","[9,61,62,0,1,2,3,4,5,6]","--type","u8[10]","--note","a scenario: nine spells known, as sheetspells"],"ok":true}
+{"t":1798232785,"cmd":"record","args":["spellhold"],"ok":true}
+{"t":1798232797,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798232803,"cmd":"peek","args":["levelupagain","--tick","1","DS:01A4","--len","12"],"ok":true}
+{"t":1798232803,"cmd":"peek","args":["levelupagain","--tick","1","ACD.EXE+3BFAD","--len","4"],"ok":true}
+{"t":1798232804,"cmd":"peek","args":["levelupagain","--tick","3","DS:01A4","--len","12"],"ok":true}
+{"t":1798232804,"cmd":"peek","args":["levelupagain","--tick","3","ACD.EXE+3BFAD","--len","4"],"ok":true}
+{"t":1798232804,"cmd":"peek","args":["levelupagain","--tick","60","DS:01A4","--len","12"],"ok":true}
+{"t":1798232805,"cmd":"peek","args":["levelupagain","--tick","60","ACD.EXE+3BFAD","--len","4"],"ok":true}
+{"t":1798232805,"cmd":"show","args":["ACD.EXE+26B93","--asm"],"ok":true,"sourced":3}
+{"t":1798232814,"cmd":"show","args":["ACD.EXE+26B38","--asm"],"ok":true,"sourced":3}
+{"t":1798232814,"cmd":"show","args":["ACD.EXE+01644","--asm"],"ok":true}
+{"t":1798232814,"cmd":"peek","args":["levelupagain","--tick","3","player_state"],"ok":true}
+{"t":1798232814,"cmd":"peek","args":["levelupagain","--tick","3","player_flags"],"ok":true}
+{"t":1798232815,"cmd":"peek","args":["levelupagain","--tick","60","player_state"],"ok":true}
+{"t":1798232815,"cmd":"peek","args":["levelupagain","--tick","60","player_flags"],"ok":true}
+{"t":1798232817,"cmd":"peek","args":["levelupagain","--tick","100","player_state"],"ok":true}
+{"t":1798232819,"cmd":"peek","args":["levelupagain","--tick","100","player_flags"],"ok":true}
+{"t":1798232824,"cmd":"session","args":["edit","levelupagain","2","player_flags","8456","--note","a scenario: a kill, after which the minute checks the level"],"ok":true}
+{"t":1798232840,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798232845,"cmd":"session","args":["edit","levelupagain","69","player_flags","8456","--note","a scenario: a kill, after which the minute checks the level"],"ok":true}
+{"t":1798232845,"cmd":"session","args":["edit","levelupagain","69","ACD.EXE+3BFAD","5000","--type","u32","--note","a scenario: experience for the third level"],"ok":true}
+{"t":1798232859,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798232864,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1798232866,"cmd":"compare","args":["spellhold","--transplant","1"],"ok":true,"session":"spellhold","end":"match"}
+{"t":1798232867,"cmd":"compare","args":["sheetspells","--transplant","1"],"ok":true,"session":"sheetspells","end":"match"}
+{"t":1798232882,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false,"session":"levelupagain","end":"tick 18: player.record.armour_agility","sourced":1}
+{"t":1798232888,"cmd":"compare","args":["spellhold","--transplant","1","--fix","spellbook_flips_while_held"],"ok":true}
+{"t":1798232905,"cmd":"compare","args":["levelupagain","--transplant","1","--fix","levelup_page_undrawn"],"ok":false,"sourced":3}
+{"t":1798232912,"cmd":"compare","args":["levelupagain","--transplant","1","--to","18","--all"],"ok":false}
+{"t":1798232912,"cmd":"show","args":["ACD.EXE+1293B","--asm"],"ok":true}
+{"t":1798232913,"cmd":"show","args":["ACD.EXE+12D48","--asm"],"ok":true}
+{"t":1798232913,"cmd":"show","args":["ACD.EXE+14FA0","--asm"],"ok":true}
+{"t":1798232921,"cmd":"show","args":["ACD.EXE+12E05","--asm"],"ok":true}
+{"t":1798232921,"cmd":"show","args":["DS:1296"],"ok":true}
+{"t":1798232921,"cmd":"show","args":["DS:1297"],"ok":true}
+{"t":1798232921,"cmd":"show","args":["DS:129C"],"ok":true}
+{"t":1798232936,"cmd":"show","args":["ACD.EXE+2F13A","--asm"],"ok":true}
+{"t":1798232936,"cmd":"show","args":["ACD.EXE+1A2E7","--asm"],"ok":true}
+{"t":1798232936,"cmd":"show","args":["ACD.EXE+1A300","--asm"],"ok":true}
+{"t":1798232936,"cmd":"show","args":["ACD.EXE+1A2D0","--asm"],"ok":true}
+{"t":1798232957,"cmd":"show","args":["ACD.EXE+0","--bytes","16"],"ok":false}
+{"t":1798232959,"cmd":"show","args":["ACD.EXE+1A2E7","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+27B7E","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+27C50","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+27CAE","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+2F144","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+14D5E","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+16B24","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+16C77","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+16CE0","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+2271A","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+22752","--asm"],"ok":true}
+{"t":1798232974,"cmd":"show","args":["ACD.EXE+2260C","--asm"],"ok":true,"sourced":3}
+{"t":1798233017,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233062,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false,"session":"levelupagain","end":"tick 18: the screen"}
+{"t":1798233067,"cmd":"show","args":["ACD.EXE+12C35","--asm"],"ok":true}
+{"t":1798233114,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233114,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false}
+{"t":1798233117,"cmd":"show","args":["ACD.EXE+44A30"],"ok":true}
+{"t":1798233117,"cmd":"name","args":["--help"],"ok":false}
+{"t":1798233121,"cmd":"name","ok":false}
+{"t":1798233121,"cmd":"name","args":["ACD.EXE+44A30","scratch_segment","--type","segment","--size","2","--confidence","0.8","--evidence","+12C35 keeps what is under the attributes' arrows in it (+08F26 from offset 0, 8 x 72) and +12E05 puts it back; read by many drawing routines as a scratch block"],"ok":false}
+{"t":1798233121,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233121,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false}
+{"t":1798233125,"cmd":"data","args":["ACD.EXE+44A30","scratch_segment","--size","2","--type","segment","--confidence","0.8","--by","agent","--evidence","+12C35 keeps what is under the attributes' arrows in it (+08F26 from offset 0, 8 x 72) and +12E05 puts it back; many drawing routines read it as a scratch block"],"ok":true}
+{"t":1798233125,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233141,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false,"session":"levelupagain","end":"tick 18: the screen"}
+{"t":1798233147,"cmd":"peek","args":["levelupagain","--tick","1","@3CC9:0"],"ok":true}
+{"t":1798233147,"cmd":"peek","args":["levelupagain","--tick","1","scratch_segment"],"ok":true}
+{"t":1798233148,"cmd":"peek","args":["levelupagain","--tick","17","scratch_segment"],"ok":true}
+{"t":1798233156,"cmd":"forget","args":["ACD.EXE+44A30"],"ok":true}
+{"t":1798233156,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233172,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":true,"session":"levelupagain","end":"match"}
+{"t":1798233182,"cmd":"peek","args":["levelupagain","--tick","16","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233183,"cmd":"peek","args":["levelupagain","--tick","16","DS:01CD","--len","8"],"ok":true}
+{"t":1798233183,"cmd":"peek","args":["levelupagain","--tick","18","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233184,"cmd":"peek","args":["levelupagain","--tick","18","DS:01CD","--len","8"],"ok":true}
+{"t":1798233184,"cmd":"peek","args":["levelupagain","--tick","20","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233185,"cmd":"peek","args":["levelupagain","--tick","20","DS:01CD","--len","8"],"ok":true}
+{"t":1798233185,"cmd":"peek","args":["levelupagain","--tick","24","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233186,"cmd":"peek","args":["levelupagain","--tick","24","DS:01CD","--len","8"],"ok":true}
+{"t":1798233187,"cmd":"peek","args":["levelupagain","--tick","28","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233188,"cmd":"peek","args":["levelupagain","--tick","28","DS:01CD","--len","8"],"ok":true}
+{"t":1798233189,"cmd":"peek","args":["levelupagain","--tick","34","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233190,"cmd":"peek","args":["levelupagain","--tick","34","DS:01CD","--len","8"],"ok":true}
+{"t":1798233192,"cmd":"peek","args":["levelupagain","--tick","35","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233193,"cmd":"peek","args":["levelupagain","--tick","35","DS:01CD","--len","8"],"ok":true}
+{"t":1798233193,"cmd":"peek","args":["levelupagain","--tick","36","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233193,"cmd":"peek","args":["levelupagain","--tick","36","DS:01CD","--len","8"],"ok":true}
+{"t":1798233193,"cmd":"peek","args":["levelupagain","--tick","45","ACD.EXE+3CC9C","--len","1"],"ok":true}
+{"t":1798233193,"cmd":"peek","args":["levelupagain","--tick","45","DS:01CD","--len","8"],"ok":true}
+{"t":1798233201,"cmd":"peek","args":["levelupagain","--tick","15","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233201,"cmd":"peek","args":["levelupagain","--tick","15","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233201,"cmd":"peek","args":["levelupagain","--tick","15","button_index","--len","2"],"ok":true}
+{"t":1798233201,"cmd":"peek","args":["levelupagain","--tick","15","DS:8F92","--len","4"],"ok":true}
+{"t":1798233202,"cmd":"peek","args":["levelupagain","--tick","16","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233202,"cmd":"peek","args":["levelupagain","--tick","16","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233202,"cmd":"peek","args":["levelupagain","--tick","16","button_index","--len","2"],"ok":true}
+{"t":1798233203,"cmd":"peek","args":["levelupagain","--tick","16","DS:8F92","--len","4"],"ok":true}
+{"t":1798233203,"cmd":"peek","args":["levelupagain","--tick","17","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233203,"cmd":"peek","args":["levelupagain","--tick","17","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233204,"cmd":"peek","args":["levelupagain","--tick","17","button_index","--len","2"],"ok":true}
+{"t":1798233204,"cmd":"peek","args":["levelupagain","--tick","17","DS:8F92","--len","4"],"ok":true}
+{"t":1798233205,"cmd":"peek","args":["levelupagain","--tick","18","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233205,"cmd":"peek","args":["levelupagain","--tick","18","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233205,"cmd":"peek","args":["levelupagain","--tick","18","button_index","--len","2"],"ok":true}
+{"t":1798233206,"cmd":"peek","args":["levelupagain","--tick","18","DS:8F92","--len","4"],"ok":true}
+{"t":1798233206,"cmd":"peek","args":["levelupagain","--tick","19","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233207,"cmd":"peek","args":["levelupagain","--tick","19","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233207,"cmd":"peek","args":["levelupagain","--tick","19","button_index","--len","2"],"ok":true}
+{"t":1798233208,"cmd":"peek","args":["levelupagain","--tick","19","DS:8F92","--len","4"],"ok":true}
+{"t":1798233208,"cmd":"peek","args":["levelupagain","--tick","20","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233209,"cmd":"peek","args":["levelupagain","--tick","20","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233209,"cmd":"peek","args":["levelupagain","--tick","20","button_index","--len","2"],"ok":true}
+{"t":1798233210,"cmd":"peek","args":["levelupagain","--tick","20","DS:8F92","--len","4"],"ok":true}
+{"t":1798233210,"cmd":"peek","args":["levelupagain","--tick","21","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233211,"cmd":"peek","args":["levelupagain","--tick","21","ACD.EXE+37DE4","--len","8"],"ok":true}
+{"t":1798233211,"cmd":"peek","args":["levelupagain","--tick","21","button_index","--len","2"],"ok":true}
+{"t":1798233212,"cmd":"peek","args":["levelupagain","--tick","21","DS:8F92","--len","4"],"ok":true}
+{"t":1798233212,"cmd":"peek","args":["levelup","--tick","38","ACD.EXE+3CC96","--len","2"],"ok":true}
+{"t":1798233218,"cmd":"session","args":["edit"],"ok":false}
+{"t":1798233218,"cmd":"session","args":["edit","levelupagain","69","player_flags","--remove"],"ok":true}
+{"t":1798233218,"cmd":"session","args":["edit","levelupagain","69","ACD.EXE+3BFAD","--remove"],"ok":true}
+{"t":1798233234,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233238,"cmd":"session","args":["edit","levelupagain","72","player_flags","8456","--note","a scenario: a kill, after which the minute checks the level"],"ok":true}
+{"t":1798233238,"cmd":"session","args":["edit","levelupagain","72","ACD.EXE+3BFAD","5000","--type","u32","--note","a scenario: experience for the third level"],"ok":true}
+{"t":1798233253,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233257,"cmd":"compare","args":["levelup","--transplant","1","--fix","levelup_page_undrawn"],"ok":true}
+{"t":1798233274,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":false,"session":"levelupagain","end":"tick 21: the screen"}
+{"t":1798233274,"cmd":"frame","args":["levelupagain","--tick","16","--screen"],"ok":true}
+{"t":1798233274,"cmd":"frame","args":["levelupagain","--tick","86","--screen"],"ok":true}
+{"t":1798233280,"cmd":"show","args":["ACD.EXE+12BFE","--asm"],"ok":true}
+{"t":1798233280,"cmd":"show","args":["ACD.EXE+12D32","--asm"],"ok":true}
+{"t":1798233280,"cmd":"show","args":["ACD.EXE+12DC1","--asm"],"ok":true}
+{"t":1798233287,"cmd":"peek","args":["levelupagain","--tick","1","ACD.EXE+3CA32","--len","2"],"ok":true}
+{"t":1798233324,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798233346,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":true,"session":"levelupagain","end":"match"}
+{"t":1798233376,"cmd":"compare","args":["levelupagain","--transplant","1","--fix","levelup_page_undrawn"],"ok":false,"sourced":3}
+{"t":1798233377,"cmd":"peek","args":["spellhold","--tick","12","ACD.EXE+3CC9A","--len","1"],"ok":true}
+{"t":1798233378,"cmd":"peek","args":["spellhold","--tick","13","ACD.EXE+3CC9A","--len","1"],"ok":true}
+{"t":1798233380,"cmd":"peek","args":["spellhold","--tick","14","ACD.EXE+3CC9A","--len","1"],"ok":true}
+{"t":1798233387,"cmd":"watch","args":["spellhold","ACD.EXE+3CC9A"],"ok":true}
+{"t":1798233392,"cmd":"peek","args":["spellhold","--tick","13","DS:8F92","--len","4"],"ok":true}
+{"t":1798233405,"cmd":"peek","args":["spellhold","--tick","14","DS:8F92","--len","4"],"ok":true}
+{"t":1798233407,"cmd":"peek","args":["spellhold","--tick","15","DS:8F92","--len","4"],"ok":true}
+{"t":1798233413,"cmd":"record","args":["spellhold"],"ok":true}
+{"t":1798233420,"cmd":"watch","args":["spellhold","ACD.EXE+3CC9A"],"ok":true}
+{"t":1798233465,"cmd":"compare","args":["spellhold","--transplant","1"],"ok":true,"session":"spellhold","end":"match"}
+{"t":1798233471,"cmd":"compare","args":["spellhold","--transplant","1","--fix","spellbook_flips_while_held"],"ok":false,"sourced":1}
+{"t":1798233471,"cmd":"compare","args":["logbook","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798233515,"cmd":"compare","args":["sheet","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798233515,"cmd":"compare","args":["automap","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798233528,"cmd":"compare","args":["sheetspells","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798233534,"cmd":"record","args":["automap"],"ok":true}
+{"t":1798233534,"cmd":"record","args":["logbook"],"ok":true}
+{"t":1798233534,"cmd":"record","args":["status"],"ok":true}
+{"t":1798233534,"cmd":"record","args":["mainload"],"ok":true}
+{"t":1798233534,"cmd":"record","args":["spellbook"],"ok":true}
+{"t":1798234019,"cmd":"pace","args":["--waits","sheet"],"ok":true}
+{"t":1798234023,"cmd":"show","args":["ACD.EXE+05E3E","--asm"],"ok":true}
+{"t":1798234204,"cmd":"compare","args":["sheet","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798234208,"cmd":"compare","args":["logbook","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798234211,"cmd":"compare","args":["automap","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798234733,"cmd":"pace","args":["--waits","mainload"],"ok":true}
+{"t":1798235423,"cmd":"compare","args":["mainload","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235425,"cmd":"compare","args":["status","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235426,"cmd":"compare","args":["sheetspells","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235434,"cmd":"compare","args":["spellhold","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235458,"cmd":"compare","args":["levelupagain","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235601,"cmd":"compare","args":["spellbook","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235605,"cmd":"compare","args":["travel","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235605,"cmd":"compare","args":["questvision5","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235605,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235605,"cmd":"compare","args":["store","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235605,"cmd":"compare","args":["streets","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235671,"cmd":"record","args":["travel"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["store"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["death"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["streets"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["journey"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["classlist"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["tavern"],"ok":true}
+{"t":1798235671,"cmd":"record","args":["questvision5"],"ok":true}
+{"t":1798235677,"cmd":"compare","args":["mainload","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235679,"cmd":"compare","args":["travel","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235683,"cmd":"compare","args":["streets","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235693,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235694,"cmd":"compare","args":["store","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235696,"cmd":"compare","args":["questvision5","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235709,"cmd":"compare","args":["classlist","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235711,"cmd":"compare","args":["journey","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235714,"cmd":"compare","args":["tavern","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235745,"cmd":"pace","args":["--waits","death"],"ok":true}
+{"t":1798235793,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1798235794,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798235798,"cmd":"show","args":["ACD.EXE+1ED99","--asm"],"ok":true}
+{"t":1798235856,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1798235857,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798235859,"cmd":"compare","args":["questvision5","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798235864,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798235871,"cmd":"record","args":["roomvision"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["vision"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["kaelcreate"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["newgame"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["vision2"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["questebonpalace"],"ok":true}
+{"t":1798235871,"cmd":"record","args":["questfiregem"],"ok":true}
+{"t":1798235874,"cmd":"compare","args":["newgame","--transplant","1"],"ok":true,"session":"newgame","end":"match"}
+{"t":1798235877,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1798235880,"cmd":"compare","args":["roomvision","--transplant","1"],"ok":true,"session":"roomvision","end":"match"}
+{"t":1798235887,"cmd":"compare","args":["vision2","--transplant","1"],"ok":true,"session":"vision2","end":"match"}
+{"t":1798235895,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1798235908,"cmd":"compare","args":["questebonpalace","--transplant","1"],"ok":true,"session":"questebonpalace","end":"match"}
+{"t":1798235913,"cmd":"start","args":["--help"],"ok":false}
+{"t":1798235916,"cmd":"start","args":["vision","--tick","1"],"ok":true}
+{"t":1798236230,"cmd":"suspects","args":["spellhold"],"ok":true}
+{"t":1798236250,"cmd":"suspects","args":["levelupagain"],"ok":true}
+{"t":1798236256,"cmd":"standalone","ok":true}
+{"t":1798236996,"cmd":"unrun","args":["--at","ACD.EXE+1ED9D"],"ok":true}
+{"t":1798237005,"cmd":"unrun","args":["--at","ACD.EXE+1EE20"],"ok":true}
+{"t":1798237108,"cmd":"record","args":["collapsemonsters"],"ok":true}
+{"t":1798237108,"cmd":"record","args":["deathpoison"],"ok":true}
+{"t":1798237144,"cmd":"record","args":["kaelcreate"],"ok":true}
+{"t":1798237152,"cmd":"record","args":["cell"],"ok":true}
+{"t":1798237171,"cmd":"record","args":["palacenight"],"ok":true}
+{"t":1798237196,"cmd":"record","args":["deathspell"],"ok":true}
+{"t":1798237217,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1798237238,"cmd":"record","args":["questcorinthnight"],"ok":true}
+{"t":1798237284,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1798237305,"cmd":"record","args":["questpalace"],"ok":true}
+{"t":1798237337,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1798237394,"cmd":"record","args":["queststormhold"],"ok":true}
+{"t":1798237446,"cmd":"record","args":["questebonheart"],"ok":true}
+{"t":1798237482,"cmd":"record","args":["questtharnsecond"],"ok":true}
+{"t":1798237484,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1798237486,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1798237496,"cmd":"record","args":["questvision4"],"ok":true}
+{"t":1798237496,"cmd":"record","args":["questvision8"],"ok":false}
+{"t":1798237496,"cmd":"record","args":["questvision7"],"ok":true}
+{"t":1798237496,"cmd":"record","args":["questtharn"],"ok":true}
+{"t":1798237497,"cmd":"record","args":["questvision6"],"ok":true}
+{"t":1798237503,"cmd":"record","args":["questwhere"],"ok":true}
+{"t":1798237515,"cmd":"record","args":["roomvisionheal"],"ok":true}
+{"t":1798237546,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1798237547,"cmd":"compare","args":["kaelcreate","--transplant","1"],"ok":false}
+{"t":1798237548,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1798237548,"cmd":"compare","args":["deathpoison","--transplant","1"],"ok":true,"session":"deathpoison","end":"match"}
+{"t":1798237548,"cmd":"compare","args":["collapsemonsters","--transplant","1"],"ok":true,"session":"collapsemonsters","end":"match"}
+{"t":1798237563,"cmd":"compare","args":["questcorinthnight","--transplant","1"],"ok":true,"session":"questcorinthnight","end":"match"}
+{"t":1798237567,"cmd":"compare","args":["questebonheart","--transplant","1"],"ok":true,"session":"questebonheart","end":"match"}
+{"t":1798237575,"cmd":"compare","args":["palacenight","--transplant","1"],"ok":true,"session":"palacenight","end":"match"}
+{"t":1798237577,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":false,"session":"questcorinth","end":"tick 77: creating.page_there","sourced":3}
+{"t":1798237585,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":true,"session":"questimperial","end":"match"}
+{"t":1798237590,"cmd":"compare","args":["questcamlorn","--transplant","1"],"ok":true,"session":"questcamlorn","end":"match"}
+{"t":1798237605,"cmd":"compare","args":["questlillandril","--transplant","1"],"ok":false,"session":"questlillandril","end":"tick 62: creating.page_there","sourced":3}
+{"t":1798237624,"cmd":"compare","args":["questpalacedown","--transplant","1"],"ok":true,"session":"questpalacedown","end":"match"}
+{"t":1798237626,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":true,"session":"questpalace","end":"match"}
+{"t":1798237630,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
+{"t":1798237631,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1798237632,"cmd":"compare","args":["queststormhold","--transplant","1"],"ok":true,"session":"queststormhold","end":"match"}
+{"t":1798237632,"cmd":"compare","args":["questvision8","--transplant","1"],"ok":false}
+{"t":1798237636,"cmd":"compare","args":["questvision6","--transplant","1"],"ok":true,"session":"questvision6","end":"match"}
+{"t":1798237636,"cmd":"compare","args":["questvision7","--transplant","1"],"ok":true,"session":"questvision7","end":"match"}
+{"t":1798237642,"cmd":"compare","args":["roomvisionheal","--transplant","1"],"ok":true,"session":"roomvisionheal","end":"match"}
+{"t":1798237647,"cmd":"compare","args":["questtharnsecond","--transplant","1"],"ok":false,"session":"questtharnsecond","end":"tick 4: the screen","sourced":3}
+{"t":1798237653,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":true,"session":"questwhere","end":"match"}
+{"t":1798237660,"cmd":"show","args":["ACD.EXE+27B7A","--asm"],"ok":true}
+{"t":1798237660,"cmd":"show","args":["DS:1299"],"ok":true}
+{"t":1798237688,"cmd":"show","args":["ACD.EXE+14D2B","--c"],"ok":true}
+{"t":1798237688,"cmd":"show","args":["ACD.EXE+22547","--c"],"ok":true}
+{"t":1798237688,"cmd":"show","args":["ACD.EXE+27B7A","--c"],"ok":true}
+{"t":1798237688,"cmd":"show","args":["ACD.EXE+2AA10","--c"],"ok":true}
+{"t":1798237688,"cmd":"show","args":["ACD.EXE+2AAE8","--c"],"ok":true}
+{"t":1798237698,"cmd":"show","args":["ACD.EXE+14D18","--asm"],"ok":true}
+{"t":1798237698,"cmd":"show","args":["ACD.EXE+2A9F0","--asm"],"ok":true}
+{"t":1798237698,"cmd":"show","args":["ACD.EXE+2AAE0","--asm"],"ok":true}
+{"t":1798237724,"cmd":"watch","args":["weapon","ACD.EXE+3CC99"],"ok":true}
+{"t":1798237728,"cmd":"watch","args":["levelup","ACD.EXE+3CC99"],"ok":true}
+{"t":1798237729,"cmd":"watch","args":["personkilled","ACD.EXE+3CC99"],"ok":true}
+{"t":1798237758,"cmd":"watch","args":["bitten","ACD.EXE+3CC99"],"ok":true}
+{"t":1798237834,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1798237834,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1798237842,"cmd":"record","args":["levelup"],"ok":true}
+{"t":1798237846,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1798237853,"cmd":"record","args":["levelupagain"],"ok":true}
+{"t":1798237857,"cmd":"record","args":["sheetdropwhat"],"ok":true}
+{"t":1798237864,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":true,"session":"questcorinth","end":"match"}
+{"t":1798237864,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":true,"session":"sheetdropwhat","end":"match"}
+{"t":1798237866,"cmd":"compare","args":["questlillandril","--transplant","1"],"ok":true,"session":"questlillandril","end":"match"}
+{"t":1798237871,"cmd":"record","args":["weapon"],"ok":true}
+{"t":1798237872,"cmd":"record","args":["personkilled"],"ok":true}
+{"t":1798237874,"cmd":"record","args":["questvision8"],"ok":true}
+{"t":1798237874,"cmd":"compare","args":["levelupagain","--transplant","1"],"ok":true,"session":"levelupagain","end":"match"}
+{"t":1798237876,"cmd":"compare","args":["personkilled","--transplant","1"],"ok":true,"session":"personkilled","end":"match"}
+{"t":1798237879,"cmd":"compare","args":["questvision8","--transplant","1"],"ok":true,"session":"questvision8","end":"match"}
+{"t":1798237885,"cmd":"compare","args":["weapon","--transplant","1"],"ok":true,"session":"weapon","end":"match"}
+{"t":1798237901,"cmd":"record","args":["bitten"],"ok":true}
+{"t":1798237956,"cmd":"compare","args":["bitten","--transplant","1"],"ok":true,"session":"bitten","end":"match"}
+{"t":1798237956,"cmd":"compare","args":["newgame"],"ok":false}
+{"t":1798237968,"cmd":"compare","args":["kaelcreate"],"ok":true,"session":"kaelcreate","end":"match"}
+{"t":1798237990,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1798237995,"cmd":"frame","args":["questtharnsecond","--tick","4","--screen"],"ok":true}
+{"t":1798238090,"cmd":"standalone","ok":true}

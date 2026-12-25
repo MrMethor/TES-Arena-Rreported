@@ -14,6 +14,9 @@
 //! world's pass stops where the screen opens, each click tick is one poll, and the pass goes on from there
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
+// On Windows its console is the player's to have or not (Rrecreate D284).
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod actions;
 mod artifacts;
 mod attack;
@@ -1425,6 +1428,7 @@ impl Arena {
             effect: &mut self.effect,
             interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
+            page_there: &mut self.creating.page_there,
             self_casts: &mut self.self_casts,
             missile_hit: &mut self.missile_hit,
             still,
@@ -2846,6 +2850,7 @@ impl Arena {
             status_line: &mut self.status,
             capture: &mut capture,
             broken: &mut broken,
+            page_there: &mut self.creating.page_there,
             missiles: &mut self.missiles,
             moved: (self.moved.x, self.moved.z, self.moved.y),
             mouse_x: self.mouse.x,
@@ -5168,6 +5173,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 sounds.mixer.extend(sound::mixer_writes(started.volume));
                 sounds.pcm.push((*rate, false));
                 sounds.samples.push(samples.clone());
+                sounds.joined = started.joined;
             }
         }
     }
@@ -5230,6 +5236,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         });
         // Null before the game's start allocates it.
         self.sky_block = bytes(&own["sky_block"]);
+        // What is under the attributes' arrows (+12C35) and the page kept (+12BFE), which a page left undrawn puts back.
+        self.arrows_kept = bytes(&own["arrows_under"]).map(|under| choice::Kept { rect: ARROWS_BLOCK, under });
+        self.page_kept = bytes(&own["page_under"]).map(|under| choice::Kept { rect: PAGE_BLOCK, under });
         // Null while DS:CCC2 is (before a level's load allocates the block).
         self.light_block_last = bytes(&own["light_block_last"]);
         self.light_dark_filled = bytes(&own["light_block_dark"]).is_some_and(|b| b.iter().any(|&c| c != 0));
@@ -6538,6 +6547,14 @@ impl Screen {
                 unported("a cinematic's FLC that won't open");
                 return;
             };
+            // `+1EE20`'s `+16EF2`: the screen as it was faded to black first, unless something before left it so.
+            let mut was = self.pending.last().map_or_else(|| screen.clone(), |p| p.frame.clone());
+            let black = |&p: &u8| was.palette[usize::from(p) * 3..][..3] == [0; 3];
+            if !was.pixels.iter().all(black) {
+                transitions::fade(&mut was, &[0; 768], 8, &mut self.pending);
+                was.pixels.fill(0);
+                self.black_shown(&was);
+            }
             let narrated = c.narration.is_some();
             let canvas = vec![0; view::WIDTH * 200];
             self.cinematic = Some(Playing { player, dac: vec![0; 768], canvas, narrated });
@@ -7125,6 +7142,9 @@ impl Screen {
                 if let (Some(screen), Some(buffer)) = (frame.pixels.get_mut(from..to), self.buffer.get(from..to)) {
                     screen.copy_from_slice(buffer);
                 }
+                self.pending.push(rrc_runtime::present::Shown::step(frame.clone(), *instructions));
+            }
+            Drawn::Stays(instructions) => {
                 self.pending.push(rrc_runtime::present::Shown::step(frame.clone(), *instructions));
             }
             // +077EC: taken off where it was, drawn at the mouse into the buffer (what is under it kept), copied.

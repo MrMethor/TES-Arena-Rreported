@@ -224,6 +224,11 @@ impl Cinematic {
         }
     }
 
+    /// The callback would start another chunk if the one playing ended now.
+    pub fn speaks_on(&self) -> bool {
+        self.narration.as_ref().is_some_and(|n| n.goes_on() && (n.odd() || self.left >= 3))
+    }
+
     /// `+230AC`, with the digital driver there (DS:8F62): the chunk still playing, the text drawn; ended, an odd
     /// count's second chunk played, or an even one's page turned and the next pair's first played while 3 lines are
     /// left, or the cinematic ended (`+2317B`, DS:A902 200h: 100h).

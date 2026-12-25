@@ -1,0 +1,10 @@
+# From mainload's end with nine spells (an edit), as sheetspells: the character sheet (F1), Next Page (264, 185); the
+# button held on Spellbook (170, 194) for two seconds; Exit (40, 194), Done (30, 178).
+77000:{keydown f1}
+77300:{keyup f1}
+83000:{click 264 185}
+85300:{move 170 194}
+85500:{mouse 170 194 1}
+87500:{mouse 170 194 0}
+89500:{click 40 194}
+91500:{click 30 178}

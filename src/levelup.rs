@@ -84,6 +84,7 @@ impl Arena {
                 name: picture(FANFARE),
                 cell: self.player.cell,
                 volume: None,
+                joined: false,
             });
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
             self.boxed_message_over_view(tick, crate::choice::text(GAINED_TEXT), look);
@@ -126,7 +127,13 @@ impl Arena {
         self.creating.bonus = if state.fifty { 0x32 } else { bonus as u8 };
         // +12A58: at the quest's stage DS:1299 0 (the page drawn).
         if state.fifty {
-            self.creating.rolled = false;
+            self.creating.page_there = 0;
+        }
+        // DS:1299 left 1 by the character's making or the last level-up, with no blow dealt or taken since nor the
+        // equipment's page opened (`creating.page_there`): the page isn't drawn, the screen stays black (quirk
+        // levelup_page_undrawn: fixed, drawn).
+        if !rrc_runtime::keeps("levelup_page_undrawn") {
+            self.creating.page_there = 0;
         }
         self.level_up = Some(state);
         self.level_up_round(tick)
@@ -145,23 +152,19 @@ impl Arena {
         if room < 0x100 && (room as u8) < self.creating.bonus {
             self.creating.bonus = room as u8;
         }
-        // +12B8A: the buttons let go, the pointer off, `button_flags` | 4; with DS:1299 0 (`creating.rolled`; the
-        // creation's first roll and each round of a level-up make it 1, so after a character made in the same run the
-        // page isn't drawn) the page drawn.
+        // +12B8A: the buttons let go, the pointer off, `button_flags` | 4; with DS:1299 0 the page drawn.
         self.buttons_let_go(tick);
         self.drawn.push(Drawn::PointerOff);
         self.buttons.flags |= 4;
-        if !self.creating.rolled {
+        if self.creating.page_there == 0 {
             self.level_up_page();
         }
         self.creating.entered = true;
         self.buttons.screens.clear();
         self.enter(crate::buttons::Screen::Attributes);
         if !self.run_buttons(tick, false) {
-            self.creating.rolled = true;
             return true;
         }
-        self.creating.rolled = true;
         self.level_up_closed(tick)
     }
 
@@ -209,6 +212,7 @@ impl Arena {
     /// The screen closed (`+12A6B` on): DS:1299 1; points left, a message box (DS:3E17) and the round again; else
     /// the end. True when the screen waits again.
     fn level_up_closed(&mut self, tick: &Tick) -> bool {
+        self.creating.page_there = 1;
         // +12B6C's end: `button_flags` & FBh, the buttons let go (`wait_buttons_up`).
         self.buttons.flags &= 0xFB;
         self.buttons_let_go(tick);

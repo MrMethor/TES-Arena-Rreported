@@ -660,6 +660,7 @@ impl Arena {
             status_line: &mut self.status,
             capture: &mut capture,
             broken: &mut broken,
+            page_there: &mut self.creating.page_there,
         }
         .attack(actor);
         if broken.is_some() || capture.is_some() {

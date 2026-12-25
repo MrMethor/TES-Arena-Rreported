@@ -80,6 +80,9 @@ pub struct Started {
     pub cell: u16,
     #[serde(default)]
     pub volume: Option<u8>,
+    /// It goes on where the one playing ends (the fix of `speech_gaps`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub joined: bool,
 }
 
 /// What `play_sound` reads besides the sound: the player's jump and record flags, the world's flags, the
@@ -132,6 +135,7 @@ impl Player<'_> {
             name,
             cell,
             volume: Some(volume(cell, self.player_cell, self.sound_volume)),
+            joined: false,
         });
     }
 }

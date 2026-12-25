@@ -1277,8 +1277,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   lets the map go (the scene draws the view from the kept one), takes off the worn magic items that change an
   attribute (+19913: flags C1h, +12h not FFh, among as many first places as items are present; +1994E puts them on
   again), clears and darkens; each round (+12B8A) lets the buttons go, `button_flags` | 4, and draws the page only
-  with DS:1299 0 (`creating.rolled`): the creation's first roll and each level-up round set it, so after a
-  character made in the same run the level-up's page isn't drawn (a drawing slip: the buttons work the same).
+  with DS:1299 0 (`creating.page_there`). That byte is two screens' own: the creation's first roll and each
+  level-up round make it 1; the equipment's page makes it 0 as it opens (`+1302F`), and "Drop what?" runs with it 1
+  (`+13C6A`). It is also the high byte of the word at DS:1298, which other code scratches in, with values below 100h:
+  a blow dealt or taken (`+2AA10`, `+2AAE8`: the side check's 0 or 1), the guards made (`+14D2B`), a dungeon named or
+  marked (`+27B7E`), a question's page (`+22547`). So a level gained by a blow's kill has its page; only one gained with
+  none of these since a character was made, or since the last level-up (a spell's kill), leaves the page undrawn and the
+  screen black, its buttons working (quirk `levelup_page_undrawn`). The port kept the byte as two of its own until
+  2026-12-25, unmapped and never cleared, so each level-up after a new game was black: the person's report, the port's
+  fault. `rrc show DS:1299` hadn't named the word's writers, nor `+1302F`, which is in no function Ghidra knows: a scan
+  of the whole program's code for the address did.
   Closed: & FBh, the buttons let go; points left, the box DS:3E17 and the round again. The end puts the screen back
   (+0A6B5: black, the screen, copied, the palette faded back).
 - A screen of buttons' poll draws the pointer into the buffer (`+077EC`, what is under it kept: `Drawn::PointerKept`),

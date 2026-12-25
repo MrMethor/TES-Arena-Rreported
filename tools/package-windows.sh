@@ -2,7 +2,8 @@
 # Builds the port's two Windows releases on a Linux machine (a cloud session: notes/cloud.md), into dist/:
 #
 #   arena-port-REV-windows-x64.zip  the port to play: arena.exe alone (Rrecreate D226), which finds the game, unpacks
-#                                   its program and plays from power-on in a window with sound.
+#                                   its program and plays from power-on in a window with sound; and
+#                                   arena-settings.exe, the display's settings and the bugs' switches (Rrecreate D284).
 #   arena-live-REV-windows-x64.zip  the live comparison (Rrecreate M6.5): "Live test (M6.5).bat" plays the original
 #                                   in Clockwork's window and follows the port alongside, as play-live.cmd does.
 #
@@ -29,16 +30,25 @@ port_rev="$(git -C "$here" rev-parse --short HEAD)"
 rrecreate_rev="$(git -C "$rrecreate" rev-parse --short HEAD)"
 rev="$port_rev-rrecreate-$rrecreate_rev"
 
-(cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork --quiet)
+(cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork -p rrc-settings --quiet)
 (cd "$here" && cargo build --release --target "$target" --quiet)
 bin_rr="$rrecreate/target/$target/release"
 bin_port="$here/target/$target/release"
-say "built" "rrc.exe, clockwork.exe ($rrecreate_rev), arena.exe ($port_rev)"
+say "built" "rrc.exe, clockwork.exe, arena-settings.exe ($rrecreate_rev), arena.exe ($port_rev)"
 # The OPL3 emulator arena.exe links (Nuked OPL3 in Rust, LGPL): its licence goes with it.
 opl="$(cd "$here" && cargo metadata --format-version 1 --quiet | python3 -c '
 import json, os, sys
 m = json.load(sys.stdin)
 print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "nuked-opl3"))')"
+# What arena-settings.exe links: each crate and its licence, and its fonts' licences.
+settings_crates() {
+  (cd "$rrecreate" && cargo tree -p rrc-settings --target "$target" -e normal --prefix none -f '{p} {l}' --quiet) \
+    | sed 's/ (\*)$//; s/ (\/[^)]*)//; s/ (proc-macro)//' | sort -u
+}
+fonts="$(cd "$rrecreate" && cargo metadata --format-version 1 --quiet | python3 -c '
+import json, os, sys
+m = json.load(sys.stdin)
+print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "epaint_default_fonts"))')/fonts"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -125,38 +135,35 @@ EOF
 
 # 1. The port to play (Rrecreate D226): arena.exe alone. Started, it finds the game where Steam put it or asks once,
 # unpacks its program and plays from power-on; nothing beside it is needed, and it makes only arena.toml (the game's
-# folder) and saves\ beside itself.
+# folder, and what arena-settings.exe sets) and saves\ beside itself.
 one="$work/arena-port-$rev"
 mkdir -p "$one/licences"
 cp "$bin_port/arena.exe" "$one/"
+cp "$bin_rr/rrc-settings.exe" "$one/arena-settings.exe"
+settings_crates > "$work/crates.txt"
+crlf "$work/crates.txt" "$one/licences/arena-settings-crates.txt"
+for licence in "$fonts"/*.txt; do crlf "$licence" "$one/licences/arena-settings-fonts-$(basename "$licence")"; done
 cp "$rrecreate/LICENSE" "$one/licences/rrecreate-MIT.txt"
 cp "$opl/LICENSE" "$one/licences/nuked-opl3-LGPL-2.1.txt"
 printf '%s\n' \
   "arena.exe is built on Rrecreate's runtime and platform, MIT (rrecreate-MIT.txt):" \
   "https://github.com/MrMethor/Rrecreate, commit $rrecreate_rev. Its OPL3 sound is Nuked OPL3 in Rust," \
   "nuked-opl3 0.1, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt): https://github.com/tgies/nuked-opl3-rs." \
+  "arena-settings.exe is Rrecreate's too, built on egui; arena-settings-crates.txt has what it links, each with its" \
+  "licence, and arena-settings-fonts-*.txt its fonts'." \
   > "$work/notice1.txt"
 crlf "$work/notice1.txt" "$one/licences/README.txt"
 printf '%s\n' \
   "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \
-  "Run arena.exe. It plays the game from its start in a window with sound, reading your copy of Arena (CD 1.07, as" \
-  "Steam has it). Nothing of the game is in this package." \
+  "arena.exe            the game" \
+  "arena-settings.exe   fullscreen, resolution, the picture's shape, the original's bugs" \
   "" \
-  "It finds your copy where Steam put it. If it can't, it asks once for the folder that holds ACD.EXE (Steam's is" \
-  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and keeps it in arena.toml" \
-  "beside it: delete that file to choose again. The games you save are kept in saves\\ beside it, never in the" \
-  "game's folder." \
+  "It needs your copy of Arena (CD 1.07, as on Steam) and asks for its folder once if it can't find it. Your saves" \
+  "are in saves\\, your settings in arena.toml: delete it to start over." \
   "" \
-  "It plays at full speed: what the game meant to last (fades, texts, the story) lasts as long as in the original," \
-  "the world moves at the game's own rate (18 passes a second, which it kept on a fast PC), and what only the old PC was" \
-  "slow at (loading, unpacking) takes no time. The map that unrolls, a scroll held and the ride of a journey move as on a" \
-  "PC of --ips instructions a second (16000000, unless given); with --loads the loading takes its time too." \
-  "" \
-  "Options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--controls FILE]" \
-  "[--loads] [--ips N];" \
-  "arena.exe play --actions lists the game's actions for a controls file. How far the port goes and what still" \
-  "differs from the original: the port's repository (rrc status, notes/handoff.md). licences\\ has the licences." \
+  "More options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--loads]" \
+  "[--ips N] [--controls FILE]; arena.exe play --actions lists the actions for a controls file." \
   > "$work/readme1.txt"
 crlf "$work/readme1.txt" "$one/README.txt"
 rm -f "$dist/arena-port-$rev-windows-x64.zip"

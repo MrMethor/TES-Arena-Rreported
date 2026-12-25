@@ -4,6 +4,7 @@ at = "ACD.EXE+139FB"
 what = "an Argonian's plain helm's extra on the figure (+139F0: mliz?.img, the helm's hand's digit) is drawn by +17619 with BX still the race, 7, not 0 as the shirt's: with 1 +056CC allocates a block of the picture's size (+09CD6: w x h + 8 bytes, 24 paragraphs with its header for mliz0.img) for the screen under it (DS:A83E), which nothing frees, so each figure drawn for an Argonian in a plain helm (the sheet's first page, its equipment page, the level-up's) loses it from the heap for good, later blocks placed past it, and after enough its allocations fail; with 2 the file is read where ES:DI were left, DS:0000 (143 bytes over the run-time's name, start-up words and saved vectors, which nothing reads again: the program's end is the same)"
 fix = "the picture drawn by +17619 with 0 (4): read into DS:9030's frame, no block"
 shown = "test sheet::tests::an_argonian_s_helm_block_both_ways: kept, each figure with mliz0.img leaves 24 paragraphs of the heap allocated; fixed, none"
+plain = "An Argonian's plain helm slowly uses up memory"
 provenance = "agent"
 
 [[quirk]]
@@ -12,6 +13,7 @@ at = "ACD.EXE+2AE69"
 what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against 7 races (DS:8298) never stops a bite's disease"
 fix = "category 0"
 shown = "bittenrace tick 153: spells.status[0]"
+plain = "Armour never protects against diseases"
 provenance = "agent"
 evidence = "the asm: +2AE69, +18F13; hit-43 compares"
 
@@ -21,6 +23,7 @@ at = "ACD.EXE+04ACD"
 what = "A journey's arrival text (+04ACD) waits with message_wait alone (+16E76): for a key or a button, not for the button's release as a message box (+17308) does; the button that answers it is still down for the pass's clicks (+038CE), so it also clicks what is under the pointer in the view: a city's gate takes the player out to the wilderness, a door in"
 fix = "the buttons' release waited for after the box (+08FC4), as a message box does"
 shown = "questback tick 51: movement.buttons"
+plain = "Closing the arrival text also clicks what is behind it"
 provenance = "agent"
 evidence = "questback: the arrival box's click lets go on Winterhold's gate in view, out to the wilderness; questheartgive: on Eldenroot's palace door, in"
 
@@ -30,6 +33,7 @@ at = "ACD.EXE+2A0E3"
 what = "an arrow is moved 200 along its angle (+2A0E3, +2A0EF), then +0FDEA writes back the place the registers kept (AX, BX, CX), so it starts at the view's place, not 200 ahead of it"
 fix = "the arrow starts 200 along its angle ahead of the view's place"
 shown = "bow tick 17: missiles.records[0].x"
+plain = "Your arrows start at your feet, not ahead of you"
 provenance = "agent"
 
 [[quirk]]
@@ -38,6 +42,7 @@ at = "ACD.EXE+238F4"
 what = "+238CB calls +12974 for the Oghma Infinium without setting CX, which the level-up's bonus loop (+12A25) counts its draws by: CX is as the message box's last update_mouse left it (the driver's handler, [B028h]: the pointer's x), so the random generator is drawn as many times as the pointer's x when 1FAh's box was answered (0: 65536 times), not once; the 50 points are set over the draws' sum"
 fix = "one level's draws (CX 1)"
 shown = "artifactlevel tick 15: random.seed"
+plain = "Oghma Infinium's level-up bonus depends on the mouse"
 provenance = "agent"
 
 [[quirk]]
@@ -46,6 +51,7 @@ at = "ACD.EXE+2A971"
 what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"
 fix = "measures from the player"
 shown = "auraharm tick 9: random.seed"
+plain = "Monsters' auras almost never reach you"
 provenance = "agent"
 evidence = "the asm: +2A971; cell --fields compares"
 
@@ -55,6 +61,7 @@ at = "ACD.EXE+2428A"
 what = "the automap's seen cells come back from the AUTOMAP file reversed in each run of four: +2425E packs four cells a byte with the first in the top two bits, +2428A unpacks the byte's low two bits first, so a level re-entered (or a game loaded) shows each four cells' seen values mirrored on its automap, and saving writes them so"
 fix = "unpack the first cell from the byte's top two bits, as +2425E packed it"
 shown = "mainload tick 10: automap_seen[425]"
+plain = "The automap comes back scrambled"
 provenance = "agent"
 
 [[quirk]]
@@ -63,6 +70,7 @@ at = "ACD.EXE+0343C"
 what = "a note in the automap's margin (its x word's bit 15, its x on the screen) is tested by the click's search (+033BF, +0343C) as a map note, its screen x against the click's column (about 5547h past the window right of the map), so it is never found: it can't be edited or emptied, and a click on it begins another note there"
 fix = "a margin note found by the click on its text, from its place to its width and 8 rows down; edited at its place"
 shown = "mapnote tick 51: the screen"
+plain = "Automap notes in the margin can't be edited"
 provenance = "agent"
 
 [[quirk]]
@@ -71,6 +79,7 @@ at = "ACD.EXE+0356C"
 what = "+03546 makes a missing AUTOMAP file (or one not 20040h long) by writing level_map_segment's 64 KB from 0 twice (FFFFh bytes each) and 42h more, then its next entry's key and 2000h zeros; at a new game's first level the segment is still 0, so the file is the machine's first 64 KB (the interrupt table, the BIOS's data, DOS's and the program's loaded image): entries 1 to 15 keep that memory, their keys included, and a later level whose key matches one takes that memory as its automap's notes and seen cells"
 fix = "the new file's other entries zeros (key 0, nothing seen)"
 shown = "cell tick 750: the files (AUTOMAP.64)"
+plain = "A new automap can show stray squares"
 provenance = "agent"
 
 [[quirk]]
@@ -79,6 +88,7 @@ at = "ACD.EXE+03752"
 what = "a note's cell from a click on the automap (+03745) takes the row as the click's y less 28h over 3, unsigned: a click in the notes' area above the map's first row (y 23h to 27h, left of its right edge) puts the note about 5553h rows below the window, where it is never drawn, though it takes one of the level's 64 notes and a click there finds it again"
 fix = "the row divided signed and floored: the rows just above the window, the cells' grid's, drawn when the window is scrolled to them"
 shown = "mapnote tick 85: the files (AUTOMAP.64)"
+plain = "A note placed just above the map ends up elsewhere"
 provenance = "agent"
 
 [[quirk]]
@@ -87,6 +97,7 @@ at = "ACD.EXE+23FF9"
 what = "a note's x word 0 marks it free (+032FE leaves it undrawn, +23FB3 writes a new note over the first such, +23F1E passes it), but 0 is also the level's first column: a note made there is never drawn and the next note is written over it; and the click's search (+033BF) tests free notes too, so a click on that column's cells at a free note's rows finds it and edits it, written back at x 0 and lost the same way"
 fix = "a note free when its x word is 0 and its text empty, as a freed or never written one's: one at column 0 with a text is drawn, found and kept; a free one isn't found"
 shown = "test automap::tests::a_note_at_column_zero_is_free_both_ways: kept, a note at x 0 with a text is free; fixed, only a note at x 0 with its text empty"
+plain = "Notes in the map's first column are lost"
 provenance = "agent"
 
 [[quirk]]
@@ -95,6 +106,7 @@ at = "ACD.EXE+032EE"
 what = "a new note on the automap left empty (Enter with nothing typed) is written by +23FB3 all the same, taking one of the level's 64 notes, drawn as nothing; an edited note emptied is freed (+032B6)"
 fix = "an empty new note isn't written, as an emptied one is freed"
 shown = "mapnote tick 85: the files (AUTOMAP.64)"
+plain = "Empty automap notes use up space"
 provenance = "agent"
 
 [[quirk]]
@@ -103,6 +115,7 @@ at = "ACD.EXE+03DC3"
 what = "A building's wall bashed open outside sets player_flags 800h (a lock's sure opening) and has the faced wall act (+043B1), which refuses a cell whose corner is over 220 from moved_position, the view's place after move_player (the wall to the west or the north with the view at the cell's far side, or across a corner): 800h stays set until a building is entered, and the next lock of a building tried opens at once"
 fix = "800h taken off again when +043B1 does nothing"
 shown = "bashfar tick 8: player.flags"
+plain = "Bashing a wall from too far opens the next lock"
 provenance = "agent"
 
 [[quirk]]
@@ -111,6 +124,7 @@ at = "ACD.EXE+1A819"
 what = "+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2Ch..+33h) in the first enemy's 40h bytes of spell_timers ([1020h] + 40h) whichever record +1A62E rolls the boss in (its ES:DI, where its spells go): a boss made in another record leaves its effects on the first enemy"
 fix = "the boss's own enemy's bytes ([1020h] + 40h × (its record + 1))"
 shown = "questtharnsecond tick 3: spells.timers[108]"
+plain = "The final boss's timers are given to another enemy"
 provenance = "agent"
 
 [[quirk]]
@@ -119,6 +133,7 @@ at = "ACD.EXE+04166"
 what = "+0414E's chance for Open on a closed building (+04166: the player's level less AL, times 5, and the spell's mode) takes AL as the lock's level, which +0406B never loads: it is the building's kind that +050A9 and +168F8 leave there (2 a house to 7 a mages' guild), not the lock's level +0402F rolls by the door's cell after the call, which the lock's text (+23775) tells"
 fix = "the lock's level, +0402F's roll by the door's cell (1 to 10), as its text tells"
 shown = "test clicks::tests::a_closed_building_s_open_both_ways: kept, a house's lock of level 10 opens by the kind's chance; fixed, by the lock's, 40 less, it stays shut"
+plain = "Open on a building ignores how good its lock is"
 provenance = "agent"
 
 [[quirk]]
@@ -127,6 +142,7 @@ at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"
 fix = "period 1, the spell's length"
 shown = "hit-30 tick 29: spells.status[2]"
+plain = "Burns last nearly forever"
 provenance = "agent"
 evidence = "hit-30 compares"
 
@@ -136,6 +152,7 @@ at = "ACD.EXE+202E6"
 what = "An item a creature carries from +201C9 (no kind asked, DS:101E FFh) rolls its material of 3 (+202DA), then sends FFh to the whole list's start (xor bx,bx at +202F4): the roll is dropped and the item is always plate (+203C3), never chain or leather"
 fix = "the rolled material: plate, chain or leather (+203C3, +203E0, +203FD)"
 shown = "questmadgoddown tick 10: creatures[0].items[0].condition"
+plain = "Armour carried by creatures is always plate"
 provenance = "agent"
 
 [[quirk]]
@@ -144,6 +161,7 @@ at = "ACD.EXE+190EA"
 what = "class_may_use (+190B2) looks a class up in segment 3276's tables of 18 player classes (3C25h: a word for each class's weapons' list, 3C71h shields', 3CA4h the least armour): a monster's class (a Lich's 13h) reads past them, the weapons' word 01FFh, so a weapon is usable when its kind comes before an FFh in the general spells' records at 3276:01FF as the run holds them; a creature's carried item (+25164's 20 tries) is taken or tried again by it"
 fix = "a class past the 18 may carry any item"
 shown = "palaceslay tick 3: creatures[0].items[0].condition"
+plain = "Some monsters carry the wrong items"
 provenance = "agent"
 
 [[quirk]]
@@ -152,6 +170,7 @@ at = "ACD.EXE+0D3DE"
 what = "A camera cell's sound (+0D3CC) is played at the entry's cell read back from it (+0D3DE: [SI], x doubled) after its text's task ran (+0D3C6): a once-text (~, +00628) marked the entry taken (FFFFh) there, so its sound plays at cell FFFEh, the farthest volume (14h, the mixer's voice 22h at a full menu volume) rather than the entry's own (7Fh on the player's cell)"
 fix = "the entry's cell as it was before its text's task"
 shown = "questheartsdown tick 32: the sound"
+plain = "One-time texts play their sound from the wrong place"
 provenance = "agent"
 
 [[quirk]]
@@ -160,6 +179,7 @@ at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows; the view (+0D39B) calls +00628 only for a camera cell with an entry, and player_cell (+0C960) is that cell but from a cell x of 128 on (x doubled in its low byte), so only a level that wide reaches it, and none can be: the map's segment (+0E89E, 8000h bytes) holds 128 cells a row"
 fix = "nothing shows"
 shown = "test clicks::tests::a_cell_without_its_text_both_ways: kept, a camera cell (128, 20) with a text and player_cell 1400h show the text last placed for 40 passes; fixed, nothing"
+plain = "Old texts can show again"
 provenance = "agent"
 evidence = "the asm: +0C941 to +0C960, +0D39B, +006BE, +00634"
 
@@ -168,6 +188,7 @@ name = "checks_read_record_0"
 at = "ACD.EXE+2ACA8"
 what = "weapon immunity (+2ACA8, +2ACEB), halving (+2AD35) and armour wear read creature record 0, not the one in the fight"
 fix = "the defender, or the attacker for wear"
+plain = "Weapon immunity looks at the wrong creature"
 provenance = "agent"
 evidence = "bitten, dungeon compare"
 
@@ -177,6 +198,7 @@ at = "ACD.EXE+29A18"
 what = "a click on a chest its lock keeps shut (+0414E) rolls the player's chance against the lock (+16D39, a random word) before it tests for pilfering (+29A1D), which drops the roll's carry: one word of the generator drawn more at every click on a locked chest, every roll after it shifted"
 fix = "no roll there: pilfering's own roll (+29A3A) and the lock's text's (+23775) alone"
 shown = "chestpick tick 12: random.seed"
+plain = "Clicking a locked chest wastes a random roll"
 provenance = "agent"
 
 [[quirk]]
@@ -185,6 +207,7 @@ at = "ACD.EXE+29A2B"
 what = "a chest picked (pilfering) looks its cell up among the cells pilfered (+28D90) from SI as +16D39 left it, DS:01A4, the player's record (its seed's low word, its race and class), not the chest's record (DS:CB5E, which +29A41 takes for the add): a chest whose picking failed is never found picked before, and is tried again at the next pilfer"
 fix = "the chest's cell (DS:CB5E's): a chest failed once is the click's failure at once (+29A57), as a door's and a building's are"
 shown = "chestpick tick 50: random.seed"
+plain = "A chest you failed to pick can be tried again"
 provenance = "agent"
 
 [[quirk]]
@@ -192,6 +215,7 @@ name = "citizen_release_clears_memory"
 at = "ACD.EXE+2EC7D"
 what = "an actor out of range is released (+0269E, status_release) whatever it is: for a citizen its data (a seed, not a creature record's offset) is taken as one, and the low byte of the word at the creature segment + data + 40Dh is cleared: a byte of the draw buffer (data from 2A03h), of the creature records or of the 3360 bytes after them (below)"
 fix = "release only an actor whose data is a creature record's start"
+plain = "Citizens out of range damage other creatures' data"
 provenance = "agent"
 
 [[quirk]]
@@ -200,6 +224,7 @@ at = "ACD.EXE+200DD"
 what = "a citizen robbed of gold gives a draw of 4 (+06EEA with BX 4: 0 to 3) plus one, 1 to 4 pieces and texts 563h to 566h, though TEMPLATE.DAT has five, #1379 to #1383, the fifth (567h) five pieces: five gold is never stolen"
 fix = "a draw of 5: 1 to 5 pieces, each text reached"
 shown = "pilfergold tick 48: clock.minute_timers[2]"
+plain = "Stealing from a citizen never gives five gold pieces"
 provenance = "agent"
 
 [[quirk]]
@@ -208,6 +233,7 @@ at = "ACD.EXE+2B28F"
 what = "class 4Dh's critical chance with a weapon of 3276:6CC0's three kinds (+2B262) multiplies CX, the attacker's level, after +1921E, which isn't kept across the call there (+2B2A5's path pushes it): its loop's count left, 3 less the kind's place (a dagger 3, a short bow 2, a long bow 1), so the chance is 9%, 6% or 3% whatever the level"
 fix = "3 times the attacker's level"
 shown = "weaponclass4d tick 6: creatures[2].hp"
+plain = "One enemy class has the wrong critical chance"
 provenance = "agent"
 
 [[quirk]]
@@ -216,6 +242,7 @@ at = "ACD.EXE+2AF4E"
 what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 to AL alone (add al,[si+6]; inc al): a damage whose low byte with them passes FFh loses the carry, 256 less"
 fix = "the level + 1 added to the whole damage word"
 shown = "weaponclass tick 27: creatures[2].hp"
+plain = "One enemy class's strongest blows turn weak"
 provenance = "agent"
 evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF4E add al,[si+6], +2AF51 inc al, AH left"
 
@@ -225,6 +252,7 @@ at = "ACD.EXE+2AF40"
 what = "Class 0Eh's blow tests whether the defender is a monster (its flags' 1000h) at its record's offset in the creatures' segment (DS:1402) + 40Dh read through DS, the data segment: the word there, by the record (0: the player record's items[26]; 1: status_records[459]; 2: actors[14]'s look and flags; 6 and 7: the program's own texts and prices), not the defender's flags. Against the rat of record 2, a monster, it adds the level + 1 without testing the seven races."
 fix = "the defender record's own flags"
 shown = "weaponclass tick 39: creatures[2].hp"
+plain = "One enemy class can't recognise monsters"
 provenance = "agent"
 
 [[quirk]]
@@ -233,6 +261,7 @@ at = "ACD.EXE+2AF59"
 what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 against a monster unless it is of DS:8298's seven races; +2AF54 tests the seven against AL, the damage's low byte, not the defender's race: the bonus is skipped when the damage's low byte is 7, 0Ah, 0Ch, 0Dh, 0Fh, 16h or 17h, whatever the monster"
 fix = "the defender's race (+4 of the record at DS:1402) tested against the seven"
 shown = "weaponclassraces tick 39: creatures[2].hp"
+plain = "One enemy class's bonus depends on its damage"
 provenance = "agent"
 evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF49 calls +2AF54 with AL the damage (+2AEF8's mul), and +2AF59 compares [bx+8298h] with AL"
 
@@ -241,6 +270,7 @@ name = "collision_stale_registers"
 at = "ACD.EXE+0F478"
 what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"
 fix = "each candidate is checked"
+plain = "Only the first of several creatures blocks you"
 provenance = "agent"
 evidence = "cell --fields compares"
 
@@ -250,6 +280,7 @@ at = "ACD.EXE+1EA6C"
 what = "The contact met again (+1E959) draws its text (+1EA45, situations 0 and 3) with DS still the file's segment (DS:9030's, the EMS frame E000h, artfact2.dat read at 0): random_word takes the pool's fields and the seed from the file's bytes at 91EEh to 91F9h, so the pool path reads the word at 480A:2E65 (in Clockwork's runs ACD.EXE+49D85, a table's 0201h), then the next two bytes on, and adds 2 to the file's bytes at 91EEh and takes 1 from those at 91F2h (artifact 15's deal text shows 'g.' and 'Hd'); the game's seed and pool are left as they were"
 fix = "The draw from the game's own seed (random_word with the data segment), the file's text unchanged"
 shown = "artifactagain tick 14: random.seed"
+plain = "The artifact's contact says the wrong words later"
 provenance = "agent"
 
 [[quirk]]
@@ -258,6 +289,7 @@ at = "ACD.EXE+19BF8"
 what = "When the artifact's contact gives up in the haggle (his patience gone, +19BF8), his farewell (+19F16: situation 3's text in pages, a click, negotbut.img) runs, then +19BFB for kinds 5 and 6 keeps his counter (+19D24) and runs the farewell again: a second text drawn and a second click"
 fix = "His farewell once, his counter kept (as REJECT: +19D24, then +19F16)"
 shown = "artifactgiveup tick 65: random.seed"
+plain = "The artifact's contact says goodbye twice"
 provenance = "agent"
 
 [[quirk]]
@@ -266,6 +298,7 @@ at = "ACD.EXE+26C5D"
 what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"
 fix = "the program's tables at 3276:47D2"
 shown = "hit-42 tick 53: creatures[2].resistance"
+plain = "Creatures' levels come from leftover memory"
 provenance = "agent"
 evidence = "hit-42: creatures[2].resistance E0h, picture data"
 
@@ -275,6 +308,7 @@ at = "ACD.EXE+2A2C9"
 what = "A creature's missile (flags 800h) at a free position strikes the player when BX equals player_cell, BX as position_taken (+0F4EB) leaves it: the cell through an empty cell, a doorway (9) or a flat not solid, but through an open door (A, B) its saved AX and BX are popped swapped (+0F518, +0F526), leaving map_cell's x half, and through a platform's free height +0FCB9 leaves its table's index: the missile flies on through the player standing there"
 fix = "the missile's own cell compared with player_cell"
 shown = "questmadgodriddle tick 82: missiles.records[0].angle"
+plain = "Creatures' missiles can hit from the wrong square"
 provenance = "agent"
 
 [[quirk]]
@@ -282,6 +316,7 @@ name = "creature_missile_wall_strikes_player"
 at = "ACD.EXE+2A279"
 what = "A creature's missile (flags 800h) that stops at a wall or anything not free leaves missile_hit (DS:7A44) as its last step set it, the player's record (1A4h): missile_struck (+2A6A8) then puts its spell on the player, wherever it burst"
 fix = "missile_hit none when a creature's missile stops at a position not free"
+plain = "Spells that hit a wall still strike you"
 provenance = "agent"
 
 [[quirk]]
@@ -289,6 +324,7 @@ name = "creature_opens_last_door"
 at = "ACD.EXE+0F6F6"
 what = "A creature walking into a shut door's stamp opens the door at DS:E8C2, the last door cell the collision grid met among its nine cells (+0FC48 writes it for every door, open or shut, and a grid with none leaves an older one), not the one it walked into: with two doors about, the other opens (with its sound) and the creature goes through the shut one"
 fix = "The door whose stamp is the last in the sub-cell walked into is the one opened; a sub-cell of B0h stamped by no door blocks"
+plain = "Creatures can open the wrong door"
 provenance = "agent"
 
 [[quirk]]
@@ -296,6 +332,7 @@ name = "cure_all_counter_clobbered"
 at = "ACD.EXE+1DDB0"
 what = "Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points; in cureallpaid (paid by an edit's gold) into the middle of items_sort (+19260), whose byte swaps (+193B8) run over memory, the gold among it, and the original reaches no sync point after: the game stops"
 fix = "the three handlers in turn, each cure kept to its flag"
+plain = """A temple's "cure all" can miss something"""
 provenance = "agent"
 
 [[quirk]]
@@ -304,6 +341,7 @@ at = "ACD.EXE+1DD99"
 what = "The temple's Cure with two or three afflictions lists a row to cure all (+1DE0A: its price the total, DS:12BF); chosen, +1DD99 pays (+1DEB2) the EAX the list left (+1DE28: its low word the row's number), not the total: curing all costs the row's number in gold"
 fix = "the total (DS:12BF) paid"
 shown = "cureall tick 42: player.record.flags"
+plain = """A temple's "cure all" costs almost nothing"""
 provenance = "agent"
 
 [[quirk]]
@@ -312,6 +350,7 @@ at = "ACD.EXE+1B382"
 what = "a tavern's job taken and past its last minute at the day's check (+1B338) is told by +1B5D6 without DS:0F72 set to it: the message's codes take the record dealt with last, another job's when it isn't this one"
 fix = "the codes take the expired job's record"
 shown = "jobexpired tick 24: the screen"
+plain = "An expired job's message can name another job"
 provenance = "agent"
 
 [[quirk]]
@@ -319,6 +358,7 @@ name = "disease_table_overrun"
 at = "ACD.EXE+2CEAE"
 what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"
 fix = "below 13"
+plain = "Spells can give a disease that doesn't exist"
 provenance = "agent"
 evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
 
@@ -328,6 +368,7 @@ at = "ACD.EXE+2D1A0"
 what = "Disintegrate (effect 07h, +2D191) compares its chance (+2D687's and the effect's +0) with a percent roll the other way from every other chance (+2D947): a chance over the roll fails (+2D1A0 ja to +29706), so the spell works at a roll at or over it"
 fix = "the spell works at a roll below its chance, as +2D947's"
 shown = "spelldisintegrate tick 26: actors[17].state"
+plain = "Disintegrate works when it should fail"
 provenance = "agent"
 
 [[quirk]]
@@ -335,6 +376,7 @@ name = "disintegrate_creature_segment_kept"
 at = "ACD.EXE+2D1B4"
 what = "Disintegrate (+2D191) on a creature: +2D1A9 sets DS to the target's segment (FS, the creatures' for a creature) and pushes it for the kill (+2B0B0), which ends with DS the data segment, but +2D1B4's pop takes the creatures' segment back: the worked text (+29719) is written at DS:061A there (record 1's +1FCh) and the effects' loop (+2CE0F's table read through DS) and spell_apply go on with DS the creatures' segment, which sends the original astray (spelldisintegrate0: no tick after the cast)"
 fix = "DS the data segment after the kill: the worked text shown and the game going on"
+plain = "Disintegrate can hang the game"
 provenance = "agent"
 
 [[quirk]]
@@ -343,6 +385,7 @@ at = "ACD.EXE+2D1AF"
 what = "Disintegrate (+2D191) on the player sets its health FFFFh and ends it by +2B0B0, a creature's end, not the player's death (+26B14): its status records let go and the flags' low byte cleared, its 40 items unequipped and marked dropped (& 7Fh | 2), a slaying job's monster of its race slain, its record dead (100h) and its experience added to itself; world_flags 80h isn't set, so the world goes on with the player dead in its record at health FFFFh, until a blow's death or the places' loop's death cinematic."
 fix = "the player's death (+26B14)"
 shown = "disintegrateself tick 11: clock.minutes"
+plain = "Disintegrate on yourself doesn't kill you properly"
 provenance = "agent"
 
 [[quirk]]
@@ -351,6 +394,7 @@ at = "ACD.EXE+0445E"
 what = "After any special wall's handler (+043B1), active_npcs is set 0, so command_keys (+04A7A) makes the town's citizens again: a locked house's door clicked moves every citizen to a new random place"
 fix = "active_npcs cleared only when the handler left the place (world_flags & 80h)"
 shown = "door tick 13: actors[0].angle"
+plain = "Clicking a locked house moves every citizen"
 provenance = "agent"
 
 [[quirk]]
@@ -358,6 +402,7 @@ name = "door_past_its_list_count"
 at = "ACD.EXE+157F1"
 what = "+157F1 looks a door up among only the first count entries of its town's list (taverns, stores, temples: the count the blocks' MIF headers give, capped by the doors found, +15803), though the list holds every door found: a door past the count isn't found, SI is 0, and the caller reads the entry at the lists' block's start, the first tavern's: that tavern's place seeds a store's stock (+214E2), and its draws make the store's, its keeper's or the tavern's name"
 fix = "The door looked up among every door the list holds, so its own entry's place and draws are used"
+plain = "Some shops get another one's name and stock"
 provenance = "agent"
 
 [[quirk]]
@@ -366,6 +411,7 @@ at = "ACD.EXE+1D590"
 what = "Buy drinks (+1D4C3): past the drinker's tolerance (the record's endurance, DS:01D2, / 12 for race 0, else / 25: +1D581), the drunk effect (+1D8F1) takes its strength from the price (DS:21E8) of the drink at the tolerance's place in the tavern's list (DS:732F + the quotient, AX after the div), not of the drink bought (DS:13C8, which +1D51F names); a tolerance of 10 or more reads past the list's 10 drinks (jwlar-retrospective: 'the tolerance too high makes a drink do nothing, the opposite, or kill at once')"
 fix = "the price of the drink bought (DS:732F + DS:13C8)"
 shown = "drink tick 30: spells.status[6]"
+plain = "Drunkenness goes by the wrong drink"
 provenance = "agent"
 
 [[quirk]]
@@ -374,6 +420,7 @@ at = "ACD.EXE+1D942"
 what = "+1D93F checks a drink drawn for the tavern's list against DS:9302's ten drawn (cleared to zeros), scanning to the first zero byte and storing the drink there: Beer is drink 0, so storing it leaves the slot as it was and it is never found drawn already: Beer can be listed several times among a tavern's ten drinks, the other drinks fewer"
 fix = "Beer found drawn already as the others are: ten different drinks"
 shown = "drinkbeer tick 21: the screen"
+plain = "Beer can be on the list twice"
 provenance = "agent"
 
 [[quirk]]
@@ -382,6 +429,7 @@ at = "ACD.EXE+13C82"
 what = """"Drop what?" runs the equipment page's buttons as a screen of their own (+13C65) with the page's DS:B7C4 & 4 kept (no wait for the release): its list's click waits for the release before closing it (+1340D), but its Exit (+31596) doesn't, so the button still down is the equipment page's next round's Exit too, in the same place: one click closes both, back to the sheet's first page"""
 fix = """Exit in "Drop what?" waits for the buttons' release before closing it, as its list's click does"""
 shown = "sheetdropwhat tick 30: buttons.flags"
+plain = 'Exit in "Drop what?" also closes the page'
 provenance = "agent"
 
 [[quirk]]
@@ -390,6 +438,7 @@ at = "ACD.EXE+0A1C6"
 what = "the text editor's start (+0A1B9) places the cursor by the click's pixel offset (CX) measured in the text's first character's width at every step (SI never advanced; a space's the font's +1 and 1), counting past the text's end: a click right of a short name puts the cursor beyond its zero, and what is typed lands there"
 fix = "each character's own width in turn, the cursor at most the text's length"
 shown = "test spellmaker::tests::the_name_s_cursor_both_ways: kept, the first character's width each step, past the text; fixed, each one's own, at most the text"
+plain = "Clicking in a text misplaces the cursor"
 provenance = "agent"
 
 [[quirk]]
@@ -398,6 +447,7 @@ at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
 fix = "the zero moves too"
 shown = "repairedit tick 33: the screen"
+plain = "Typing in the middle of a text can add garbage"
 provenance = "agent"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 
@@ -407,6 +457,7 @@ at = "ACD.EXE+16733"
 what = "+166D9 scales the load's share of the band past the limit, (the part past it x 256) / (the limit / 2), up to about 170, by 256 / 100 (+17474) and keeps the low byte in encumbrance (DS:05BD): past a share of 99 the value passes 255 and wraps, so a load heavier by more than about a fifth of the limit walks as if lighter"
 fix = "the encumbrance held at 255 once the scaled share passes it"
 shown = "heavier tick 14: player.record.encumbrance"
+plain = "Carrying far too much suddenly weighs nothing"
 provenance = "agent"
 
 [[quirk]]
@@ -415,6 +466,7 @@ at = "ACD.EXE+1F2F1"
 what = "+1F2C6, the main quest's ending, sets cinematic_song_kept (DS:803C) 1 before each of its three cinematics, each given wingame.xmi (DS:80BD, which nothing else names) as its song: +1ED9D starts none, so evlintro.xmi, started for the ending, plays through it and the victory song is never heard"
 fix = "the ending's first cinematic starts wingame.xmi (the music let go, the song started, as +1EE04 does with the flag 0), which the others keep"
 shown = "questfiregem tick 18: music_driver.xmidi.table.vol_accum"
+plain = "The ending's own song is never played"
 provenance = "agent"
 
 [[quirk]]
@@ -423,6 +475,7 @@ at = "ACD.EXE+2D740"
 what = "+2D769 moves DI past the record's timers only if it has flags2: with the player's 0, enemies' timers are read a record below where +2D7B0 sets them, so a creature's Silence ends at the next minute"
 fix = "always past the player's"
 shown = "h-32 tick 53: spells.timers[228]"
+plain = "Silence on enemies ends after a minute"
 provenance = "agent"
 evidence = "h-32, h-47 compare"
 
@@ -432,6 +485,7 @@ at = "ACD.EXE+28F72"
 what = "+28F72 looks the faced door up among only the first count entries of the taverns', the temples' and the stores' lists (the count the blocks' MIF headers give, capped by the doors found), though each list holds every door found: a door past its list's count isn't named as its service but looked for in the next list, and past the stores' named nothing, the status line and the automap's note left out"
 fix = "Every door each list holds looked in, so the door is named as its service and noted"
 shown = "test places::tests::a_faced_door_past_its_list_s_count_both_ways: kept, a door past its list's count isn't found; fixed, it is"
+plain = "Some shops' doors aren't named or marked"
 provenance = "agent"
 
 [[quirk]]
@@ -440,6 +494,7 @@ at = "ACD.EXE+2E4A7"
 what = "%o (+2E492) and %tg (+2E8BE) write a dword at [1248h] after +2EBB3 has picked the faction's name, which leaves DS on segment 3276h and SI on the name: %o's sum is of the dwords at the name's +0, +8 and +2Ah, not the job's, %tg's is 0, and both land at 3276:1248 (byte 5 of general spell 55's record, SPELLSG's) instead of DS:1248, which %qf (+2E5CF) adds to the job's +1Eh for its name's draw and nothing else writes: %qf's name is always drawn from the job's +1Eh alone"
 fix = "the job's +0, +8 and +2Ah dwords summed into DS:1248 by %o, 0 by %tg; 3276:1248 left"
 shown = "palacedeliver tick 43: spells.general[4680]"
+plain = "Some job texts damage the game's data"
 provenance = "agent"
 
 [[quirk]]
@@ -448,6 +503,7 @@ at = "ACD.EXE+1500E"
 what = "+14FFE divides the eighth attribute's value by 19h, then doubles the divisor, not the quotient: 50 for every record"
 fix = "twice the quotient"
 shown = "cell tick 35: player.record.fight_bonus"
+plain = "The luck bonus in a fight is the same for everyone"
 provenance = "agent"
 evidence = "add bx,bx at +1500E; cell --fields compares"
 
@@ -457,6 +513,7 @@ at = "ACD.EXE+1ED0A"
 what = "The main quest's first vision shows its first part (chaosvsn.flc) only while the player's level byte is 1 (+1ED0A: cmp byte [1AAh],1): a player who reached a higher level before the first rest sees only vision.flc (uesp-bugs: First Part Second Vision Omitted)"
 fix = "the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"
 shown = "vision2 tick 22: random.seed"
+plain = "The first vision is cut short past level 1"
 provenance = "agent"
 
 [[quirk]]
@@ -465,6 +522,7 @@ at = "ACD.EXE+2AA37"
 what = "with no weapon in hand +18E50 leaves SI FFFFh, and the immunities (+2ACA8 for races 11h to 13h, +2ACEB from 14h) read the weapon's flags and material at SI+0Eh and SI+10h, so DS:000D and DS:000F, the run-time library's banner ('o' and 'k'): bit 0 set and material 107, more than any monster needs, so bare hands strike every monster a weapon of a material is needed for"
 fix = "with no weapon the immunities fail: bare hands don't strike such a monster"
 shown = "palaceslay tick 58: creatures[0].hp"
+plain = "Bare hands can hurt immune monsters"
 provenance = "agent"
 
 [[quirk]]
@@ -472,6 +530,7 @@ name = "flat_back_last_woken"
 at = "ACD.EXE+02675"
 what = "a creature put back into a flat gets the last woken flat's, whatever it woke from"
 fix = "the flat it woke from"
+plain = "A sleeping creature can turn into another one"
 provenance = "agent"
 evidence = "the asm: +025CE, +02675"
 
@@ -481,6 +540,7 @@ at = "ACD.EXE+0F73B"
 what = "On a map cell holding a flat (MAP1 8xxxh, its bytes unequal) at the ground's height or above, floor_step (+0F9F4) asks +0F73B for a platform's top, which returns at once for a negative word (+0F748) without setting floor_target: the cell keeps the height the last pass wanted. Climbed onto it from a dry chasm the target stays -80, so once fall_held runs out each pass starts a fall: the player is put at the cell's middle (+0FB21) and climbs back (+0F955), and can't walk off it (Dagoth-Ur's third level, the piece's cell (50, 50): session questdagothpiece)"
 fix = "a flat's cell wants its floor's height as an empty map cell does (+0FA06): the ground here"
 shown = "questdagothpiece tick 20: floor_state.target"
+plain = "Squares with objects can keep the wrong height"
 provenance = "agent"
 
 [[quirk]]
@@ -489,6 +549,7 @@ at = "ACD.EXE+066A8"
 what = "+06697, after a key or a button ends an FLC (a show's, a cinematic's), scans key_down's 32 dwords with repne scasd for one that is zero, not for every key let go: it goes on at once unless a key is down in each group of four scan codes, the key that ended it still down for what follows"
 fix = "every key let go waited for (repe scasd: until no key is down)"
 shown = "test story::tests::an_flc_s_key_wait_both_ways: kept, Enter down goes on at once; fixed, it waits (the wait itself not ported either way)"
+plain = "A key held can skip two cinematics"
 provenance = "agent"
 
 [[quirk]]
@@ -496,6 +557,7 @@ name = "free_cell_past_the_map"
 at = "ACD.EXE+026DC"
 what = "a free cell's random offsets (ACD.EXE+01B19) can wrap y past the level's 128 rows; its test reads the word at the cell's offset in the map's and the floor's segments past their 32 KB, whatever memory follows them, which may take a cell outside the level for a woken creature"
 fix = "a cell past the level's 128 rows is never free"
+plain = "Creatures can be placed outside the map"
 provenance = "agent"
 
 [[quirk]]
@@ -504,6 +566,7 @@ at = "ACD.EXE+1C539"
 what = "Detect Magic on a potion merges it into an identified stack of its kind (+18EF8) by adding one to that stack's count (+1C539) and removing the identified one's slot: a stack of several unidentified potions gives one, the others are lost"
 fix = "the stack's whole count added (its +1 word, plus one)"
 shown = "potionmerge tick 31: player.record.items[1].count"
+plain = "Identifying a stack of potions leaves one"
 provenance = "agent"
 
 [[quirk]]
@@ -512,6 +575,7 @@ at = "ACD.EXE+1CE84"
 what = "the potions' haggle loads the guild's margins (DS:13CA, DS:13CB) and overwrites both with 44h before +17447 (+1CE84, +1CE8C): every guild haggles a potion by the same margins, not the ones its level drew"
 fix = "the guild's own margins, as the magic items' haggle takes them (+1CCCA)"
 shown = "potionhaggle tick 36: haggle_margins[1]"
+plain = "Every mages' guild haggles alike over potions"
 provenance = "agent"
 
 [[quirk]]
@@ -520,6 +584,7 @@ at = "ACD.EXE+1C1BE"
 what = "the guild's spells' list (+1C1BE) takes every spell with a name and a price within the guild's level, the player's own ones too, and Buy (+1C224) adds the spell to the book without looking: one known is sold again and written twice"
 fix = "the spells the player knows (DS:050B's, DS:050A of them) left out of the list"
 shown = "guildspellhol tick 30: the screen"
+plain = "The mages' guild sells spells you know"
 provenance = "agent"
 
 [[quirk]]
@@ -528,6 +593,7 @@ at = "ACD.EXE+1C230"
 what = "on the guild's holiday (DS:13C9 not FFh) Buy's price is the spell's own cost (DS:717D, kept before the holiday's factor), neither doubled nor by the factor, where the list and the page show the holiday's price (+163AB with 2 of the cost, doubled): the haggle starts from it and the gold taken is it"
 fix = "the price the page shows: the holiday's cost doubled (DS:5818 x 2)"
 shown = "guildspellhol tick 34: the screen"
+plain = "Holiday spell prices differ from those shown"
 provenance = "agent"
 
 [[quirk]]
@@ -536,6 +602,7 @@ at = "ACD.EXE+1CB92"
 what = "the guild's spell page (+181E3) allocates its block (DS:A890, 528h bytes: 54h paragraphs with its header, +051E2) each time a spell is looked at, and +1CB2A never frees it (the Spellmaker frees its own, +17A31; the automap allocates DS:A890 anew, +02D93): the heap, set up once at the start (+0004F), loses it for good, later blocks placed past it, and after enough pages (1992h paragraphs were free at the village's guild) its allocations fail"
 fix = "the page's block freed as the page closes (+06C32), as the Spellmaker's is"
 shown = "test guild::tests::a_spell_page_s_block_both_ways: kept, 54h paragraphs a page stay the heap's, past its free after 78 pages; fixed, none"
+plain = "Looking at guild spells uses up memory"
 provenance = "agent"
 
 [[quirk]]
@@ -544,6 +611,7 @@ at = "ACD.EXE+1C417"
 what = "in a mages' guild without magic items (DS:12BE 0) a caster's PICK ITEM is Potions and Spells (DS:7011), but its choice indexes DS:7149's handlers as PICK ITEM with magic items does: Spells (1) runs the magic items' handler (+1CC67, an empty list), so no spell can be bought there"
 fix = "Spells runs the spells' handler (+1CB2A), as in PMS"
 shown = "test guild::tests::spells_where_no_magic_items_are_both_ways: kept, PICK ITEM PS's S runs the magic items' handler; fixed, the spells'"
+plain = '"Spells" opens magic items in some guilds'
 provenance = "agent"
 
 [[quirk]]
@@ -552,6 +620,7 @@ at = "ACD.EXE+1C258"
 what = "Buy adds the spell at DS:050B plus the count (DS:050A, a byte) without a bound: from the 161st the book's A0h bytes (the record's +367h on) are past and the record's next fields written (+407h on, DS:05AB: a body's gold, then the rest to the gold at DS:05C2 and on), and past 255 the count wraps to 0"
 fix = "a spell bought into a full book (A0h) is refused: the gold kept"
 shown = "guildspellfull tick 39: spells.known[160]"
+plain = "Too many spells bought damage your character"
 provenance = "agent"
 
 [[quirk]]
@@ -560,6 +629,7 @@ at = "ACD.EXE+1C779"
 what = "the mages' guild's stock file is named by moved_position's x plus its z (DS:C3D0 + DS:C3D2, not y nor the door's place): its keeper clicked from another place in the guild reads another file, or none, and a stock already bought from is drawn again whole"
 fix = "the file named by the guild's door's place, as the equipment store's (+214E2)"
 shown = "guild tick 56: the files (GL32.64)"
+plain = "A guild's stock depends on where you stand"
 provenance = "agent"
 
 [[quirk]]
@@ -568,6 +638,7 @@ at = "ACD.EXE+1C87B"
 what = "a mages' guild's stock refuses a magic item whose key is already drawn, the key DS:12C9 a sum of codes (the kind's 0Ah, 64h or 3E8h, the type, a ring's group 5, 0Ah or 0Fh, its enchantment but the third group's, a crystal's enchantment, a trinket's material): different items share a sum and are dropped as duplicates, and rings of the third group differing in their enchantment alone count as one"
 fix = "an item is a duplicate only when its kind, type, group, enchantment and material are all another's"
 shown = "guild tick 56: the files (GL32.64)"
+plain = "Mages' guilds leave out some items as doubles"
 provenance = "agent"
 
 [[quirk]]
@@ -576,6 +647,7 @@ at = "ACD.EXE+1C6AC"
 what = "the guild's set-up (+1C679) reads its stock back when made less than a day before (+1C6E4) and then skips the level and the margins (+163E7, +16438): DS:13CC, scratch dozens of routines write, and DS:13CA, DS:13CB, which each haggle writes (+19999), hold what their last writer left: the spells offered (+1C1BE), Steal's chance (+16D39) and the magic items' haggle (+1CCCB) go by them (session guildagain: the keeper clicked again after a potion's haggle, the margins its 44h)"
 fix = "the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as a stock made anew draws them, its items read back"
 shown = "guildagain tick 19: haggle_margins[1]"
+plain = "A guild's second visit in a day haggles oddly"
 provenance = "agent"
 
 [[quirk]]
@@ -584,6 +656,7 @@ at = "ACD.EXE+19C22"
 what = "a haggle over a price past 65000 runs at half of it (+1998E: DS:65A5 1, the offers halved, the texts' %mm doubled); a price it takes as weighed (+19C22: a buying offer the keeper accepts below his price, his counter met, a selling ask at or below his) goes through the deal's text doubled but is returned halved: the store, the guild or the tavern takes or pays half the price the deal showed"
 fix = "the price weighed paid doubled, as the deal shows it"
 shown = "sellhalved tick 26: player.gold"
+plain = "Very dear things sell for half the price"
 provenance = "agent"
 
 [[quirk]]
@@ -592,6 +665,7 @@ at = "ACD.EXE+19A85"
 what = "a counter offer typed (six digits, +052F2's dword) is kept as its low word (mov [65AFh],ax): an offer past 65535 is weighed as what is left of it, so 70000 is 4464"
 fix = "the offer held at FFFFh"
 shown = "haggle4 tick 33: player.record.items[1].condition"
+plain = "Offers over 65535 gold count as small ones"
 provenance = "agent"
 
 [[quirk]]
@@ -600,6 +674,7 @@ at = "ACD.EXE+19996"
 what = "a haggle's price past 131071: its half (+1998E) kept as its low word (DS:65A3, mov [65A3h],ax), so the keeper asks and takes a price that wrapped below 65536 times two"
 fix = "the half held at FFFFh (the price shown 131070)"
 shown = "sellwrapped tick 7: the screen"
+plain = "Prices over 131071 gold wrap round"
 provenance = "agent"
 
 [[quirk]]
@@ -608,6 +683,7 @@ at = "ACD.EXE+2EB70"
 what = "+2EB3C past day 158h (no holiday left in the year) jumps to +2EB70 before SI is set, so DX is the word at the caller's DS:SI; %nhd (+2E30E, the next holiday's date from tomorrow) multiplies it by 1440 for the date, so from day 344 on its text's date is read from DS:1770 plus the code's place in the text (the trie leaves SI there, +1BCB4's text being at [9030h]:1770h): the loaded province's record (DS:1429) at 347h on"
 fix = "the next year's first holiday, DS:33AD's first day (SI at DS:33AD)"
 shown = "rumorholiday tick 52: the screen"
+plain = "Late in the year, the next holiday is wrong"
 provenance = "agent"
 
 [[quirk]]
@@ -616,6 +692,7 @@ at = "ACD.EXE+1B5DB"
 what = "an hour's message of a palace's job (+1B228: an escort's last day, a job's end) fills its codes from DS:0F72's record, the job dealt with last (made, offered, done, a rumor's, or each looked at on a dungeon's last level), not the job whose hour it is: with two jobs taken, or after a quest dungeon's last level (the fourth record's), it names another job's places and days"
 fix = "the codes take the record of the job whose hour it is"
 shown = "escortleavesother tick 7: the screen"
+plain = "A palace job's message can name another job"
 provenance = "agent"
 
 [[quirk]]
@@ -624,6 +701,7 @@ at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"
 fix = "kinds above 3 take the last"
 shown = "usekind tick 10: spells.level"
+plain = "Some items have the wrong level"
 provenance = "agent"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
@@ -633,6 +711,7 @@ at = "ACD.EXE+16A7E"
 what = "A worn magic item taken off takes its amount (+11h) off its attribute as 0-100 with SUB AL (+16A7E): an attribute below the amount (one drained while it was worn) wraps past 155, which as 0-255 (+17474) is past FFh, and the attribute is left FFh, its most"
 fix = "The attribute 0 at least: the amount taken off without wrapping"
 shown = "magicworn tick 33: player.record.attributes[0]"
+plain = "Taking off an item can max a drained attribute"
 provenance = "agent"
 
 [[quirk]]
@@ -640,6 +719,7 @@ name = "item_off_status_any_record"
 at = "ACD.EXE+2F1FE"
 what = "+2F1E7, a worn magic item's attribute taken off while the player has a kind-4 status effect (record +40Dh & 10h), lowers what every status record of kind 4 with a step on that attribute kept of it (+2Ch on), to the player's base at least: it never tests whose record it is (+28h), so a creature's kind-4 record (a drain cast on it) loses it too, and a free one's"
 fix = "Only the player's records in use (+28h the player's record, +3Bh not FFh)"
+plain = "Taking off an item changes others' drains"
 provenance = "agent"
 
 [[quirk]]
@@ -647,6 +727,7 @@ name = "job_ended_province_record_left"
 at = "ACD.EXE+1B40E"
 what = "A palace's job ended at the hour (+1B3A5) reads its town's province's record (+14758: DS:1429, its province DS:191E) to take one from the town's +18h, writes it back (+27C61) and leaves it there, wherever the player is: until a place's record is read again, what takes DS:1429 for the current province's (%rcn's city drawn, +2E6E7; %cn2's nearest place, +12388) takes the job's province's"
 fix = "the current province's record (DS:0A46's) read again after"
+plain = "A job ended elsewhere loads the wrong province"
 provenance = "agent"
 
 [[quirk]]
@@ -655,6 +736,7 @@ at = "ACD.EXE+1B3E1"
 what = "With DS:0A7E's eight endings all used, +1B3A5 moves the last seven one down (the first lost) and writes the new one 6 bytes below where the move ended: over the seventh, the old eighth's copy, so the old eighth stays last for good, never moved out"
 fix = "the new ending written in the eighth"
 shown = "palacefull tick 8: jobs.endings[36]"
+plain = "With many jobs ended, one is forgotten"
 provenance = "agent"
 
 [[quirk]]
@@ -663,6 +745,7 @@ at = "ACD.EXE+1B42E"
 what = "A palace's job ended (+1B3A5) takes an entry of DS:0A7E's eight (a free one is FFh), but nothing frees one: +1B42E, the day's, clears the ended job of an entry whose minute (100 days on) has come and leaves the entry, so its place and kind keep clearing a later job ended there at the next day's check (the ruler's refusal a day, not 100 days), and past eight endings every new one shifts the list"
 fix = "the entry made FFh once its minute has come"
 shown = "palaceoldending tick 23: jobs.endings[0]"
+plain = "Ended jobs keep their places for good"
 provenance = "agent"
 
 [[quirk]]
@@ -671,6 +754,7 @@ at = "ACD.EXE+1B534"
 what = "a job's journey days (+1B534) read the place its +24h names with and al,0Fh, dropping the place's fifth bit: a village's (places 16 to 31) days are measured to the city or town 16 places before it, so a palace's job made in a village gets that place's time limit"
 fix = "the place taken with its five bits (and al,1Fh)"
 shown = "palacejob tick 14: jobs.palace[12]"
+plain = "Jobs to villages allow the wrong travel time"
 provenance = "agent"
 
 [[quirk]]
@@ -679,6 +763,7 @@ at = "ACD.EXE+1AB35"
 what = "a job to a dungeon offered (+1AAEC) doubles the journey's days unless its kind is 6, but +27B7A returns SI the dungeon's name (DS:6D49), so +1B49C reads the kind from the name's fifth and sixth bytes: a slay job's days are doubled or not by the name's letters (Balthelor's Lair: 'he', 2, doubled), another kind's by the same"
 fix = "the kind read from the job's record (DS:0F72)"
 shown = "palaceoffer tick 43: jobs.palace[12]"
+plain = "Dungeon jobs can give half the time"
 provenance = "agent"
 
 [[quirk]]
@@ -687,6 +772,7 @@ at = "ACD.EXE+1AE9B"
 what = "A palace's job to another town (+1AE51) makes that place's lists with +15803, which for another place than the location's makes its record (+154C4: the town's grid, DS:486B, cleared for that place's reserved cells) and its grid in the town's, and puts back the seed and the counts but not the grid: the current town's next lists (+157FF from +046AF, as a building is left) keep the grid's reserved cells (1) and draw the rest again, so they are made with the other place's reserved cells, their blocks and counts other than the town's"
 fix = "the town's grid put back after the other place's lists"
 shown = "palacedeliver tick 23: town.grid[0]"
+plain = "Jobs to other towns mix up this town's plan"
 provenance = "agent"
 
 [[quirk]]
@@ -695,6 +781,7 @@ at = "ACD.EXE+1B516"
 what = "a job's place kind (+1B516) is a city's with the place at most 8 and a town's at most 16 (jbe): the first town (place 8) is paid as a city and the first village (place 16) as a town, so a palace's job made there pays 25 more times twice the level + 1"
 fix = "the place below 8 a city's and below 16 a town's (jb)"
 shown = "test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 16 a town's; fixed, a town's and a village's"
+plain = "One town pays as a city, one village as a town"
 provenance = "agent"
 
 [[quirk]]
@@ -703,6 +790,7 @@ at = "ACD.EXE+2E9EF"
 what = """%tl of a job to a palace (+2E9EE, where it goes 6) takes the job's kind from SI = 0F72h, the place of the pointer to the job and not the record it points to: bits 9 to 11 of DS:0F76's word, bits 1 to 3 of the main quest's pieces (DS:0F77); 0 gives 3276:72F0's "the Palace", else 3276:730F's sixth text ("Crypt"), whatever the job's kind"""
 fix = "the kind of the job DS:0F72 points to"
 shown = "palacefetch tick 43: mouse.y"
+plain = "A job's text can name the wrong palace"
 provenance = "agent"
 
 [[quirk]]
@@ -710,6 +798,7 @@ name = "job_seed_not_made_odd"
 at = "ACD.EXE+1ACBF"
 what = "the day's jobs (+1AC98) seed the generator with the BIOS's count of the day as it is, where random_reseed (+06FC2) makes it odd (+06FC7: or al,1): from an even count the multiplicative generator's draws run a shorter cycle, and from 0 (midnight's first 55 ms) every draw is 0, so in a province's first town the search for another place (+1AE51: again while the place is this one) never ends"
 fix = "the count OR 1, as random_reseed's"
+plain = "Some days' jobs are less random"
 provenance = "agent"
 
 [[quirk]]
@@ -718,6 +807,7 @@ at = "ACD.EXE+27CC0"
 what = "A journey of more than 20 days draws five days either way (+277C8) and adds them, but +27CC0 keeps the sum only for a ranger (class 0Eh); anyone else's days are the path's (DS:1927), the draw lost"
 fix = "The draw's days kept for every class: DS:1927 the sum before a ranger's fewer"
 shown = "journey2 tick 15: random.seed"
+plain = "Only rangers' long journeys vary in length"
 provenance = "agent"
 
 [[quirk]]
@@ -726,6 +816,7 @@ at = "ACD.EXE+14BD4"
 what = "A journey's days (+147A9) read TERRAIN.IMG as +0742C loads it, the whole file at 9030:0000, by the line's offsets row * 320 + column, its 12-byte IMG header not skipped: each pixel's terrain the colour 12 pixels before, and the journey's speed by that"
 fix = "each pixel's own colour, the header skipped"
 shown = "journey tick 15: clock.minutes"
+plain = "Travel time reads the map slightly off"
 provenance = "agent"
 
 [[quirk]]
@@ -734,6 +825,7 @@ at = "ACD.EXE+1EB6D"
 what = """+1EB31 makes a plain artifact's +1 word 40h (an item that weighs nothing) but the coffer's FFFFh; the artifact of kind 8Fh takes +1 for the day it was last used (+23991 against +239C5's day of the year), so on the year's day 64 one never used says "You have already used that today..." and does nothing"""
 fix = "its +1 FFFFh as the coffer's, never a day"
 shown = "artifactkey tick 15: player.record.items[1].count"
+plain = "The Skeleton's Key fails on one day a year"
 provenance = "agent"
 
 [[quirk]]
@@ -742,6 +834,7 @@ at = "ACD.EXE+071C8"
 what = "keyboard_interrupt takes F0h, scan code set 2's release prefix, as a prefix in the PC's set 1 stream: the release of key 70h makes the next byte a release"
 fix = "F0h is key 70h's release, as set 1 has it, and the next byte is its own"
 shown = "test live::tests::keys_set_their_states_and_queue_their_characters: F0h then 12h releases it kept, presses it fixed"
+plain = "One rare key confuses the keyboard"
 provenance = "agent"
 evidence = "rrc show ACD.EXE+071BC --asm: cmp al,0F0h at +071C8 sets [0ACB2h]; every other code is read as set 1 (code & 7Fh)"
 
@@ -751,6 +844,7 @@ at = "ACD.EXE+24E09"
 what = "a key used at a door (+28C90: +24DD1 with AH 0) has its message boxed (message_box, waiting for a key or a click) rather than put on the status line for 1Eh passes whenever DS:12BC isn't 0, which only the loot's key (+248C5's +24658) sets for its own box: the door reads whatever was left there, a found key's number (never put back to 0), a tavern room's file read (1), the sheet's spell page's block's segment (+16B6C)"
 fix = "a door's key message on the status line, whatever DS:12BC holds"
 shown = "cell tick 440: status.text"
+plain = "A key's message can come in a box"
 provenance = "agent"
 
 [[quirk]]
@@ -759,6 +853,7 @@ at = "ACD.EXE+071E9"
 what = "while the key queue has overflowed, a press marks the last code kept instead of its own"
 fix = "its own code"
 shown = "test live::tests::a_press_past_a_full_queue_both_ways: past a full ring, F's press marks E down kept, F fixed"
+plain = "Many keys at once: the wrong one is remembered"
 provenance = "agent"
 evidence = "the asm: +071E9; live play only"
 
@@ -768,6 +863,7 @@ at = "ACD.EXE+07263"
 what = "the key ring's full test (+07263) compares the pointer past the write with the read pointer before wrapping it at the ring's end (+07257, at the next press), so with the read pointer at the ring's start (AC4Ch, where +07112's emptying leaves it) it never holds: the 101st key unread overwrites the first and the count (DS:ACB0) goes past 100"
 fix = "the pointer past the write wrapped first, so the ring's 100th key sets the overflow flag"
 shown = "test live::tests::a_full_ring_from_its_start_both_ways: from the emptied ring, 100 E's and an F: kept, no overflow, count 101, F over the first E; fixed, the overflow at the 100th, count 99"
+plain = "Many keys at once: some are lost"
 provenance = "agent"
 evidence = "the asm: +07253 to +07273"
 
@@ -777,8 +873,19 @@ at = "ACD.EXE+2D4B2"
 what = "an attribute leech moves both records toward their base value: nothing moves from it"
 fix = "toward 0 and 255"
 shown = "hit-11 tick 30: creatures[2].attributes[0]"
+plain = "Spells that steal an attribute steal nothing"
 provenance = "agent"
 evidence = "hit-11: creature 51, player 141 unchanged"
+
+[[quirk]]
+name = "levelup_page_undrawn"
+at = "ACD.EXE+12B9C"
+what = "the level-up's attributes page (+12B6C) is drawn only where DS:1299 is 0, a byte the equipment list keeps too (its closing): made 1 by the page's own drawing at a character's making or a level gained and by Drop what?'s list, 0 again by the equipment page's opening (+1302F), by Drop what?'s end and by whatever keeps a word at DS:1298 (a blow dealt or taken, +2AA10 and +2AAE8; the guards made, a dungeon named or marked, a question's page): a level gained with none of them since (a spell's kill as the first fight of a run) finds it 1, and the palette comes back over a page never drawn, and the screen is black but for the pointer"
+fix = "DS:1299 0 as the level-up begins: the page drawn each time"
+shown = "levelupagain tick 15: creating.page_there"
+plain = "The level-up screen stays black"
+fixed = true
+provenance = "agent"
 
 [[quirk]]
 name = "list_drawing_forgets_entry"
@@ -786,6 +893,7 @@ at = "ACD.EXE+13708"
 what = "The equipment list's drawing (+13708) sets DS:1270 and DS:1272 to 0 each time it runs, and only a row's click (+1359E) sets them again after it: an entry after the items selected, then an arrow (+1338A, +133D4) scrolling the list, Drop (+13118) takes the selected row as an item, asks to drop the absent record at that index and its yes drops it"
 fix = "The selected row's entry marks kept through the list's drawing: Drop says the entry can't be dropped"
 shown = "sheetspellbook tick 24: buttons.index"
+plain = "A job's item can be dropped after scrolling"
 provenance = "agent"
 
 [[quirk]]
@@ -794,6 +902,7 @@ at = "ACD.EXE+320D1"
 what = "a list row's colour code (1 and a byte, met in a segment's scan) sets the colour and jumps to +32123, whose five pops find the segment's start still pushed: the registers come back one place off and a word is left, so the row's next segments and the list's return go astray"
 fix = "the colour set, the segment before the code dropped as the jump does, the scan going on after it with the registers as they were"
 shown = "test tests::a_list_row_s_colour_code_both_ways: kept, nothing of the row is drawn; fixed, the colour C0h and CD left for the list's draw"
+plain = "A coloured row in a list can lose a word"
 provenance = "agent"
 evidence = "code: +32072 pushes six (si last); +320D1..+320DA has no pop si before +32123's pop di, dx, cx, bx, ax (the 0Ah, 0Dh and 8 paths pop si first)"
 
@@ -802,6 +911,7 @@ name = "list_rows_none"
 at = "ACD.EXE+32056"
 what = "a list box with no row to show (+31FE8: CX the rows from the top on, the total less the top, or the rows its height holds when fewer: 0) draws a row and 65535 more (the loop at +3206A with CX 0), each the next NUL-ended text on from the list's, through memory, at a y 16-bit past the list's: the guild's empty list of magic items (quirk guild_spells_open_magic_items) sent the run astray, executing the spells' table at +33787, and no tick followed (guildsoldout)"
 fix = "no row drawn, as the count says"
+plain = "An empty list draws garbage and takes very long"
 provenance = "agent"
 
 [[quirk]]
@@ -810,6 +920,7 @@ at = "ACD.EXE+2802C"
 what = "the logbook's loop ORs the buttons it had into update_mouse's: a click stays down"
 fix = "the buttons as they are"
 shown = "logbook tick 11: movement.buttons"
+plain = "A click in the logbook counts as held down"
 provenance = "agent"
 evidence = "logbook compares"
 
@@ -819,6 +930,7 @@ at = "ACD.EXE+281D9"
 what = "on a page with More..., a carry from logbook_poll (the bar's exit, Print, Esc, the joystick's button 20h) leaves only the pages' loop (+281FB): logbook_show's own poll follows over the page, so exit takes a second click and Print prints twice"
 fix = "a carry in the pages' poll closes the logbook, as from logbook_show's poll"
 shown = "logpages tick 17: clock.minutes"
+plain = "Exit needs two clicks in a long logbook"
 provenance = "agent"
 
 [[quirk]]
@@ -827,6 +939,7 @@ at = "ACD.EXE+27FC9"
 what = 'A log of 2000 bytes or more is to lose its first entry before an entry is added (+27FDB, +27F99): the file read into E000:0000, the rest past its first * written back by +09DD2. But +27FC9 calls +26814 with SI the path its first call made (DS:1AEB), so the name is built twice (C:\C:\LOG.64), the create (INT 21h 3Ch) fails, nothing is dropped and the entry is appended to the whole log: the log grows past 2000 bytes and keeps its first entries (questebongive: LOG.64 2035 bytes read, 144 appended)'
 fix = "the log's first entry dropped as meant: the rest past its first * written back, then the entry appended"
 shown = "questebongive tick 81: the files (LOG.64)"
+plain = "A full logbook never drops old entries"
 provenance = "agent"
 
 [[quirk]]
@@ -834,6 +947,7 @@ name = "logbook_print_reads_stale_frame"
 at = "ACD.EXE+27EF0"
 what = "with LOG.<save_slot> missing, logbook_show skips clearing DS:9030's frame (+27EF0 to +27F47), so Print (+280A2) reads what the screens sharing EMS context 1Fh left there: a first byte not a NUL prints it to PRN and closes the logbook"
 fix = "a missing log's frame taken as cleared, as an empty log's: Print does nothing"
+plain = "Printing an empty logbook prints garbage"
 provenance = "agent"
 
 [[quirk]]
@@ -842,6 +956,7 @@ at = "ACD.EXE+2525B"
 what = "a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:17E7's word, 400h past the item's flags (DS:13E8, where +250F0 and a treasure set it), which nothing reads: the item comes identified where every other found magic item doesn't"
 fix = "the item's flags | 2 (not identified)"
 shown = "questblackgateitem tick 3: creatures[0].items[0].flags"
+plain = "Loot from bodies is already identified"
 provenance = "agent"
 
 [[quirk]]
@@ -850,6 +965,7 @@ at = "ACD.EXE+24CB1"
 what = "a body's potion taken (+24CB1): the player gets a copy of the whole stack, and item_remove (+191EB) leaves the body the stack less one while its count isn't below 0: potions are doubled"
 fix = "the body's potion stack removed whole as it is taken"
 shown = "lootpotion tick 62: creatures[2].items[0].count"
+plain = "Potions taken from a body are doubled"
 provenance = "agent"
 
 [[quirk]]
@@ -857,6 +973,7 @@ name = "made_blocks_locks_and_texts_unplaced"
 at = "ACD.EXE+02AA2"
 what = "a made dungeon's blocks (+02A73) append their LOCK and TRIG entries as the block's MIF gives them, its own cells (0..31), not moved to where the block is put as TARG's are: every block's locks and texts land on the first block's cells"
 fix = "each LOCK's and TRIG's cell moved by the block's place (its column and row times 32), as TARG's"
+plain = "Random dungeons' locks are all in one corner"
 provenance = "agent"
 
 [[quirk]]
@@ -865,6 +982,7 @@ at = "ACD.EXE+2A5D3"
 what = "missile_picture returns for a spell of element 5 (no element) without setting DX, so missile_launch (+2A01D) holds the missile DX less one passes with DX left by the mouse zones (+28667) as the pointer's height: 12 in the view, an aimed spell of no element hangs 11 passes where it was thrown before it flies"
 fix = "the missile flies at once (DX 1, as with a one-frame hand)"
 shown = "spellnoelement tick 21: missiles.records[0].delay"
+plain = "Some spells are delayed by the mouse's place"
 provenance = "agent"
 
 [[quirk]]
@@ -872,6 +990,7 @@ name = "nearest_place_imperial_as_province_0"
 at = "ACD.EXE+2DD64"
 what = "%cn2 (+2DD43) takes +12388's id of the nearest place, the location's province × 32 plus its place, and clears its high byte before dividing it by 32: in the Imperial Province (8) the id is 100h and over, so the name and place (DS:8A52, 8A54) are read from province 0's record (+14754 with 0, DS:191E 0) at the nearest's place"
 fix = "the id's province the location's, 8 in the Imperial Province"
+plain = "Wrong nearest town around the Imperial City"
 provenance = "agent"
 
 [[quirk]]
@@ -879,6 +998,7 @@ name = "new_game_tavern_jobs_kept"
 at = "ACD.EXE+13DD8"
 what = "a new character's start clears the jobs with SI set where DI was meant (+13E2E): its second fill clears DS:0F12..0FE1 again, after the palaces' jobs, and the taverns' jobs (DS:0DCA) an earlier game of the run made stay, taken ones included"
 fix = "the taverns' jobs cleared as the palaces' are"
+plain = "New characters keep old tavern jobs"
 provenance = "agent"
 
 [[quirk]]
@@ -887,6 +1007,7 @@ at = "ACD.EXE+0EC03"
 what = "read_inf sets DS:CB5C, the INF's noon light (no ceiling, the light noon's whatever the hour), only on a *CEILING line with a third number (+0EF7A), and nothing clears it before: a level whose INF has no *CEILING keeps the last level's. Out of Elden Grove (its noon light 81h, the fog put on) Corinth (tcs.inf) is fogged as that dungeon was: each pass's sky task fogs it (light levels 14, 13, 14, the light 280h, world_flags & 7FFFh), and the clock's light is noon's (questcorinth)"
 fix = "the noon light 0 as an INF is read, so only its own *CEILING sets it"
 shown = "questcorinth tick 19: flags.world"
+plain = "Some levels stay as bright as noon"
 provenance = "agent"
 
 [[quirk]]
@@ -895,6 +1016,7 @@ at = "ACD.EXE+1B26E"
 what = """The hour's check of a palace's escort (kind 3, +1B255) takes the day before its last minute for the time past it: within that day the job is ended with 1Ah (TEMPLATE #0026, the companion leaves you), and only past the last minute is 19h (#0025, "I am supposed to be in %tc with %tg tomorrow...") said, once (flags | 1), the job kept: the escort leaves a day early and is never warned but after a jump past its last minute (a journey's days)"""
 fix = "within the day before, 19h once and the job kept; past the last minute, 1Ah and the job ended"
 shown = "escortleaves tick 7: spells.general[4680]"
+plain = "An escort leaves a day early, unwarned"
 provenance = "agent"
 
 [[quirk]]
@@ -903,6 +1025,7 @@ at = "ACD.EXE+26D77"
 what = "+26D73 meant to set a person's flags 800h (a shield worn) works on SI advanced to the items (+6Eh), and +18DE4's search leaves SI at the shield it found: the flag is cleared at the record +6Eh +40Dh and set at the shield + 40Dh, both past the record, in the next one: its stamina's bit 11 cleared, and the hands of the item before the shield's place | 8 (the crime's second guard's weapon)"
 fix = "the record's own flags (+40Dh): 800h cleared, then set with a shield worn"
 shown = "stealcall tick 20: creatures[1].items[4].hands"
+plain = "People's shields don't count in a fight"
 provenance = "agent"
 
 [[quirk]]
@@ -910,6 +1033,7 @@ name = "person_cuirass_word_overlaps"
 at = "ACD.EXE+26D37"
 what = "+26D19 tests a material's cuirasses as the word at DS:12AB + the material while +26ED6 counts them a byte apart: plate's test takes chain's count as its high byte, chain's leather's, and leather's DS:12AD and 12AE, which +26ED6 doesn't clear (every leather cuirass counted since +1A314 cleared DS:12AC's word at an encounter's start): a person with three pieces of a material but no cuirass of it gets that material's pictures, weapon and shield when it wears a cuirass of the next, or ever met a leather one"
 fix = "each material's own cuirasses"
+plain = "People's chest armour is counted wrongly"
 provenance = "agent"
 
 [[quirk]]
@@ -918,6 +1042,7 @@ at = "ACD.EXE+2AF6C"
 what = "A person's blow without a weapon (+2AF66, with DS the creatures' segment) looks for worn gauntlets with +18D89, which counts the items present from SI FFFFh (record 0's bytes at 0Dh + 13h*k) and searches from DS:212h, the player's items' place in the data segment: record 0's bytes from its item 22's +2. A person's own gauntlets are never found, and its blows take the fists' range (DS:8272)"
 fix = "the person's own worn gauntlets (an item present of class 1 and flags' class 0, worn): their hand's pair at DS:8270"
 shown = "personfists tick 2: player.record.hp"
+plain = "Bare-handed people don't use their gauntlets"
 provenance = "agent"
 
 [[quirk]]
@@ -925,6 +1050,7 @@ name = "person_level_zero_class_rolled"
 at = "ACD.EXE+1520C"
 what = "a person's seed (+151F9) with no level given draws one (+1525F) and then falls through into the class's draw (+15213) though a class was given in AX: the crime's guards of level 0, which their least and draw of 3 can give, come of any class instead of 10h"
 fix = "the class given kept when the level is drawn"
+plain = "Some guards get a random class"
 provenance = "agent"
 
 [[quirk]]
@@ -932,6 +1058,7 @@ name = "person_material_level_from_list"
 at = "ACD.EXE+1958D"
 what = "+1955D looks a person's class up among DS:5D78's four with SI and then reads the level at [SI+6] (DS the creatures' segment, 6B4Eh): for one of the four, the byte at 5D7Eh on, not the record's level, which lies in the level's map where it is a town's or a made dungeon's (at 6D5Eh: its byte 3C7Eh on, the cells (63, 60) and (64, 60)), in other memory below the map of a MIF's level: its armour's chance of a better material (a roll of 100 at most ten times it) is that byte's"
 fix = "the record's level"
+plain = "Some people's armour goes by the wrong level"
 provenance = "agent"
 
 [[quirk]]
@@ -940,6 +1067,7 @@ at = "ACD.EXE+14F49"
 what = "a person's portrait's draw (+14F3F) runs with DS the creatures' segment, so random_word works on DS:91EE to 91F9 there, which is the level's map (8910h past the segment's start): with the word at 91F0 not 0 it reads a word through the pointer at 91EE, adds 2 to that offset and takes one from the count at 91F2, else it advances the seed at 91F6: two to four of the map's words change (map[1135] and map[1137] in a building) and the draw is none of the game's generator"
 fix = "the draw on the game's generator, the map untouched"
 shown = "stealcall tick 20: map[1135]"
+plain = "Portraits can change a piece of the map"
 provenance = "agent"
 
 [[quirk]]
@@ -948,6 +1076,7 @@ at = "ACD.EXE+15342"
 what = "a person's race bonus to its blow (+1532D) keeps its flag (the weapon not of 3276:6CC0's three kinds) in DS:12B8 while DS is the creatures' segment: it writes 0, then 1, into record 4's 25th item's price's low word"
 fix = "the flag in the data segment's DS:12B8, the record untouched"
 shown = "stealcall tick 32: creatures[4].items[24].price"
+plain = "A person's blow changes another's item"
 provenance = "agent"
 
 [[quirk]]
@@ -956,6 +1085,7 @@ at = "ACD.EXE+256AF"
 what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests player_flags against FFFEh, every bit but pilfering's: pilfering alone isn't ended, and with any other flag (8 the sessions' player has) the status text is cleared though nothing was pilfered"
 fix = "tested against bit 0: pilfering ended and its text cleared, nothing else"
 shown = "pilferflags tick 13: player.flags"
+plain = "Stealing isn't switched off when it should be"
 provenance = "agent"
 
 [[quirk]]
@@ -964,6 +1094,7 @@ at = "ACD.EXE+2CE53"
 what = "BX popped before status_add: a poison's first period is the spell's element"
 fix = "the spell's number"
 shown = "h-20 tick 30: spells.status[4]"
+plain = "Poison's first moments run at the wrong rate"
 provenance = "agent"
 evidence = "h-20 compares"
 
@@ -973,6 +1104,7 @@ at = "ACD.EXE+1F2A1"
 what = "A guild's or a temple's keeper clicked runs the main quest's step twice: the click (+1F6F0) and the menu's set-up (+1F2A1) each call +1EED3, so a favour refused is asked again at once (523h + 6p + 3, a second Y or N), and a failed one's answer (+5) told twice (two variants drawn)"
 fix = "The set-up's call skipped when the click's ran the step: asked once per click"
 shown = "questno tick 27: random.seed"
+plain = "A refused favour is asked again at once"
 provenance = "agent"
 
 [[quirk]]
@@ -981,6 +1113,7 @@ at = "ACD.EXE+0E1BA"
 what = "A rain drop moved past the view's left edge has a column that wraps to FFF0h or above, which the unsigned compare (+0E1B8, jbe) takes as inside the clip: it isn't set again (no word drawn from the game's seed for it) and keeps falling and drifting, drawn where its offset wraps, at the right end of the row above, until it reaches the bottom"
 fix = "a drop at or left of the clip's left edge plus 8, taken as signed, set again as one at the edge"
 shown = "rain tick 5: random.seed"
+plain = "Rain thins out at the left of the view"
 provenance = "agent"
 
 [[quirk]]
@@ -989,6 +1122,7 @@ at = "ACD.EXE+0C29E"
 what = "after drawing an animated record with speed and without flag 8 (+0C290), +0C29F prepares SI as its angle times 2 but +0C2AA and +0C2B1 multiply its speed times 2 by the words at BX-4FC4h and BX-4EC4h, BX being the record's own address: the record moves by memory at a place fixed by where it is kept, not by the sine and cosine of its angle (for actors[0], DS:BAEF: the last face's step count, bytes swapped; shop's actors[0].x 1664 to 1658 at tick 11)"
 fix = "move by the sine and cosine tables at DS:B03C and DS:B13C indexed by the angle times 2 (SI), as the prepared index means"
 shown = "shop tick 11: actors[0].x"
+plain = "Some moving things drift the wrong way"
 provenance = "agent"
 evidence = "the asm: +0C29E to +0C2B5; rrc watch shop actors --tick 11: +0C2AE writes 1658"
 
@@ -998,6 +1132,7 @@ at = "ACD.EXE+1E0BB"
 what = "a repair taken back weighs the item on (+166D9 sets encumbrance by the load with it) before looking for a free slot (+177F5): with the inventory full the item stays at the smith, yet the walk is slowed as if it were carried, until the next item weighed"
 fix = "encumbrance as it was when the item isn't taken"
 shown = "repairfull tick 16: player.record.encumbrance"
+plain = "Repairs you can't take still weigh you down"
 provenance = "agent"
 
 [[quirk]]
@@ -1006,6 +1141,7 @@ at = "ACD.EXE+1E45F"
 what = "the repair's deal (+1E436) makes the job's ready minute as the days times 1440 by mul bx and keeps its low word (and eax,FFFFh): from 46 days the job is ready early (8192 days at once), so a long wait typed comes back cheap and soon"
 fix = "the days' minutes whole"
 shown = "repairlong tick 38: the files (RE61.64)"
+plain = "A very long repair is done early"
 provenance = "agent"
 evidence = "uesp-glitches: 8192 days at a blacksmith's makes the repair immediate"
 
@@ -1015,6 +1151,7 @@ at = "ACD.EXE+1E3F8"
 what = "the repair's terms keep a quotient's low word in a word: a tenth of the price as the gold (+1E410), the price over the gold typed as the days (+1E4DA), the price over the days typed as the gold (+1E56D; 0 made 1): an item worth 65536 times what was typed or more gets the low word's terms"
 fix = "each quotient held at FFFFh"
 shown = "repairdear tick 20: the screen"
+plain = "Very large repair prices wrap round"
 provenance = "agent"
 
 [[quirk]]
@@ -1023,6 +1160,7 @@ at = "ACD.EXE+1E4B7"
 what = "the repair's gold or days typed not all digits (+1619C) asks again from +1E48A or +1E51D, past the emptying of DS:76DE: the editor starts with the text that was refused, so what is typed next goes in front of it"
 fix = "the editor empty when asked again"
 shown = "repairgold tick 20: the screen"
+plain = "A refused repair number stays in the box"
 provenance = "agent"
 
 [[quirk]]
@@ -1030,6 +1168,7 @@ name = "rescue_beside_past_table"
 at = "ACD.EXE+1BACE"
 what = "the one to rescue is put on the first empty cell of DS:6DF4's offsets from the target; with none of the eight cells around empty it reads on past the table, the program's text after it, as offsets: the person lands far off, inside a wall or past the level, and the job can't be done"
 fix = "only the eight cells around: with none empty, the one to rescue on the target and the monster not put"
+plain = "People to rescue can be put far away"
 provenance = "agent"
 
 [[quirk]]
@@ -1038,6 +1177,7 @@ at = "ACD.EXE+1B89C"
 what = "a flat of one to rescue clicked does the first rescue job taken whose dungeon's number (+14h) is this dungeon's, whatever its province: with two rescue jobs to dungeons of the same number in different provinces, the other job is the one done and this one stays"
 fix = "the job's province (+25h >> 5) must be the location's too, as +1B919 looks"
 shown = "rescuedelsewhere tick 11: map[667]"
+plain = "With two rescue jobs, the wrong one can be done"
 provenance = "agent"
 
 [[quirk]]
@@ -1045,6 +1185,7 @@ name = "resist_last_spell_level"
 at = "ACD.EXE+2D8A9"
 what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or begun spell's level, not this one's"
 fix = "this spell's level"
+plain = "Spell Shield goes by the last spell cast"
 provenance = "agent"
 evidence = "the asm: +2D8A9, +2D91D; no session has them"
 
@@ -1054,6 +1195,7 @@ at = "ACD.EXE+2995D"
 what = "+29852 plays a door's sound as a riddle's answer opens its lock (+29911 for a wrong answer, +2995D for a right one) with CX, which play_sound takes as the sound's cell (DS:126E, its volume by the distance to player_cell), still the locks' loop counter: the sound as if at a cell near the map's corner, at the least volume (20) from most places"
 fix = "the sound at the player's cell, as a lock opened by a key plays it (+28CCF)"
 shown = "questriddle tick 23: the sound"
+plain = "A riddle's door is heard from the wrong place"
 provenance = "agent"
 
 [[quirk]]
@@ -1062,6 +1204,7 @@ at = "ACD.EXE+29932"
 what = "+29852's right answer, in a level without locks (level_lock_count 0), returns at its jcxz before it takes the riddle's text (its entry's cell FFFFh, +2996E): the riddle is asked again each time its cell is entered"
 fix = "the riddle's text taken all the same"
 shown = "riddlenolocks tick 23: level.texts[4]"
+plain = "Some riddles return after the right answer"
 provenance = "agent"
 
 [[quirk]]
@@ -1070,6 +1213,7 @@ at = "ACD.EXE+285A4"
 what = "A right click that gives up a waiting spell adds spell_cost_paid to the player's spell points: the last cast's cost, kept after a refund and not set by an item's spell, so cancelling an item's spell gives points it never took, past the most too (UESP's glitch)"
 fix = "the points given back once (spell_cost_paid cleared) and at most to the most"
 shown = "dartcancel tick 14: spells.cost_paid"
+plain = "Cancelling an item's spell gives spell points"
 provenance = "agent"
 
 [[quirk]]
@@ -1077,6 +1221,7 @@ name = "room_rest_woken_unsaved"
 at = "ACD.EXE+15D64"
 what = "a rest until healed in a tavern's room woken by an enemy returns without writing the room's file (+1D3D1), which the rest for asked hours writes on the same path (+1612B, +16131): the hours slept come back when the file is read again (+1D98C, the next rest)"
 fix = "the room's file written with the hours left, as the rest for asked hours writes it"
+plain = "Being woken in a tavern gives the hours back"
 provenance = "agent"
 
 [[quirk]]
@@ -1085,6 +1230,7 @@ at = "ACD.EXE+28FE5"
 what = "mouse_buttons compares the buttons with buttons_before, the last world pass's, which a screen opened in the pass (a hotkey's, a bar button's) doesn't refresh though its loop reads the buttons into move_buttons: a button held as the screen opened (walking by the mouse) and let go in it is a release at the next pass, a click where the mouse is; on the bar's character sheet button (where the sheet's Done is) the sheet opens again"
 fix = "as a screen closes back to the world's pass, buttons_before is the buttons as it left them: nothing let go in it is a click after it"
 shown = "sheetdrop tick 22: mouse.before"
+plain = "Closing a screen also clicks what is behind it"
 provenance = "agent"
 
 [[quirk]]
@@ -1093,6 +1239,7 @@ at = "ACD.EXE+024BE"
 what = "the choice between two side steps measures each one's own coordinates, the distance routine reading only AX and BX, not their distance to the view"
 fix = "the distance to the view"
 shown = "dungeon tick 74: actors[15].x"
+plain = "Monsters step round things on the wrong side"
 provenance = "agent"
 evidence = "the asm: +024BE; cell --fields compares"
 
@@ -1101,6 +1248,7 @@ name = "single_spell_stale_row"
 at = "ACD.EXE+00BC3"
 what = "a list of one isn't sorted and DS:1044 stays as it was: whatever it holds picks the spell"
 fix = "the one row"
+plain = "A monster with one spell can pick a wrong one"
 provenance = "agent"
 evidence = "the asm: +00B9F; not ported, noted"
 
@@ -1110,6 +1258,7 @@ at = "ACD.EXE+1D65C"
 what = "a room sneaked into (+1D62A) is rented for a day, its end a day's minutes past now (DS:12CA), but its hours left (DS:1019) are given the end's low word (mov [1019h],ax after the add) instead of 24: thousands of hours, which the hours' countdown and the room's file keep"
 fix = "24 hours"
 shown = "sneakin tick 24: room.hours"
+plain = "A room sneaked into is yours almost forever"
 provenance = "agent"
 
 [[quirk]]
@@ -1117,6 +1266,7 @@ name = "snow_flats_read_past_the_map"
 at = "ACD.EXE+11F04"
 what = "+11EE9 tests the weather and the flats a town clears in the snow with DS still the map's segment: it reads [BB09h] and [C945h], [C946h], [C947h], [C948h], [C951h] past the map's 8000h, in the floor's block that +0A72E and load_level allocate right after it, instead of the weather (DS:BB09) and the flats of the INF's kinds 17 to 20 and 29 (DS:C945..). In questback's snowy town the byte read is E2h, so no flat is cleared: the town's flats stand in the snow unless the floor's bytes there happen to say otherwise"
 fix = "The weather and the five kinds' flat numbers read from the data segment: in the snow (82h or 2) a town's flats of those kinds are cleared from the map"
+plain = "Snow in towns leaves out the wrong things"
 provenance = "agent"
 
 [[quirk]]
@@ -1125,6 +1275,16 @@ at = "ACD.EXE+0E309"
 what = "A snow flake set again at the top in its pass (+0E2F8) falls 8, the fastest, whatever its place: the column's division leaves CX the clip's width (x1 - x0, 319), and the fall's speed is chosen by CX, meant as the count of flakes left; when it next leaves the view, and so the draws on the game's seed, follow"
 fix = "The fall by the flake's place in the table (8 for the first 20, 6 for the next 30, 4 for the rest), as for the others"
 shown = "questback tick 47: drops[94]"
+plain = "New snow flakes fall too fast"
+provenance = "agent"
+
+[[quirk]]
+name = "speech_gaps"
+at = "ACD.EXE+230AC"
+what = "a cinematic's speech is one recording cut into files, in a word's middle too, and the callback (+230AC) starts the next only at the first picture after the driver says the last has ended: 17 to 112 ms of silence between them (63 on average, on any PC)"
+fix = "the next file joined to the last where it ends"
+plain = "Gaps between the parts of a speech"
+fixed = true
 provenance = "agent"
 
 [[quirk]]
@@ -1133,6 +1293,7 @@ at = "ACD.EXE+04CEE"
 what = "the game speed's wait jumps into its first spin before counting: game_speed n puts pass_start_count n - 1 on, so speed 1 slows nothing (world_loop's own wait takes that spin's place)"
 fix = "pass_start_count put on game_speed times, a count a step"
 shown = "keys tick 39: clock.pass_start"
+plain = "The game speed's setting is one step short"
 provenance = "agent"
 evidence = "code: +04CE7 movzx cx,game_speed; jcxz; jmp +04CF4 (the spin) past +04CF0's inc; run: keys ticks 39 to 41 at speed 1, pass_start_count the last tick's timer_count, as at speed 0"
 
@@ -1142,6 +1303,7 @@ at = "ACD.EXE+23A65"
 what = "the enemies' speeds are set for as many slots from the first as there are active enemies, whichever slots they're in"
 fix = "all 8 slots"
 shown = "dungeon tick 226: actors[16].speed"
+plain = "Some enemies keep another enemy's speed"
 provenance = "agent"
 evidence = "dungeon compares"
 
@@ -1151,6 +1313,7 @@ at = "ACD.EXE+2D947"
 what = "+2D947's and a cure's status texts test DX for the player's record after a division left its remainder there: none ever shows"
 fix = "the player's own show"
 shown = "cure tick 66: status.text"
+plain = "Failed and cured spells never say so"
 provenance = "agent"
 evidence = "the asm: +2D947; spellbook, h-20 compare"
 
@@ -1160,6 +1323,7 @@ at = "ACD.EXE+16C80"
 what = "Delete Spell on the sheet's page (+16C77) takes DS:1296 one down and sets it to 0 where the byte is then negative (jns: the first spell's, or one from 81h on), before +16CB6's Next takes it one up: deleting the first spell shows and selects the one two after it (index 1), the one after it skipped; from 81h on, index 1"
 fix = "DS:1296 one down with no floor, so Next shows the spell after the one deleted at its index"
 shown = "sheetspelldelete tick 28: resting.room"
+plain = "Deleting your first spell skips the next"
 provenance = "agent"
 
 [[quirk]]
@@ -1168,6 +1332,7 @@ at = "ACD.EXE+16CCD"
 what = "deleting the last spell on the sheet's page leaves DS:1296 at the new last, which +16CB6's Next takes for the end and goes round without drawing: the page still shows the spell deleted and DS:1280 still points at its record, so another Delete asks to delete it by its name and deletes the one selected (known_spells' at DS:1296) instead, clearing the shown record's name (+34h) where that one is a made spell's (bit 7)"
 fix = "the new last spell's page drawn (+16B26)"
 shown = "sheetspelldelete tick 36: resting.room"
+plain = "Deleting your last spell keeps its page up"
 provenance = "agent"
 
 [[quirk]]
@@ -1175,6 +1340,7 @@ name = "spell_drain_no_clamp"
 at = "ACD.EXE+2D453"
 what = "a spell point transfer writes the most onto the most, so nothing keeps the points to it"
 fix = "the points kept to the most"
+plain = "Stolen spell points can pass your most"
 provenance = "agent"
 evidence = "the asm: +2D44B to +2D453; no session has it"
 
@@ -1184,6 +1350,17 @@ at = "ACD.EXE+03F5C"
 what = "a spell waiting for its target cast in a town's streets, or a townsperson hit (+03AED), is seen under 100 less ten times the level, at least 50, but as a word: past level 10 it wraps to a chance over 100, and the deed is always seen (the crime's second call, the guards)"
 fix = "the chance 50 past level 5, as the floor means"
 shown = "spelltownlevel tick 45: crime.timer"
+plain = "Spells in town are seen at the wrong chance"
+provenance = "agent"
+
+[[quirk]]
+name = "spellbook_flips_while_held"
+at = "ACD.EXE+13CA5"
+what = "the equipment page's rounds don't wait for the buttons to be let go (DS:B7C4 & 4, for its list's arrows), so Spellbook (+13CA5) switches the list again each round while the button is down: which list is left is chance, by how long the button was held"
+fix = "one switch a click: the button waited for after it"
+shown = "spellhold tick 14: movement.buttons"
+plain = "The Spellbook button flips while held"
+fixed = true
 provenance = "agent"
 
 [[quirk]]
@@ -1192,6 +1369,7 @@ at = "ACD.EXE+17F03"
 what = "the third list of an effect's kinds (+17F03: Heal's and Transfer's attributes) is cancelled unchecked: +17074's end makes the cancel's FFFFh its last row (+172C9, the low byte only), so the effect takes the list's last attribute (+2Fh 87h, Luck; or DS:5561's third) and its panel opens for it as if chosen (session spellmkcancel: Transfer Attribute Luck)"
 fix = "the cancel clears the effect, as the first two lists' do"
 shown = "spellmkcancel tick 59: the screen"
+plain = "Cancelling the attribute list picks one"
 provenance = "agent"
 
 [[quirk]]
@@ -1200,6 +1378,7 @@ at = "ACD.EXE+18409"
 what = "the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)"
 fix = "the whole product halved and the price doubled from it, each at most FFFFh"
 shown = "spellmkcost tick 98: the screen"
+plain = "Very strong spells can cost next to nothing"
 provenance = "agent"
 
 [[quirk]]
@@ -1208,6 +1387,7 @@ at = "ACD.EXE+1803E"
 what = "Edit Effects' Delete sets the target back to the caster (DS:580A 0) only where the spell has one effect (+1802F); with more, chosen from their list (+1803E), it deletes the effect and keeps the target the deleted one raised, which the cost (+183E9) only raises"
 fix = "the target set back to the caster for either"
 shown = "spellmkedit tick 87: the screen"
+plain = "Deleting an effect can keep its target"
 provenance = "agent"
 
 [[quirk]]
@@ -1216,6 +1396,7 @@ at = "ACD.EXE+18979"
 what = "the spell's flags (DS:580D, the record's +27h) are taken at the slot's offset (DS:57E6 plus twice the slot plus 27h): the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests them there (+1895C, +18979) and their panels' switches (+17C15, +17C21: the bits 80h and 100h) set and clear them there, so for the second and third slots the effects' bytes (DS:580F on) are read and written, while the page's texts read the flags (+187C2)"
 fix = "the spell's flags (DS:580D) for each"
 shown = "spellmkdesig tick 54: the screen"
+plain = "Some Spellmaker costs are wrong"
 provenance = "agent"
 
 [[quirk]]
@@ -1224,6 +1405,7 @@ at = "ACD.EXE+1812C"
 what = "an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) is read at DS:57E9 plus the slot, a byte of the effects' first figures, not the effect's kind (DS:5812 plus the slot): its least target, so the target and the cost, follow that figure (session spellmkleast: Destroy added into the freed second slot, the third's first figure 4, reads DS:55C7's 01h, not its kind's FFh)"
 fix = "the table read at the effect's kind"
 shown = "spellmkleast tick 123: the screen"
+plain = "The Spellmaker allows some wrong targets"
 provenance = "agent"
 
 [[quirk]]
@@ -1232,6 +1414,7 @@ at = "ACD.EXE+18470"
 what = "+18454 takes the most of the effects' least targets (DS:5A84) with FFFFh (none) among them, and reads none only where the last effect present has it: an effect with none before one with a least (Cure, then Transfer) gives FFFFh, so the cost (+183EF) raises the target to FFh (its text past DS:5691's five) and the target's steps (+18484) to near 500 an effect"
 fix = "an effect with none left out of the most"
 shown = "spellmkfx tick 65: the screen"
+plain = "Spellmaker targets depend on effects' order"
 provenance = "agent"
 
 [[quirk]]
@@ -1240,6 +1423,7 @@ at = "ACD.EXE+185A7"
 what = "the Spellmaker's Buy adds the spell made (its own record's number with 80h) at the player's record's +367h plus its count (+366h, a byte) without a bound: from the 161st the record's next fields are written (+407h on), and past 255 the count wraps to 0 (its own spells are 32 at most, but the guild's sell more)"
 fix = "a spell inscribed into a full book (A0h) refused: the gold and the spell kept"
 shown = "spellmkfull tick 63: spells.known[160]"
+plain = "Too many spells made damage your character"
 provenance = "agent"
 
 [[quirk]]
@@ -1247,6 +1431,7 @@ name = "status_check_bits"
 at = "ACD.EXE+2F259"
 what = "a status record whose record's +38h has none of the bits CCh is freed after an int3"
 fix = "not freed"
+plain = "Some long effects end at once"
 provenance = "agent"
 evidence = "the asm: +2F259; cell compares that it doesn't happen on its records"
 
@@ -1256,6 +1441,7 @@ at = "ACD.EXE+2F0DC"
 what = "a status effect's kill writes BP through the FS +02858 left: at A836h in the map's segment, a cell of the floor"
 fix = "no write"
 shown = "hit-30 tick 32: floor[5139]"
+plain = "A death by poison changes a floor square"
 provenance = "agent"
 evidence = "hit-30: floor[5139]"
 
@@ -1265,6 +1451,7 @@ at = "ACD.EXE+2D9BE"
 what = "a status record's second period is what a multiplication left in DX; its mode then doesn't use it"
 fix = "1"
 shown = "h-20 tick 30: spells.status[24]"
+plain = "Some effects begin with a leftover number"
 provenance = "agent"
 evidence = "h-20, h-59 compare"
 
@@ -1274,6 +1461,7 @@ at = "ACD.EXE+2164C"
 what = "a stolen item's record stays in the store's stock (+2164C copies it and makes the item): a magic one, which buying takes out of the stock (+212E2, +21312), can be stolen again and again"
 fix = "a magic record taken out of the stock as buying takes it"
 shown = "stealmagic tick 26: the files (EQ61.64)"
+plain = "Magic items can be stolen again and again"
 provenance = "agent"
 
 [[quirk]]
@@ -1282,6 +1470,7 @@ at = "ACD.EXE+19EB5"
 what = "a keeper's counter in any haggle (+19EB5: a store's, a tavern's room, a guild's) sets DS:0FE6's bit 0, which only the artifact's contact's haggle means (he countered: +19D24 keeps it); with an artifact's errand under way, a store's counter before its contact is met sends the meeting down +1E959's path, as if the contact had countered"
 fix = "only the contact's haggle (kinds 5 and 6) sets the bit"
 shown = "hagglesave tick 119: the files (SAVEENGN.02)"
+plain = "Shop haggling counts as the contact's"
 provenance = "agent"
 
 [[quirk]]
@@ -1290,6 +1479,7 @@ at = "ACD.EXE+2E01A"
 what = "%en in an equipment store (+2DFFC) loads DS from DS:1008's far pointer (the town's lists) and writes the door's entry's cell bytes as words to [8A52h] and [8A54h] in that segment: two words 8A52h past the lists' segment (the village's store: the level map's words 13153 and 13154), DS:8A52 and 8A54 left as they were"
 fix = "DS:8A52 and 8A54 the entry's cell bytes, the lists' segment's memory untouched"
 shown = "sellworn tick 28: map[13153]"
+plain = "A shop's name in a text damages memory"
 provenance = "agent"
 
 [[quirk]]
@@ -1298,6 +1488,7 @@ at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"
 fix = "one more"
 shown = "talk tick 50: the screen"
+plain = "The last version of each text is never used"
 provenance = "agent"
 evidence = "cell --fields compares the roll"
 
@@ -1307,6 +1498,7 @@ at = "ACD.EXE+1DECB"
 what = "a blessing's donation is kept (DS:13D1) before it is compared with the day's earlier one (+1DF69): within a day of the first, the donation less itself is 0, so a second one never blesses"
 fix = "the excess over the day's earlier donation blesses when it is at least the least one"
 shown = "bless2 tick 52: player.week_bonus"
+plain = "A day's second donation never blesses"
 provenance = "agent"
 
 [[quirk]]
@@ -1315,6 +1507,7 @@ at = "ACD.EXE+15707"
 what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + column of the file, its 12-byte IMG header not skipped: the colour 12 pixels before the location's place on the world map, another climate for about a fifth of the map's places"
 fix = "the location's own pixel, the header skipped (as +15732 reads the picture when the place is on the water)"
 shown = "journey tick 15: location.climate"
+plain = "Climates are read slightly off the map"
 provenance = "agent"
 
 [[quirk]]
@@ -1323,6 +1516,7 @@ at = "ACD.EXE+03F6E"
 what = "a thief who failed (the store's sTeal +21617, the tavern's Sneak +1D601) rolls to get away against 100 less BX (+03F6E), meant to be the chance +16D39 left in it; the message box shown between (+1730C) leaves its own BX there, 11h in a town's building: caught 83 times in 100 whatever the thief's chance"
 fix = "BX the chance"
 shown = "sneak tick 24: map[1293]"
+plain = "Escaping after a theft ignores your skill"
 provenance = "agent"
 evidence = "the asm: +16D39 leaves the chance in BX, +1730C's mov bx,11h (+17394) before +05C86, which keeps it"
 
@@ -1332,6 +1526,7 @@ at = "ACD.EXE+11D06"
 what = "A town's block MIF is numbered by a draw below its kind's count (DS:36FE), 0 named 1: each kind's last block (EQBD13, MGBD11, NBBD10 to 12, TPBD12, TVBD15, TSBD11, BSBD20) is never built, and its first is built twice as often"
 fix = "the number drawn plus 1: every block of the kind's count built as often"
 shown = "exit tick 14: actors[0].angle"
+plain = "Some buildings are never used in towns"
 provenance = "agent"
 
 [[quirk]]
@@ -1340,6 +1535,7 @@ at = "ACD.EXE+2444C"
 what = "a level's treasure (+24431) stops its tries when the level's piles reach [4D76h] read with DS the page frame's segment: the byte the page frame holds at E000:4D76 (texture data, 48h in a made dungeon), not DS:4D76's half of the TARG cells"
 fix = "the cap DS:4D76: half the level's TARG cells, at least 1"
 shown = "crypt tick 15: map[912]"
+plain = "A level's amount of treasure is wrong"
 provenance = "agent"
 
 [[quirk]]
@@ -1348,6 +1544,7 @@ at = "ACD.EXE+247FF"
 what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for the BX its level's handler left (a dungeon's 5, a house's 5, a noble's 9, a crypt's 3, a palace's 2), and a magic weapon so asked is made at level 20 (+20262)"
 fix = "BX FFFFh: a kind drawn, at the level asked"
 shown = "crypt tick 15: map[912]"
+plain = "A level's magic items are all of one kind"
 provenance = "agent"
 
 [[quirk]]
@@ -1356,6 +1553,7 @@ at = "ACD.EXE+24870"
 what = "+2485A halves a village house's gold (2 to 10) with shr ax,1, whose carry, the roll's low bit, is the flag +24688 returns; the treasure's loop (+243DA) takes a carry for a failure, so an odd roll makes no gold pile, the try's other kinds still made: a village house's gold missing at 4 rolls in 9 (3, 5, 7, 9)"
 fix = "the gold pile made whatever the roll"
 shown = "pilferopen tick 13: piles.records[28]"
+plain = "Half the gold in village houses is missing"
 provenance = "agent"
 
 [[quirk]]
@@ -1364,6 +1562,7 @@ at = "ACD.EXE+29580"
 what = "+2954A sets CX to 1 before its test of the place's distance from the volcano (132, 52) under 80 (50h), so within 80 the volcano is volcano2.dfa as within 150 (horizon_volcano 2), and volcano1.dfa (the whole view's width, 33261 bytes of the horizon's EMS room, which the terrain's and the clouds' pictures then find less of) is never used: Ebonheart, at 63, shows the second"
 fix = "CX 0 within 80: volcano1.dfa (horizon_volcano 1), its bytes taken from the horizon's room"
 shown = "questebonvolcano tick 1: town.horizon.volcano"
+plain = "The volcano never shows at full size"
 provenance = "agent"
 
 [[quirk]]
@@ -1372,6 +1571,7 @@ at = "ACD.EXE+2B328"
 what = "Volendrung's paralysis (+2B2EC) rolls a percentage against DS:0208, the player's own record's +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the creatures' segment: the defender's chance is never taken"
 fix = "the roll against the defender's record's +64h"
 shown = "volendrung tick 21: spells.status[0]"
+plain = "Volendrung uses your resistance, not the enemy's"
 provenance = "agent"
 
 [[quirk]]
@@ -1380,6 +1580,7 @@ at = "ACD.EXE+21D21"
 what = "A coastal place's water quarters (+21CDC: DS:3882's mask by its MIF's name) are filled at DS:38F8's offsets (0, 20h, 800h, 820h) from the frame's segment without the grid's F000h, so the 38h chunks land in the scratch below the grid and the wilderness around a coastal city, town or village keeps its drawn chunks, no sea"
 fix = "The water written into the grid's quarters (from F000h), the wilderness by the coast part sea"
 shown = "questback tick 53: wild.grid[2048]"
+plain = "The sea is missing near the coast"
 provenance = "agent"
 
 [[quirk]]
@@ -1388,6 +1589,7 @@ at = "ACD.EXE+1D384"
 what = "At a wilderness inn's door (+042D2, +1D988) player_state's 4000h isn't set yet (+00DCE sets it as the wilderness's loop ends), so +1D384 names the room's file from the last town's taverns' list (+214E2: its first tavern's place, the wilderness's door not in it), while inside the inn it is written under the wilderness chunk's name (+2E34B): a room rented at a wilderness inn isn't found at the next visit, and one rented at the last town's first tavern is taken for a room here"
 fix = "the room's file read at a wilderness inn's door under the chunk's name the view is in (as it is written inside)"
 shown = "wildinnroom tick 207: loot_kind"
+plain = "A room rented in a wilderness inn is forgotten"
 provenance = "agent"
 
 [[quirk]]
@@ -1396,6 +1598,7 @@ at = "ACD.EXE+21AC5"
 what = "a town's raised walls (Axh, textures 33h..35h) are looked for among words of two equal bytes only (+21ABD), which none is, so they never reach the wilderness's chunks (3030h, MAP2 B0B0h)"
 fix = "a raised wall tested before the bytes' equality"
 shown = "gate tick 85: the files (WILD004.RMD)"
+plain = "Towns seen from outside lack raised walls"
 provenance = "agent"
 
 [[quirk]]
@@ -1404,6 +1607,7 @@ at = "ACD.EXE+21B06"
 what = "a town's walls kept as the wilderness's chunks (+21A2A) take their MAP2's 8080h bits from the next cell's MAP2 (GS:[SI] after the LODSW), not their own"
 fix = "each wall's own MAP2 word (GS:[SI-2])"
 shown = "gate tick 14: map2[8384]"
+plain = "Towns seen from outside have wrong wall heights"
 provenance = "agent"
 
 [[quirk]]
@@ -1412,6 +1616,7 @@ at = "ACD.EXE+25D9D"
 what = "a woken creature's speed reads the record's attribute 4 through FS, which the free cell's search left on the floor's segment: the floor's byte at the record's offset + 2Dh"
 fix = "the record's attribute"
 shown = "cell tick 477: actors[15].speed"
+plain = "A woken creature's speed depends on the floor"
 provenance = "agent"
 evidence = "cell --fields compares"
 
@@ -1421,6 +1626,7 @@ at = "ACD.EXE+32446"
 what = "After a journey the province's map closes and +32446 puts back the world map's button state (DS:B7DC on) but not its table of regions (DS:B7D4, which only +31A24 sets): the rest of the world map's round finds the button under the mouse among the province map's regions and runs their handlers (Travel or Back again, a button pressed meanwhile); button_index the province region's"
 fix = "the world map's table put back with the rest (its own regions for the rest of its round)"
 shown = "journey tick 16: buttons.index"
+plain = "The world map keeps the province's buttons"
 provenance = "agent"
 
 [[quirk]]
@@ -1429,6 +1635,7 @@ at = "ACD.EXE+26871"
 what = "The minute's zero-attribute check (+26864) tests the creatures' records (the first enemies_in_use, not dead) only when the player's record is dead (flags 100h: JE skips them while the player lives): a creature drained to a zero attribute doesn't die of it while the player lives."
 fix = "the creatures tested while the player lives (JNE)"
 shown = "zerokill tick 18: actors[18].frame"
+plain = "Creatures drained to zero don't die"
 provenance = "agent"
 
 [[quirk]]
@@ -1436,4 +1643,5 @@ name = "zero_attribute_loop_in_data_segment"
 at = "ACD.EXE+268B8"
 what = "The minute's zero-attribute check (+26864) harms a creature with a zero attribute through +2B0B0, which leaves DS the data segment (3BA0h) after a kill or none, the creatures' segment only after a capture; the loop (+2688E) goes on with DS so: the next records are read from the data segment at the same offsets, each with a zero byte among its +29h..+30h and not +40Dh's 100h given health 0 at +59h and harmed there (+2B0B0 on the data segment's bytes: its flags, its +409h's experience to the player)."
 fix = "DS kept the creatures' segment round the harm (as +2D06B and +2F0E8 keep it)"
+plain = "Of two creatures drained to zero, one dies"
 provenance = "agent"

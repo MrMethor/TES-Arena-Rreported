@@ -1,0 +1,42 @@
+description = "Two levels gained after one in the same run: the first's attributes' page not drawn (DS:1299 1 still), the second's drawn, the equipment page opened between"
+inputs = "levelupagain.inputs"
+seconds = 715.0
+
+[from]
+session = "levelup"
+tick = 38
+cycle = 5294268719
+
+[trace]
+hash = "6696bf2f0fed0d8732c4c7dfbe61c36541664fccd4d52b2b4bbe8a18aedb4464"
+run = "d4253c2c9565c137cddb342de45e0b57fe75a42a4c17407ec470e85e09d98eed"
+ticks = 119
+clockwork = "0.1.0"
+memory = "76d6fe277ece7524dc2cba6bd8a01836c75c3c940b628c2e5beb73ba098f4282"
+identity = "d9ef1f61ae7fa5dab398467d0a6dd2a563e7331cd5b50da57aeae4502b660a7a"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BFAD"
+type = "u32"
+note = "a scenario: experience for the second level"
+value = 2500
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: a kill, after which the minute checks the level"
+value = 8456
+
+[[edit]]
+tick = 72
+at = "player_flags"
+note = "a scenario: a kill, after which the minute checks the level"
+value = 8456
+
+[[edit]]
+tick = 72
+at = "ACD.EXE+3BFAD"
+type = "u32"
+note = "a scenario: experience for the third level"
+value = 5000

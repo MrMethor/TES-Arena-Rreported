@@ -221,9 +221,21 @@ impl Live for Arena {
         self.music_driver.runs()
     }
 
-    /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
-    /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver. A count it set (a level's
-    /// start: 0) counts on from there.
+    /// The song's next services on a copy of the driver, each when its timer comes (`between`).
+    fn ahead(&self, devices: &Devices, host: &Host, us: u64) -> Option<Vec<(u64, (u16, u8))>> {
+        let mut driver = self.music_driver.clone();
+        let begun = devices.music.unwrap_or(host.us);
+        let mut writes = Vec::new();
+        for service in devices.services + 1.. {
+            let at = begun + service * crate::music::SERVICE_US;
+            if at > host.us + us {
+                break;
+            }
+            writes.extend(driver.serve_live(1).into_iter().map(|write| (at, write)));
+        }
+        Some(writes)
+    }
+
     /// While the game waits: the music driver's services due by the host's clock (AIL's timer: one each 8333 us,
     /// Rrecreate D176), their OPL writes sounded.
     fn between(&mut self, devices: &mut Devices, host: &Host, sounds: &mut rrc_runtime::present::Sounds) {
@@ -273,6 +285,9 @@ impl Live for Arena {
         true
     }
 
+    /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
+    /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver. A count it set (a level's
+    /// start: 0) counts on from there.
     fn wrote(&self, devices: &mut Devices, inputs: &Inputs) {
         for (at, byte) in inputs.written("key_queue") {
             if let Some(b) = devices.keyboard.queue.get_mut(at) {
@@ -349,7 +364,8 @@ impl Arena {
             devices.until = (refresh * REFRESH_PIT * 1_000_000).div_ceil(PIT_HZ);
             devices.asked = None;
         }
-        if host.us < devices.until {
+        // Nothing is waited on a black screen at full speed (Rrecreate D285).
+        if host.us < devices.until && !host.blank {
             return None;
         }
         let (us, base) = *devices
@@ -386,7 +402,11 @@ impl Devices {
         // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
         // platform still plays the last sound.
         let status = rrc_runtime::Call {
-            registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
+            registers: [
+                ("ax".to_owned(), if host.pcm_playing { 2 } else { 0 }),
+                ("left_ms".to_owned(), (host.pcm_left / 1000) as u32),
+            ]
+            .into(),
             ..rrc_runtime::Call::default()
         };
         let (timer, clock) = (count.to_le_bytes(), bios_clock(host).to_le_bytes());

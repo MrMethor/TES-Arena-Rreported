@@ -1,0 +1,34 @@
+description = "from mainload's end (a caster, its spells edited to nine): the equipment page's Spellbook held for two seconds, the list switched again and again"
+inputs = "spellhold.inputs"
+seconds = 95.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "7030eef7a180a4882917ae7b5ea0964bee247b6f223476fd97e045d873a369d1"
+run = "f1f5bde56a641ec85d3854da53d3329d7a297c013432ec0e4e8c49636cc17aff"
+ticks = 25
+clockwork = "0.1.0"
+memory = "6564c68341c2bbc0d5105b294a38ba36fb8d13bc41b5114870f7499f021000be"
+identity = "45765271aa5633d7e7f94b1f963d1230099b5a5d29f44fa686af90cd02233cb9"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0A"
+type = "u8[10]"
+note = "a scenario: nine spells known, as sheetspells"
+value = [
+    9,
+    61,
+    62,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+]

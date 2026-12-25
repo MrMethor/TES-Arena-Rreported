@@ -722,6 +722,7 @@ dependencies = [
  "tinyaudio",
  "toml",
  "winapi",
+ "x11-dl",
 ]
 
 [[package]]

@@ -13,5 +13,22 @@
     "unsounded": [],
     "port": "54fa7f4438533597f0933de352af9993cce4408fff01381d16193429313d0819",
     "by": "comparison"
+  },
+  "start-fields": {
+    "recorded": "daab9f0ca413d7488f1cac5a4f2f9580576926165ca7394ac977bb2c1926ab55",
+    "from": 0,
+    "first": 1,
+    "last": 37,
+    "matched": 37,
+    "ticks": 37,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "opl"
+    ],
+    "port": "75cc6e135d6805968b79750fcd62cf0b6cfe861176a5719b4ab97aea30430e0e",
+    "by": "census"
   }
 }

@@ -56,6 +56,10 @@ const ROW: usize = 128;
 /// A creature's record's items (its +110: 40 of 19 bytes).
 const CREATURE_ITEMS: usize = 40;
 
+/// How long before a chunk of the speech ends the next is asked for, where they are joined: more than a frame of the
+/// cinematic (55 ms) and what the sound's output takes at once.
+const SPEECH_AHEAD_MS: u32 = 150;
+
 impl Arena {
     /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
     pub(crate) fn start_new_game(&mut self, tick: &Tick) {
@@ -219,13 +223,22 @@ impl Arena {
         live.cinematic.shown.clear();
         if !key {
             let begins = std::mem::take(&mut live.begins);
-            let playing =
-                !begins.is_empty() || tick.inputs.calls("sample_status").first().is_some_and(|c| c.get("ax") == 2);
+            let status = tick.inputs.calls("sample_status").first();
+            let playing = !begins.is_empty() || status.is_some_and(|c| c.get("ax") == 2);
+            // The speech is one recording cut into chunks, and the callback asks for the next at a frame after the last
+            // ended (+230AC): up to a frame's 112 ms of silence between them, in a word's middle too (quirk
+            // `speech_gaps`). Fixed, the next is asked for at the last frame before the end, and goes on where it is.
+            let ends = begins.is_empty()
+                && status.is_some_and(|c| c.get("left_ms") < SPEECH_AHEAD_MS)
+                && live.cinematic.speaks_on();
+            let joins = playing && ends && !rrc_runtime::keeps("speech_gaps");
             self.narrated.extend(begins);
+            let before = self.narrated.len();
             // +065E0: update_mouse (move_buttons), which the callback tests.
             self.mouse.update(&mut self.movement.buttons, tick);
             let held = self.movement.buttons & 3 != 0;
-            live.cinematic.frame(!playing, held, &mut self.narrated);
+            live.cinematic.frame(!playing || joins, held, &mut self.narrated);
+            self.narrated.iter_mut().skip(before).for_each(|chunk| chunk.joined = joins);
         }
         if key || live.cinematic.ended {
             if key {

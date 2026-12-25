@@ -462,6 +462,8 @@ impl Arena {
     /// dungeon's flags | 2 (shown on its map), its 19h bytes written back into the saved game's CITYDATA (at the
     /// province × 4CCh), the current province's record read again. Its place.
     pub(crate) fn dungeon_marked(&mut self, province: u8, number: u16) -> (u16, u16) {
+        // +27B7E: what is asked (1 to 4) at DS:1298, a word: DS:1299 0.
+        self.creating.page_there = 0;
         let Some((name, mut file, at)) = self.dungeon_record(province, 32 + usize::from(number)) else { return (0, 0) };
         file[at + 0x18] |= 2;
         let place = (u16::from_le_bytes([file[at + 0x14], file[at + 0x15]]), u16::from_le_bytes([file[at + 0x16], file[at + 0x17]]));
@@ -479,6 +481,7 @@ impl Arena {
     /// which stays); its 19h bytes written back into the saved game's CITYDATA. Its number (its place less 32), place,
     /// and DS:6D49 after (`name` with its NUL, the dungeon's own copied over it).
     pub(crate) fn dungeon_named(&mut self, province: u8, name: &[u8]) -> (u16, u16, u16, Vec<u8>) {
+        self.creating.page_there = 0;
         let mut buffer: Vec<u8> = name.iter().copied().take_while(|&b| b != 0).collect();
         buffer.push(0);
         let Some((file_name, file, _)) = self.dungeon_record(province, 34) else { return (0, 0, 0, buffer) };
@@ -545,7 +548,13 @@ impl Arena {
         self.player.keys = vec![0xC5; 12];
         // +23CCB: a sample playing stopped, the VOC (DS:4C63, fanfare2.voc) started.
         let name = String::from_utf8_lossy(&crate::choice::text(DS + 0x4C63)).into_owned();
-        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell, volume: None });
+        self.sounds.push(crate::sound::Started {
+            sound: 0xFF,
+            name,
+            cell: self.player.cell,
+            volume: None,
+            joined: false,
+        });
         if self.quest_byte(PIECES) == 8 {
             // +24927: the pieces nine, the ending; world_loop left (`world_flags` | 80h), the vision's byte 0,
             // `location_kind` 0, `town_back`'s x 0; the flat stays.

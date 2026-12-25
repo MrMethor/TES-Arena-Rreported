@@ -55,7 +55,7 @@ impl Narration {
         let chunk = self.pages[usize::from(self.plays & 3)].clone();
         let played = chunk.is_some();
         if let Some(name) = chunk {
-            started.push(Started { sound: 0xFF, name, cell: 0, volume: None });
+            started.push(Started { sound: 0xFF, name, cell: 0, volume: None, joined: false });
             self.plays = self.plays.wrapping_add(1);
         }
         if self.plays & 1 == 0 {
@@ -63,6 +63,11 @@ impl Narration {
             self.plays &= 3;
         }
         played
+    }
+
+    /// The next chunk is there to play.
+    pub fn goes_on(&self) -> bool {
+        self.pages[usize::from(self.plays & 3)].is_some()
     }
 
     /// The plays' count is odd (DS:8F5A & 1): the pair's second chunk is next.

@@ -268,10 +268,17 @@ fn keys_waited(down: &[u8]) -> bool {
     }
 }
 
+/// The timer's ticks from the intro's song to its first picture: the original starts the song (`+2FA0F`) some 60 ms before
+/// it, and a sound output plays what it is given a buffer later.
+const SONG_LEADS: u16 = 2;
+
 /// A show played live: its act, and where in it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Live {
     pub show: Show,
+    /// The timer's count at its first step.
+    #[serde(default)]
+    pub since: Option<u16>,
     pub act: usize,
     pub at: At,
 }
@@ -293,7 +300,7 @@ pub enum At {
 
 impl Live {
     pub fn new(show: Show) -> Live {
-        Live { show, act: 0, at: At::Start }
+        Live { show, since: None, act: 0, at: At::Start }
     }
 
     /// The show stopped: to its end.
@@ -314,6 +321,11 @@ impl Arena {
     pub(crate) fn show_step(&mut self, live: &mut Live, tick: &Tick) -> bool {
         let count = tick.inputs.u16("timer_count");
         let mut story = Story::default();
+        let since = *live.since.get_or_insert(count);
+        if live.show == Show::Intro && count.wrapping_sub(since) < SONG_LEADS {
+            self.story = Some(story);
+            return false;
+        }
         let acts = live.show.acts();
         let key = |tick: &Tick| {
             tick.inputs.bytes("key_queue").get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0])

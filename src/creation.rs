@@ -165,12 +165,18 @@ pub struct Naming {
     pub running: Option<editor::Running>,
 }
 
-/// The attributes' bonus points (DS:129C), whether they were rolled before (DS:1299), the one picked (DS:1296) and
-/// its arrows' place (their button's y, and DS:1297 their middle): the port's own.
+/// The attributes' bonus points (DS:129C), the one picked (DS:1296) and its arrows' place (their button's y, and DS:1297
+/// their middle): the port's own.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Making {
     pub bonus: u8,
-    pub rolled: bool,
+    /// DS:1299, which two screens share: the attributes' page is there already, so a level-up's round doesn't draw it
+    /// (1 from the creation's first roll and each round's end); and the equipment's list closes its screen ("Drop
+    /// what?"'s: 1 while it runs). The equipment's page makes it 0 as it opens (`+1302F`), and so does whatever keeps a word
+    /// at DS:1298: a blow dealt or taken (`+2AA10`, `+2AAE8`), the guards made (`+14D2B`), a dungeon named or marked
+    /// (`+27B7E`), a question's page (`+22547`).
+    #[serde(default)]
+    pub page_there: u8,
     pub picked: u8,
     pub arrows_y: u16,
     pub arrows_middle: u8,
@@ -655,6 +661,8 @@ impl Arena {
         self.asking.kinds = question.kinds;
         self.asking.lines = question.lines;
         (self.asking.first, self.asking.top, self.asking.picture) = (0, 0, 0);
+        // +22547: the lines' first at DS:1298, a word: DS:1299 0.
+        self.creating.page_there = 0;
         self.drawn.push(Drawn::PointerOff);
         self.buttons.flags |= 6;
         self.creation = Creation::Questions;
@@ -729,7 +737,13 @@ impl Arena {
         self.asking.counts[k] = self.asking.counts[k].wrapping_add(1);
         let program = rrc_runtime::original::program();
         let burst = String::from_utf8_lossy(&crate::choice::text(BURST)).into_owned();
-        self.sounds.push(crate::sound::Started { sound: 0xFF, name: burst, cell: self.player.cell, volume: None });
+        self.sounds.push(crate::sound::Started {
+            sound: 0xFF,
+            name: burst,
+            cell: self.player.cell,
+            volume: None,
+            joined: false,
+        });
         // 400h the port's `flc_over`; 40h (the palette not set) only the FLC player reads, and the next cinematic's
         // start (+1EE24) clears it before any other FLC plays.
         self.flc_over = 0x400;
