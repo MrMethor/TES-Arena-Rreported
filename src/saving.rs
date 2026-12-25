@@ -597,7 +597,7 @@ impl Arena {
             self.boxed_message(tick, crate::choice::text(NO_GAME_SAVED), look);
             return Polled::To(Wait::LoadRelease);
         }
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.write_automap_entry();
         self.message_box(tick, KINDLY_WAITETH);
         // Shown while the game is read: a picture between ticks (Rrecreate D269: death's tick 14, 44 refreshes).

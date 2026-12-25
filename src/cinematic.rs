@@ -35,6 +35,9 @@ pub struct Shown {
     /// The narration's chunk the callback started (`+2F82C`), whose page is copied into the draw buffer's memory.
     #[serde(default)]
     pub chunk: Option<String>,
+    /// Decoded alone: a key or a button ended the loop before it was copied (`Cinematic::cut`).
+    #[serde(default)]
+    pub cut: bool,
 }
 
 /// A cinematic played live: where it is, and the song that played before it (`song_playing`).
@@ -45,7 +48,21 @@ pub struct Live {
     /// What follows it as it ends.
     #[serde(default)]
     pub after: After,
+    /// The narration's first chunk, started with its first frame: what the pass did before, a load's black screen
+    /// included, comes first (Rrecreate D274).
+    #[serde(default)]
+    pub begins: Vec<Started>,
 }
+
+/// What the original works at a cinematic, in instructions (Rrecreate D274): as it begins (its text, its song, its FLC and its
+/// narration's first chunks read: 84 to 88 refreshes at 8 million instructions a second in roomvision, roomvisionheal and
+/// the visions of the quest's sessions), as the vision's second part begins behind the black after its first (102 to 106:
+/// vision, questvision4), and as one ends (its last picture's 76 to 80, the same in all of them, the new game's and the
+/// death's); each less the 70 refreshes the song before it fades out in (`Driver::stop_song`). The others begin behind a black
+/// screen, whose time is `pace.toml`'s.
+pub(crate) const BEGUN: u64 = 1_600_000;
+pub(crate) const BEGUN_AGAIN: u64 = 3_800_000;
+pub(crate) const LEFT: u64 = 900_000;
 
 /// What follows a cinematic played live: the new game's story's, the game; the main quest's vision's (`+1ECEF`),
 /// its second cinematic (after the first vision's) or the rest's end at the site it was due (`rest.rs`).
@@ -158,10 +175,8 @@ impl Cinematic {
         }
     }
 
-    /// One frame of `+0654A`: the next frame decoded, the callback (`ended`: the driver said the chunk no longer
-    /// plays; `held`: a mouse button down, DS:AFF9 & 3), the frame shown; the round's end rewinding. Ends where the
-    /// callback says so.
-    pub fn frame(&mut self, ended: bool, held: bool, started: &mut Vec<Started>) {
+    /// The next frame's FLC frames, decoded (`+065BF`).
+    fn decoded(&mut self) -> Vec<u16> {
         let mut decoded = Vec::new();
         if self.next > self.frames {
             // +064F0: the first frame decoded again, not shown; the round from the second.
@@ -170,6 +185,23 @@ impl Cinematic {
         }
         decoded.push(self.next);
         self.next += 1;
+        decoded
+    }
+
+    /// A key (`+065CD`) or a button (`+065F0`) ended it: past the next frame's decoding, before its palette, its callback
+    /// and its copy. With a narration what is drawn goes to the screen (`+2F75A`: DS:A900 A000h, the draw buffer's memory
+    /// being the chunks'), so the frame is its last picture, the text under it as it was; without one, to the buffer alone.
+    pub fn cut(&mut self) {
+        let decoded = self.decoded();
+        self.shown.push(Shown { decoded, palette: false, draw: Draw::Nothing, chunk: None, cut: true });
+        self.ended = true;
+    }
+
+    /// One frame of `+0654A`: the next frame decoded, the callback (`ended`: the driver said the chunk no longer
+    /// plays; `held`: a mouse button down, DS:AFF9 & 3), the frame shown; the round's end rewinding. Ends where the
+    /// callback says so.
+    pub fn frame(&mut self, ended: bool, held: bool, started: &mut Vec<Started>) {
+        let decoded = self.decoded();
         // A button down: +2317B (with DS:A902 200h the cinematic ends, the frame shown as it was decoded).
         let before = started.len();
         let draw = if held {
@@ -178,7 +210,7 @@ impl Cinematic {
             self.callback(ended, started)
         };
         let chunk = started.get(before..).and_then(|s| s.last()).map(|s| s.name.clone());
-        self.shown.push(Shown { decoded, palette: self.round_first, draw, chunk });
+        self.shown.push(Shown { decoded, palette: self.round_first, draw, chunk, cut: false });
         self.round_first = false;
         self.round_left = self.round_left.saturating_sub(1);
         if self.round_left == 0 && !self.loops {

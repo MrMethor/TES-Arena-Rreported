@@ -716,6 +716,7 @@ dependencies = [
  "minifb",
  "nuked-opl3",
  "rrc-runtime",
+ "serde",
  "serde_json",
  "sha2",
  "tinyaudio",

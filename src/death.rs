@@ -157,7 +157,7 @@ impl crate::Arena {
     pub(crate) fn main_menu_again(&mut self, tick: &rrc_runtime::Tick) {
         self.player.flags &= 0x7FFF;
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.music_driver.start_song(&crate::music::name_at(crate::INTRO_SONG), self.settings.music_volume);
         if !crate::story::recorded(tick) {
             self.live_story = Some(crate::story::Live::new(crate::story::Show::Intro));

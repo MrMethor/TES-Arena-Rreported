@@ -706,6 +706,13 @@ shown = "palacefetch tick 43: mouse.y"
 provenance = "agent"
 
 [[quirk]]
+name = "job_seed_not_made_odd"
+at = "ACD.EXE+1ACBF"
+what = "the day's jobs (+1AC98) seed the generator with the BIOS's count of the day as it is, where random_reseed (+06FC2) makes it odd (+06FC7: or al,1): from an even count the multiplicative generator's draws run a shorter cycle, and from 0 (midnight's first 55 ms) every draw is 0, so in a province's first town the search for another place (+1AE51: again while the place is this one) never ends"
+fix = "the count OR 1, as random_reseed's"
+provenance = "agent"
+
+[[quirk]]
 name = "journey_days_variation_lost"
 at = "ACD.EXE+27CC0"
 what = "A journey of more than 20 days draws five days either way (+277C8) and adds them, but +27CC0 keeps the sum only for a ranger (class 0Eh); anyone else's days are the path's (DS:1927), the draw lost"
@@ -760,9 +767,9 @@ name = "key_ring_full_unwrapped"
 at = "ACD.EXE+07263"
 what = "the key ring's full test (+07263) compares the pointer past the write with the read pointer before wrapping it at the ring's end (+07257, at the next press), so with the read pointer at the ring's start (AC4Ch, where +07112's emptying leaves it) it never holds: the 101st key unread overwrites the first and the count (DS:ACB0) goes past 100"
 fix = "the pointer past the write wrapped first, so the ring's 100th key sets the overflow flag"
+shown = "test live::tests::a_full_ring_from_its_start_both_ways: from the emptied ring, 100 E's and an F: kept, no overflow, count 101, F over the first E; fixed, the overflow at the 100th, count 99"
 provenance = "agent"
 evidence = "the asm: +07253 to +07273"
-shown = "test live::tests::a_full_ring_from_its_start_both_ways: from the emptied ring, 100 E's and an F: kept, no overflow, count 101, F over the first E; fixed, the overflow at the 100th, count 99"
 
 [[quirk]]
 name = "leech_toward_base"

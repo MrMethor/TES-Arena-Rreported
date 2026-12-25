@@ -83,6 +83,9 @@ const ROOM_BONUS: u32 = DS + 0x21FD;
 /// The quests (DS:0E6E, 4 of 34h) and the vision's bytes (DS:0F76 shown once, 0F77 the staff's pieces found,
 /// 0F7A shown now): the player's block, which the port carries.
 const VISION_DUE: usize = 0x0F76;
+/// Where a vision comes at a room's rest's end (`vision`'s `site`): the rest until healed, the asked hours'.
+const AFTER_HEALED: u8 = 2;
+const AFTER_ASKED: u8 = 3;
 const STAFF_PIECES: usize = 0x0F77;
 const VISION_SHOWN: usize = 0x0F7A;
 /// The vision's song (DS:809A, `vision.xmi`).
@@ -837,7 +840,7 @@ impl Arena {
         let vision = self.vision_due();
         if vision {
             self.bed_drawn();
-            if !self.vision(tick, 2) {
+            if !self.vision(tick, if asked.is_some() { AFTER_ASKED } else { AFTER_HEALED }) {
                 return;
             }
         } else {
@@ -849,10 +852,15 @@ impl Arena {
             self.bed_drawn();
             self.drawn.extend([Drawn::Cleared, Drawn::Palette(palette), Drawn::Copied]);
         }
+        self.room_rested(asked.is_some(), vision);
+    }
+
+    /// A room's rest's end (`+160F5`, `+15D26`), the vision shown or not: `peaceful` 1, the mode, the interface.
+    fn room_rested(&mut self, asked: bool, vision: bool) {
         self.level.peaceful = 1;
-        self.resting.mode = u8::from(asked.is_some());
+        self.resting.mode = u8::from(asked);
         self.interface.stale = true;
-        if asked.is_some() {
+        if asked {
             // +16131: the room's file written, DS:0D39 | 80h and the view's rectangle cleared (`+04EFD`), the vision's
             // or not.
             self.room_file_written();
@@ -906,11 +914,17 @@ impl Arena {
         }
         // +1ED05 (+0A611): the map's block let go (the port keeps the map itself).
         self.map_let_go();
+        if matches!(site, AFTER_HEALED | AFTER_ASKED) {
+            // A room's screen as its boxes left it, which stays while the vision is begun (roomvision: 84 refreshes).
+            self.drawn.push(Drawn::Held);
+        }
+        tick.inputs.worked_for(crate::cinematic::BEGUN);
         if self.vision_first_part() {
             let after = crate::cinematic::After::Vision { first: true, site };
             if !self.cinematic_of("CHAOSVSN.FLC", 0x5DC, VISION_SONG, tick, after) {
                 return false;
             }
+            self.cinematic_first = self.cinematic.take();
         }
         self.vision_second(tick, site)
     }
@@ -926,12 +940,17 @@ impl Arena {
     }
 
     /// The vision's `vision.flc` (`+1ED3E`). True when it ended in the pass. At level 1, after the first's: the palette
-    /// faded to black and the buffer cleared (`+1ED36`'s `+16EF2`: the fade is over the first's last frame, which the
-    /// scene doesn't keep; the buffer alone). `+1ED9D` keeps the screen as it begins (`+0A69E`), which the level's
+    /// faded to black and the buffer cleared (`+1ED36`'s `+16EF2`: the fade is over the first's last frame, the screen of
+    /// a live play; ended in the pass, `Screen::shows` fades it and the buffer alone is cleared here). `+1ED9D` keeps the screen as it begins (`+0A69E`), which the level's
     /// return reads back: black after the first, else the pass's view and the rest's text.
     pub(crate) fn vision_second(&mut self, tick: &Tick, site: u8) -> bool {
         if self.vision_first_part() {
-            self.drawn.push(Drawn::Cleared);
+            if crate::story::recorded(tick) {
+                self.drawn.push(Drawn::Cleared);
+            } else {
+                self.drawn.push(Drawn::Darkened);
+                tick.inputs.worked_for(crate::cinematic::BEGUN_AGAIN);
+            }
         }
         self.drawn.push(Drawn::KeepScreen);
         let key = 0x50E + u16::from(self.quest_byte(STAFF_PIECES));
@@ -956,6 +975,7 @@ impl Arena {
         }
         self.map_let_go();
         self.drawn.push(Drawn::KeepScreen);
+        tick.inputs.worked_for(crate::cinematic::BEGUN);
         let key = TAUNT_TEMPLATE + u16::from(pieces) - 1;
         if !self.cinematic_of(TAUNT_FLC, key, TAUNT_SONG, tick, after) {
             return Some(false);
@@ -994,7 +1014,7 @@ impl Arena {
     }
 
     /// Played live, the rest's end after the vision, at the site it was due: camping's (the message box, the rest's
-    /// end), the healed rest's (the message box, peaceful 0), a room's (peaceful 1, the mode, the interface).
+    /// end), the healed rest's (the message box, peaceful 0), a room's (`room_rested`).
     pub(crate) fn vision_done(&mut self, tick: &Tick, site: u8) {
         match site {
             0 => {
@@ -1007,11 +1027,7 @@ impl Arena {
                 self.boxed_message_over_view(tick, crate::choice::text(HEALED), marble(crate::choice::FONT));
                 self.level.peaceful = 0;
             }
-            _ => {
-                self.level.peaceful = 1;
-                self.interface.stale = true;
-                unported("a room's rest's end after a vision played live (+15D26, +160F5: its mode; asked hours, +16131: the room's file and the view cleared)");
-            }
+            site => self.room_rested(site == AFTER_ASKED, true),
         }
     }
 }

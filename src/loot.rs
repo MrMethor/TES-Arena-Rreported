@@ -284,7 +284,7 @@ impl Arena {
             && self.piles.records.chunks_exact(PILE).any(|r| pile_cell(r) == cell && r[4] == number);
         if !found {
             // +24B1A: none of the level's at the cell, `+24330` with DS:4C91 0 makes them there.
-            self.treasure_made_here(tick, cell);
+            self.treasure_made_here(cell);
         }
         self.pile_items(cell, tick)
     }

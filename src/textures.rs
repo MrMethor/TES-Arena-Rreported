@@ -260,6 +260,11 @@ pub fn animation(water: bool) -> Vec<u8> {
     game_file(&file).unwrap_or_else(|e| panic!("a liquid's animation: {e}"))
 }
 
+/// The liquid's animation's byte at context 6's 4D76h, where its 5th frame starts.
+pub fn liquid_byte(water: bool) -> u8 {
+    animation(water).get(4 * FRAME + 0x4D76).copied().unwrap_or(0)
+}
+
 /// A picture of the game's read once for the run, by name: what the step measures and the screen draws.
 pub fn picture(name: &str) -> &'static [u8] {
     static PICTURES: std::sync::Mutex<std::collections::BTreeMap<String, &'static [u8]>> =

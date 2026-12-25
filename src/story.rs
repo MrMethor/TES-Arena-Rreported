@@ -282,8 +282,9 @@ pub enum At {
     Flc { next: u16, frames: u16, delay: u16, shown: u16 },
     /// A run's next picture.
     Next(u8),
-    /// A picture (a run's n-th) shown at the timer's count, kept so many retraces.
-    Kept { n: u8, since: u16, retraces: u16 },
+    /// A picture (a run's n-th) kept so many retraces, from the timer's count at the first poll after it was shown (none
+    /// yet: a load, a fade or a dissolve comes first).
+    Kept { n: u8, since: Option<u16>, retraces: u16 },
     /// The buttons waited out after a picture cut short, then the run's n-th (or the next act).
     Released(u8),
 }
@@ -369,9 +370,7 @@ impl Arena {
                 }
                 (Act::Kept(name, retraces), At::Start) => {
                     story.shown.push(Step::Faded(name.to_owned(), retraces));
-                    // Its wait begins after the fade's retraces.
-                    let retraces = retraces + crate::transitions::FADE_IN_RETRACES;
-                    live.at = At::Kept { n: 0, since: count, retraces };
+                    live.at = At::Kept { n: 0, since: None, retraces };
                     break false;
                 }
                 (Act::Pictures { .. }, At::Start) => live.at = At::Next(0),
@@ -383,14 +382,14 @@ impl Arena {
                     let (picture, retraces) = table_picture(name, digit, table, n);
                     let dissolved = self.player.flags & 2 == 0;
                     story.shown.push(Step::Picture(picture, retraces, dissolved));
-                    // Its wait begins after the dissolve's retraces.
-                    let retraces = retraces + if dissolved { crate::transitions::DISSOLVE_RETRACES } else { 0 };
-                    live.at = At::Kept { n, since: count, retraces };
+                    live.at = At::Kept { n, since: None, retraces };
                     break false;
                 }
                 (_, At::Kept { n, since, retraces }) => {
                     self.mouse.update(&mut self.movement.buttons, tick);
                     let cut = key(tick) || self.movement.buttons != 0;
+                    let since = since.unwrap_or(count);
+                    live.at = At::Kept { n, since: Some(since), retraces };
                     let due = f64::from(count.wrapping_sub(since)) >= f64::from(retraces) * TICKS_PER_RETRACE;
                     if !cut && !due {
                         break false;

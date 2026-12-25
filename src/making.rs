@@ -676,7 +676,7 @@ impl Arena {
     /// level has that many (`+24431`); each kind of treasure by its chance (DS:4D5A: gold, a magic item or a potion,
     /// a worn weapon or armour, a magic weapon or armour), at a TARG cell not taken yet (`+24628`); each a pile
     /// (`+24588`), and a pile's flat on the cell (`+244F8`).
-    pub(crate) fn treasure_placed(&mut self, tick: &rrc_runtime::Tick) {
+    pub(crate) fn treasure_placed(&mut self) {
         // +2445F: the cells taken (DS:1395's 25 words) none.
         let mut taken: Vec<u8> = Vec::new();
         if self.piles.records.len() < PILES * PILE {
@@ -698,25 +698,25 @@ impl Arena {
         let most = ((u16::from(self.level.target_count) * 50 / 100).max(1)) as u8;
         self.piles.building.resize(PILE, 0);
         for _ in 0..most {
-            self.treasure_try(tick, Some((&mut taken, most)), 0);
+            self.treasure_try(Some((&mut taken, most)), 0);
         }
     }
 
     /// `+24330` with DS:4C91 0 (from `+24B1A`): a pile's flat clicked at `cell` with none of the level's piles
     /// there, the treasure made as it is clicked: one try, no cap (`+24431`), each pile at the clicked cell (DS:12C0,
     /// `+243E3`), and no flat put (`+244F8`).
-    pub(crate) fn treasure_made_here(&mut self, tick: &rrc_runtime::Tick, cell: u16) {
+    pub(crate) fn treasure_made_here(&mut self, cell: u16) {
         if self.piles.records.len() < PILES * PILE {
             self.piles.records.resize(PILES * PILE, 0);
         }
         self.piles.building.resize(PILE, 0);
-        self.treasure_try(tick, None, cell);
+        self.treasure_try(None, cell);
     }
 
     /// `+2437F` to `+2440E`, one try of `+24330`: with DS:4C91 FFh (`placed`: the cells taken and the tries, the
     /// cap's fallback) at a TARG cell with the level's cap, the pile's flat put; with 0 each pile at `clicked` (DS:12C0)
     /// once it is made.
-    fn treasure_try(&mut self, tick: &rrc_runtime::Tick, mut placed: Option<(&mut Vec<u8>, u8)>, clicked: u16) {
+    fn treasure_try(&mut self, mut placed: Option<(&mut Vec<u8>, u8)>, clicked: u16) {
         // +2446A: no piles: the table cleared.
         if self.piles.count == 0 {
             self.piles.records.fill(0);
@@ -728,7 +728,7 @@ impl Arena {
         if let Some((_, most)) = placed {
             // +24431: the level's piles already as many as the cap, counted one by one, the cap read at each of
             // this level's (none read with no pile): DS:4D76's, read with DS the page frame's (quirk
-            // treasure_cap_from_page_frame: E000:4D76's byte, which the presentation's loading changes in the pass).
+            // treasure_cap_from_page_frame: E000:4D76's byte, a pixel of the liquid's animation there).
             let mut here = 0u8;
             let full = (0..usize::from(self.piles.count)).any(|i| {
                 if self.piles.records[i * PILE + 4] != number {
@@ -736,7 +736,7 @@ impl Arena {
                 }
                 here = here.wrapping_add(1);
                 let cap = if rrc_runtime::keeps("treasure_cap_from_page_frame") {
-                    tick.inputs.at_site("ACD.EXE+2444C").u8("treasure_cap")
+                    self.liquid_byte().unwrap_or(0xFF)
                 } else {
                     most
                 };

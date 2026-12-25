@@ -289,6 +289,9 @@ pub enum Drawn {
     /// A message box waits here for a key or a click (played live: unanswered in the pass, `Arena::message_wait`):
     /// what was drawn after it shows once it is answered, a `message` tick.
     Wait,
+    /// Played live, the pass stopped here, at a wait in its middle or past its work (`Live::stopped`, Rrecreate D273):
+    /// what the screen shows until it goes on, whatever is drawn of the pass past it.
+    Stops,
     /// The screen as it shows while a wait is answered in the pass (a message's key read late): a picture between
     /// ticks (Rrecreate D240), held from the copy before it.
     Held,
@@ -335,4 +338,22 @@ pub enum Drawn {
         face: u8,
         gauges: [u16; 6],
     },
+}
+
+impl Drawn {
+    /// Whether it shows picture after picture, or waits: a pass that drew it goes on later than it began.
+    pub(crate) fn takes_time(&self) -> bool {
+        matches!(
+            self,
+            Drawn::Darkened
+                | Drawn::MapScroll { .. }
+                | Drawn::FadedOut(_)
+                | Drawn::FadedIn(..)
+                | Drawn::Dissolve
+                | Drawn::DissolveIn(_)
+                | Drawn::PaletteBack
+                | Drawn::LevelPaletteBack
+                | Drawn::Show
+        )
+    }
 }

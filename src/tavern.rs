@@ -479,7 +479,7 @@ impl Arena {
     pub(crate) fn tavern_waits_at(&self) -> &'static str {
         self.paged_or(self.tavern.as_ref().map_or("choice_wait", |t| {
             let haggle = t.haggle.as_ref().and_then(|h| h.editor.as_ref());
-            t.wait.sync(if t.wait == Wait::Counter { haggle } else { t.editor.as_ref() })
+            t.wait.sync(if matches!(t.wait, Wait::Counter | Wait::ContactTyping) { haggle } else { t.editor.as_ref() })
         }))
     }
 

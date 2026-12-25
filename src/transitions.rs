@@ -12,10 +12,6 @@ const DAC_REFRESHES: u32 = 3;
 /// `+16937`: 64000 of the buffer's pixels copied to the screen at places a generator picks, a retrace waited
 /// (`+06BDE`, one) where the count left is a multiple of 400h: each wait's refresh shows the pixels copied so far.
 const DISSOLVED: u32 = 0xFA00;
-/// The retraces a dissolve waits, and a fade in of 12 steps (a show's picture's, `+05E3E` with 0Ch): a live show's wait
-/// for its picture begins after them.
-pub const DISSOLVE_RETRACES: u16 = (DISSOLVED / 0x400) as u16;
-pub const FADE_IN_RETRACES: u16 = 12 * DAC_REFRESHES as u16;
 
 /// `+05E50`: the palette faded from the DAC's (`frame.palette`) to `target` in `steps`: each colour's step (its
 /// distance × 100h over the steps, IDIV's, towards 0), added `steps - 1` times to the colour × 100h (a sum under 0

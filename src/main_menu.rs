@@ -28,7 +28,7 @@ impl Arena {
             LOAD => self.load_from_menu(tick),
             // +011B1, Drop to Dos: the music let go (+2FE28), and the program ends as DROP TO DOS ends it (`+220CD`).
             _ => {
-                self.music_driver.stop_song();
+                self.music_driver.stop_song(tick);
                 self.dropped_files();
                 self.ended = true;
             }
@@ -39,7 +39,7 @@ impl Arena {
     /// screen black, `pal.col`, `player_state` | 4 and the load screen; a game loaded, its end enters the world
     /// (`Arena::click`, `+0A232`).
     fn load_from_menu(&mut self, tick: &Tick) {
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.first_game();
         // +01188: the buffer cleared and copied to the screen; `pal.col` (DS:1304) read and given to the DAC.
         // +0111A's fade to black first (+16EF2), from the screen the polls left.
@@ -62,7 +62,7 @@ impl Arena {
     fn new_game(&mut self, tick: &Tick) {
         // +01323: the music let go (+2FE28), the story's song (+2FA0F with DS:4D87), the story (`story.rs`), the song
         // let go, the palette black (+16EF2, the presentation's).
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.music_driver.start_song(&crate::music::name_at(NEW_GAME_SONG), self.settings.music_volume);
         // After the polls before the click, +0111A's fade to black (+16EF2), the story's first step. Played live (no
         // recorded run), the story goes on at the ticks of its own wait (`show_tick`).
@@ -114,7 +114,7 @@ impl Arena {
 
     /// `+01388`: the song let go, the palette black (+16EF2, the presentation's); then `+13DD8`, the character made.
     fn after_story_scroll(&mut self, tick: &Tick) {
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.stage = Stage::Creation;
         self.begin_creation(tick);
     }

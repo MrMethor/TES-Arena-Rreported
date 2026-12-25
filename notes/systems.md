@@ -1202,9 +1202,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   gold (DS:4D22's handlers), a magic item or a potion (`+2469C`: the seed's low bit), a worn weapon or armour
   (`+2474C`, level 16, its condition a share by DS:4D6E/4D73), a magic weapon or armour (`+247F8`), each a pile at a
   TARG cell not taken (`+24628`, never the last), and the pile's flat (`+244F8`: the INF's `*ITEM 3` for a magic
-  weapon alone, else 4 to 6). Quirks: treasure_cap_from_page_frame (the tries' cap read from E000:4D76, the input
-  `treasure_cap`: `+24431` counts the level's piles one by one and reads it at each, none read with no pile; the
-  pass's loading changes it, so the port reads it per pile with `at_site`), treasure_magic_kind_leaked (the level
+  weapon alone, else 4 to 6). Quirks: treasure_cap_from_page_frame (the tries' cap read from E000:4D76, a pixel of
+  the liquid's animation there: waterani.cif's 48h, lavaani.cif's F7h, recoloured by the light's step, `liquid_byte`; the
+  input `treasure_cap` was it, read no more since a live play gives none: `+24431` counts the level's piles one by one and reads it at each, none read with no pile; the
+  pass's loading changes it, so the port asks per pile), treasure_magic_kind_leaked (the level
   handler's BX as the magic arms' kind), village_house_gold_odd_dropped (`+24688` returns the carry its handler left
   and the loop, `+243DA`, makes no pile on one: a village house's gold, `+2485A`, is halved by `shr`, so an odd roll
   makes none; the other handlers' `add` and `mul` leave it clear). The wilderness's handler is `+24705`, a roll of 1

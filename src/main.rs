@@ -147,6 +147,9 @@ struct Arena {
     /// The shows and cinematics a pass played in turn (the main quest's ending): the presentation's to draw.
     #[serde(default)]
     pass_shows: Vec<story::PassShow>,
+    /// The first of a pass's two cinematics (the vision's at level 1), the second in `cinematic`: the presentation's.
+    #[serde(default)]
+    cinematic_first: Option<cinematic::Cinematic>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -604,6 +607,9 @@ struct Arena {
     /// What the save screen drew this pass, in order: the scene's, unmapped.
     #[serde(default)]
     drawn: Vec<drawn::Drawn>,
+    /// How many of them were drawn as the pass last read the devices anew (`devices_again`).
+    #[serde(default)]
+    drawn_read: usize,
     /// The retraces the pass waited (`+06BDE`): time, not state, which a live play's next tick waits out (the
     /// port's own, unmapped).
     #[serde(default)]
@@ -1729,6 +1735,21 @@ impl Arena {
         }
     }
 
+    /// The byte the liquid's pages hold at context 6's 4D76h, in the 5th of the animation's frames (`+0DFDB`'s last file, as
+    /// `+002F2` recoloured it); none with no file named, a screen's picture over it.
+    pub(crate) fn liquid_byte(&self) -> Option<u8> {
+        let water = match self.liquid_pages.read {
+            WATER_FILE => true,
+            LAVA_FILE => false,
+            _ => return None,
+        };
+        let byte = textures::liquid_byte(water);
+        let Some(step) = self.liquid_pages.step else { return Some(byte) };
+        let dark = self.sight.dark.first().copied().unwrap_or(0);
+        let lights = textures::sprite_lights(dark, self.town.fog & 0x80 != 0);
+        Some(lights.get(usize::from(step) + usize::from(byte)).copied().unwrap_or(byte))
+    }
+
     /// DS:CD00 FFFFh: no file named, so the next `+0DFDB` reads.
     pub(crate) fn liquid_forgotten(&mut self) {
         self.liquid_pages.read = 0xFFFF;
@@ -2091,7 +2112,7 @@ impl Simulation for Arena {
         // +01246, the intro: the music let go (+2FE28; none yet), its song (+2FA0F with DS:4D7A), then its show
         // (`story.rs`). Played live (no recorded run), the show goes on at the ticks of its own wait, the main menu
         // after it.
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.music_driver.start_song(&music::name_at(INTRO_SONG), self.settings.music_volume);
         if !story::recorded(tick) {
             self.live_story = Some(story::Live::new(story::Show::Intro));
@@ -2162,7 +2183,7 @@ impl Arena {
     /// `+239F6`: the song whose name is at `offset` in DS, unless the driver isn't loaded, it is the one playing or a
     /// song holds the others off; the song at DS:4272 holds them for 30. The song playing let go (+2FE28), this one
     /// started (+2FA0F).
-    fn play_song(&mut self, offset: u16) {
+    fn play_song(&mut self, offset: u16, tick: &Tick) {
         if !self.music_driver.loaded() || self.music.playing == offset || self.music.hold != 0 {
             return;
         }
@@ -2170,14 +2191,24 @@ impl Arena {
             self.music.hold = 0x1E;
         }
         self.music.playing = offset;
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         let name = self.song_name(offset);
         self.music_driver.start_song(&name, self.settings.music_volume);
     }
 
+    /// Before the pass reads the devices: played live, they are read again if what it drew since it last did takes time to
+    /// show (a screen closed by Esc, its fade and what is read behind it: the key is let go by then; Rrecreate D274).
+    fn devices_again(&mut self, tick: &Tick) {
+        let from = self.drawn_read.min(self.drawn.len());
+        if self.drawn[from..].iter().any(drawn::Drawn::takes_time) {
+            tick.inputs.worked();
+        }
+        self.drawn_read = self.drawn.len();
+    }
+
     /// The tick's pass, from its sync point to the next one.
     fn pass(&mut self, tick: &Tick) {
-        self.spells.creature_table = tick.inputs.bytes("creature_levels_memory").to_vec();
+        self.spells.creature_table = tick.inputs.given("creature_levels_memory").unwrap_or_default().to_vec();
         // A gated sync point's tick: its sources now are its gate's (D129).
         let sources = gate_sources(tick.sync);
         if !sources.is_empty() {
@@ -2185,6 +2216,7 @@ impl Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.drawn.clear();
+        self.drawn_read = 0;
         self.view_drawn = None;
         self.gauges_drawn = false;
         self.people_carried();
@@ -2204,6 +2236,7 @@ impl Arena {
         self.cinematic = None;
         self.story = None;
         self.pass_shows.clear();
+        self.cinematic_first = None;
         if tick.sync == "cinematic" {
             self.cinematic_tick(tick);
             return;
@@ -2245,6 +2278,7 @@ impl Arena {
     /// world_loop's pass from its top (+0A2B7) to its wait for the timer, or to a screen the hotkeys open: a pass
     /// from the sync point's after it, a level's first from world_loop's entry.
     fn from_top(&mut self, tick: &Tick) {
+        self.devices_again(tick);
         // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
@@ -2720,6 +2754,7 @@ impl Arena {
             self.play_sound(id, cell, tick);
         }
         // command_keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
+        self.devices_again(tick);
         let mut commands = Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -2754,11 +2789,11 @@ impl Arena {
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
         if self.flags.world & 4 != 0 {
-            self.outdoor_music();
+            self.outdoor_music(tick);
         } else if self.level.location_kind == 4 {
             // +22EB0: the building's song (DS:0FF0's name).
             let song = self.town.building_song;
-            self.play_song(song);
+            self.play_song(song, tick);
         } else {
             self.creature_near = 0;
             if self.level.number != self.music.level {
@@ -2766,7 +2801,7 @@ impl Arena {
                 if self.music.fixed == 0 {
                     self.music.track = (self.random.word() as u8 % 5) + b'1';
                 }
-                self.play_song(DUNGEON_SONG);
+                self.play_song(DUNGEON_SONG, tick);
             }
         }
         // +04903: a building's greeting (DS:191F, cleared; DS:CB5E FFFFh meanwhile, DS:101C and DS:137E 0).
@@ -2884,6 +2919,7 @@ impl Arena {
         // ACD.EXE+0494E: the crime's passes counted down (+03EFA).
         self.crime_countdown(tick);
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
+        self.devices_again(tick);
         let mut commands = Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -3426,6 +3462,8 @@ impl Arena {
     /// world's setup set DS:0D39's bit 80h); then the location's own (outdoors, `+00390`; not ported); indoors,
     /// unless `player_flags` & 4000h, `walk_accel` 0 and the creatures' flats marked again (`+25EA0`).
     fn level_entered(&mut self, tick: &Tick) {
+        // The load took the original's pass a second or so: what the world's keys read is after it.
+        tick.inputs.worked();
         let start_flats = usize::from(self.level.flat_base.saturating_sub(16));
         for record in self.level.flats.chunks_exact_mut(5).take(start_flats) {
             record[3] |= 4;
@@ -3434,18 +3472,25 @@ impl Arena {
             self.house_emptied();
         }
         self.interface_redraw(tick);
-        if self.flags.world & 4 != 0 {
-            // +046AF: the light by the hour; in a town the buildings' list (+157FF: its grid made again from its
-            // seed, the counts of its services), the day's jobs (+1AC98) and the town's song (+22E00), then the
-            // quests' records for this place (DS:0E6E).
+        let outdoors = self.flags.world & 4 != 0;
+        if outdoors {
+            // +046AF: the light by the hour, the sky's colours with it.
             self.light_by_hour();
+        }
+        // The screen while the level's first pass comes (its lists, its people's pictures): the interface, the view black.
+        self.drawn.push(drawn::Drawn::Held);
+        if outdoors {
+            // In a town the buildings' list (+157FF: its grid made again from its seed, the counts of its services), the
+            // day's jobs (+1AC98) and the town's song (+22E00), then the quests' records for this place (DS:0E6E).
             if self.flags.world2 & 0x200 != 0 {
                 return;
             }
             self.town_lists();
             if self.player.flags & 0x4000 == 0 {
                 self.jobs_of_the_day(tick);
-                self.town_song();
+                // What the pass loaded took its time before the song (Rrecreate D274).
+                tick.inputs.worked();
+                self.town_song(tick);
             }
             self.jobs_arrived();
             return;
@@ -3467,7 +3512,7 @@ impl Arena {
         self.lights_from_map();
         self.movement.accel = 0;
         self.creature_flats_marked();
-        self.dungeon_level_rest(tick);
+        self.dungeon_level_rest();
         // +047BC: in Summerset Isle's (province 4) main quest place of id 0 (the Crystal Tower), the automap's entry
         // again.
         if self.location.kind == 3 && self.location.id & 0x1F == 0 && self.location.province == 4 {
@@ -3528,7 +3573,7 @@ impl Arena {
     /// A dungeon's level entered (`+0468B`) or changed to (`+044D7`), from `+237D0`: a main quest dungeon's last
     /// level, `+1B8EC`, the treasure (`+24330`), the quest's flat (`+23ADC`), the floor's creatures' flats
     /// (`+047D7`).
-    pub(crate) fn dungeon_level_rest(&mut self, tick: &Tick) {
+    pub(crate) fn dungeon_level_rest(&mut self) {
         // +237D0: the last level of an artifact's errand's dungeon (the map's, DS:0FE2 and 0FE3; the artifact's, DS:0FE4
         // and 0FE5): its chest (+23851).
         if self.level.location_kind == 3
@@ -3551,7 +3596,7 @@ impl Arena {
             self.job_on_last_level();
         }
         // DS:4C91 FFh, the level's treasure (+24330).
-        self.treasure_placed(tick);
+        self.treasure_placed();
         self.quest_flat_cleared();
         self.creature_floor_flats_cleared();
     }
@@ -4209,6 +4254,8 @@ struct Scene<'a> {
     /// A cinematic the pass played, its frames; the new game's story it showed, and whether a show plays on live
     /// after the pass (its steps at ticks of their own).
     cinematic: Option<&'a cinematic::Cinematic>,
+    /// The one before it in the pass (`Arena::cinematic_first`).
+    cinematic_first: Option<&'a cinematic::Cinematic>,
     story: Option<&'a story::Story>,
     pass_shows: &'a [story::PassShow],
     live_show: bool,
@@ -4704,6 +4751,7 @@ impl rrc_runtime::present::Shows for Arena {
             sounds: &self.sounds,
             narrated: &self.narrated,
             cinematic: self.cinematic.as_ref(),
+            cinematic_first: self.cinematic_first.as_ref(),
             story: self.story.as_ref(),
             pass_shows: &self.pass_shows,
             live_show: self.live_story.is_some(),
@@ -4917,8 +4965,13 @@ struct Screen {
     /// The pictures the pass showed before its screen (Rrecreate D180, D205), as its drawing made them: a cinematic's,
     /// a show's, a fade's steps and a dissolve's.
     pending: Vec<rrc_runtime::present::Shown>,
+    /// Where a pass played live stopped in its middle (`Drawn::Stops`): the screen there, and how many of `pending` were
+    /// shown by then.
+    stopped: Option<(rrc_runtime::present::Frame, usize)>,
     /// The dissolve's generator (DS:4B8E, `+169A5`): the program's initial value until it is given or first used.
     dissolve_seed: Option<u16>,
+    /// A dissolve was the last drawn: the buffer copied after it ends it.
+    dissolved: bool,
     /// The colour texts are drawn in (DS:9288), as the last text drawn set it: world_loop's 70h (`+0DF13`) and the
     /// gauges' (`+29116`) each pass, a text box's, the status line's second draw (9Fh); given at a transplant (none,
     /// 9Fh). The other texts' colours aren't followed.
@@ -5205,6 +5258,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, given: bool) {
         self.pending.clear();
         if !given {
+            // Mode 13h set, black, while the program loads what the intro opens with (the mode's own DAC values, which
+            // nothing shows, aren't the port's).
+            self.black_shown(frame);
             self.shows(scene, frame);
         } else if self.ems_windows.iter().any(Option::is_some) {
             // The windows given are EMS as it is, the level's texture pages in it.
@@ -5222,6 +5278,25 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// the rest it drew (`draw_pass`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.pending.clear();
+        self.stopped = None;
+        self.draw_scene(pass, scene, frame);
+        // A pass played live that stopped in its middle: the screen as it was there, the pictures to it.
+        match self.stopped.take() {
+            Some((then, pictures)) => {
+                *frame = then;
+                self.pending.truncate(pictures);
+            }
+            None if scene.drawn.contains(&drawn::Drawn::Stops) => {
+                rrc_runtime::note("a pass stopped at a wait its drawing didn't come to");
+            }
+            None => {}
+        }
+    }
+}
+
+impl Screen {
+    /// A pass drawn, from its first record to its screen (`Presentation::draw`).
+    fn draw_scene(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.tiles_followed(scene.drawn);
         // The pages given at a transplant, while the scene's have stayed as they were then: one read or recoloured
         // since, even undrawn, holds the file's frames. Seen at every pass: a screen over the view lets the pages go
@@ -5351,9 +5426,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
         self.draw_pass(pass, scene, frame);
     }
-}
 
-impl Screen {
     /// The command keys' weapon (`+03B8E`) or a spell's hands, as the pass drew them, into the buffer.
     /// DS:B038 through the pass's records, all of them in order whichever the pass draws: each box's tiles (a text
     /// box's, a choice box's) and each `Drawn::Tiles` make them current; a box in those current (`CURRENT_TILES`)
@@ -5458,7 +5531,7 @@ impl Screen {
             let boxed = message_box(level_drawn);
             let in_view = |i: usize, d: &drawn::Drawn| {
                 boxed.as_ref().is_some_and(|r| r.contains(&i))
-                    || matches!(d, drawn::Drawn::Compass | drawn::Drawn::MapOverlay { .. })
+                    || matches!(d, drawn::Drawn::Compass | drawn::Drawn::MapOverlay { .. } | drawn::Drawn::Stops)
             };
             let (view_records, records): (Vec<_>, Vec<_>) =
                 level_drawn.iter().enumerate().partition(|&(i, d)| in_view(i, d));
@@ -6172,9 +6245,11 @@ impl Screen {
         }
         // A screen the hotkeys opened that draws what its code drew (the spell list), or the world map (the key's, or a
         // quest dungeon's way out's in move_player, `+04563`, after the view was drawn into the buffer): the pass stops
-        // there, before the compass, the pointer and the view's copy.
+        // there, before the compass, the pointer and the view's copy. A pass played live that stopped elsewhere (the
+        // status's box, a level's load) the same: what it had drawn, to where it stopped.
         let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
-        if stops_in_screen(scene.modal) {
+        let halted = self.stopped.is_none() && matches!(scene.drawn.last(), Some(drawn::Drawn::Stops));
+        if halted || stops_in_screen(scene.modal) {
             // A screen opened after the compass (the minute's level check, +04BB9): the compass first, what the
             // screen drew after it (a greeting's box before it was drawn above).
             match compass_at {
@@ -6442,12 +6517,12 @@ impl Screen {
                 narration_copied(&mut self.buffer, &self.narration_read, &self.ems_windows, chunk);
             }
         }
-        let Some(Playing { player, dac, canvas, .. }) = self.cinematic.as_mut() else { return };
+        let Some(Playing { player, dac, canvas, narrated }) = self.cinematic.as_mut() else { return };
         let font = interface::Font::named(interface::MENU_FONT);
         let refreshes = (player.flc.speed * 70).div_ceil(1000).max(1);
         // +23090: the clip's bottom A7h while the frames are copied.
         let copied = (CINEMATIC_CLIP_BOTTOM + 1).min(player.flc.height) * player.flc.width.min(view::WIDTH);
-        for frame in &c.shown {
+        for (i, frame) in c.shown.iter().enumerate() {
             // The last decoded is the one copied (a rewind's first is decoded with AX 0, `+06534`), if it had chunks.
             let mut copy = false;
             for &n in &frame.decoded {
@@ -6490,7 +6565,11 @@ impl Screen {
             if c.in_order {
                 screen.clone_from(&picture);
             }
-            self.pending.push(rrc_runtime::present::Shown { frame: picture, refreshes });
+            // The last isn't waited for (`+0668F`): it stays while the pass goes on (`cinematic::LEFT`).
+            let refreshes = if c.ended && i + 1 == c.shown.len() { 1 } else { refreshes };
+            if !frame.cut || *narrated {
+                self.pending.push(rrc_runtime::present::Shown { frame: picture, refreshes });
+            }
         }
         if c.ended {
             if let Some(playing) = self.cinematic.take()
@@ -6499,6 +6578,12 @@ impl Screen {
                 self.buffer = playing.canvas;
             }
         }
+    }
+
+    /// The screen black after a fade, while the pass loads what it draws next: a picture for less than a refresh (Rrecreate
+    /// D181), which a played port holds as long as the original's pass worked behind it (D274).
+    fn black_shown(&mut self, frame: &rrc_runtime::present::Frame) {
+        self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
     }
 
     /// What the pass showed before its drawing: the story's steps, the screen as they left it; a cinematic's frames.
@@ -6511,6 +6596,16 @@ impl Screen {
             let mut shown = std::mem::take(&mut self.pending);
             self.story_shown(story, &mut shown, screen);
             self.pending = shown;
+        }
+        // The vision's first part (`+1ED0A`), its last frame faded to black (`+1ED36`'s `+16EF2`), over which the second
+        // is begun; the buffer's own clear is the pass's record.
+        if let Some(first) = scene.cinematic_first {
+            self.cinematic_shown(first, scene, screen);
+            if let Some(mut last) = self.pending.last().map(|p| p.frame.clone()) {
+                transitions::fade(&mut last, &[0; 768], 8, &mut self.pending);
+                last.pixels.fill(0);
+                self.black_shown(&last);
+            }
         }
         if let Some(c) = scene.cinematic.filter(|c| !c.before_show) {
             self.cinematic_shown(c, scene, screen);
@@ -6817,10 +6912,14 @@ impl Screen {
             Drawn::Black => frame.palette.fill(0),
             Drawn::Darkened => {
                 transitions::fade(frame, &[0; 768], 8, &mut self.pending);
+                self.black_shown(frame);
                 self.buffer.fill(0);
                 frame.pixels.fill(0);
             }
-            Drawn::FadedOut(steps) => transitions::fade(frame, &[0; 768], *steps, &mut self.pending),
+            Drawn::FadedOut(steps) => {
+                transitions::fade(frame, &[0; 768], *steps, &mut self.pending);
+                self.black_shown(frame);
+            }
             Drawn::Banner(text) => {
                 const DS: u32 = 0x3BA00;
                 let program = rrc_runtime::original::program();
@@ -6911,11 +7010,13 @@ impl Screen {
                 let mut seed = self.seed();
                 transitions::dissolve(frame, &self.buffer, &mut seed, &mut self.pending);
                 self.dissolve_seed = Some(seed);
+                self.dissolved = true;
             }
             Drawn::DissolveIn(rect) => {
                 let mut seed = self.seed();
                 transitions::dissolve_in(frame, &self.buffer, &mut seed, &mut self.pending, *rect);
                 self.dissolve_seed = Some(seed);
+                self.dissolved = true;
             }
             Drawn::QuestionPage { lines, top, scroll } => creation::question_page(
                 &mut self.buffer,
@@ -6933,7 +7034,14 @@ impl Screen {
                 interface::picture(&mut page, &mut unshown, over, 0x14);
                 creation::map_scrolled(&mut self.buffer, frame, &page, textures::picture(scroll), &mut self.pending);
             }
-            Drawn::Copied | Drawn::RestShown => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
+            Drawn::Copied | Drawn::RestShown => {
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                // A dissolve's end, its last pixels copied: what stays while the pass goes on (a file read, a wait), as
+                // long as that takes, which may be no refresh (Rrecreate D181, D274).
+                if std::mem::take(&mut self.dissolved) {
+                    self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
+                }
+            }
             // +0541E restores what was under the pointer into the buffer ([A900h]'s segment, +059B5), wherever it was
             // drawn: only the bar's own (+285E9, +286AF) make [A900h] the screen's first.
             Drawn::PointerOff => self.screen_pointer.take_off(&mut self.buffer),
@@ -7174,6 +7282,7 @@ impl Screen {
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
             Drawn::Compass | Drawn::Weapon | Drawn::Hotkeys | Drawn::ViewNext => {}
             Drawn::Wait => {}
+            Drawn::Stops => self.stopped = Some((frame.clone(), self.pending.len())),
             Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
             Drawn::Tiles(_) => {}
             Drawn::Interface {
@@ -7415,12 +7524,13 @@ fn stops_in_screen(modal: Modal) -> bool {
 }
 
 /// A message box drawn and taken off in a pass (`+1730C`'s records, `Arena::boxed_message`): from its box to the
-/// dissolves and copies after its end.
+/// dissolves and copies after its end, or to the stop of a pass that waits in it (`Drawn::Stops`).
 fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
     let boxed = drawn.iter().position(|d| matches!(d, drawn::Drawn::TextBox { .. }))?;
     // A room's rest's screen copied before its box (`Drawn::RestShown`) is the box's.
     let start = boxed - usize::from(boxed > 0 && matches!(drawn[boxed - 1], drawn::Drawn::RestShown));
-    let end = start + drawn[start..].iter().position(|d| matches!(d, drawn::Drawn::TextBoxEnd))?;
+    let end =
+        start + drawn[start..].iter().position(|d| matches!(d, drawn::Drawn::TextBoxEnd | drawn::Drawn::Stops))?;
     let after =
         drawn[end + 1..].iter().take_while(|d| matches!(d, drawn::Drawn::Dissolve | drawn::Drawn::Copied)).count();
     Some(start..end + 1 + after)
@@ -7480,14 +7590,17 @@ impl Boxes<'_> {
         if !answered {
             self.drawn.push(drawn::Drawn::Wait);
             *self.waits = self.waits.saturating_add(1);
-        } else if waited && player_flags & 2 != 0 {
-            // Not dissolved (F4), the box shows as copied while waited on: a picture between ticks (Rrecreate
-            // D269: cast's tick 10, "Not enough spell points..." held 266 refreshes).
+        } else if waited {
+            // The box shows as copied while waited on: a picture between ticks (Rrecreate D269: cast's tick 10, "Not
+            // enough spell points..." held 266 refreshes; D274: dissolved in too, journey's tick 12).
             self.drawn.push(drawn::Drawn::Held);
         }
         self.drawn.push(drawn::Drawn::TextBoxEnd);
         dissolve(self.drawn);
         self.drawn.extend([drawn::Drawn::Copied, drawn::Drawn::Copied]);
+        // Played live, what the pass reads after it is after the box has dissolved: the Esc that closed it is let go by
+        // then (roomvision: else the hotkeys after it open the game menu).
+        tick.inputs.worked();
     }
 }
 

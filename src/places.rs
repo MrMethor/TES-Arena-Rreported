@@ -17,6 +17,11 @@ use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
+/// What a level read behind the view takes the original (`level_stairs`), in instructions: over the 53 passes of the
+/// sessions that take stairs without a song started, 4.7 to 10.3 million past their session's middle pass by the level, 6.7 in the
+/// middle.
+const LEVEL_READ: u64 = 6_700_000;
+
 use crate::{Arena, unported};
 
 const DS: u32 = 0x3BA00;
@@ -381,6 +386,7 @@ impl Arena {
         }
         let _ = self.release_buttons(tick, 0xFF);
         self.level_changed_task(tick);
+        tick.inputs.worked_for(LEVEL_READ);
     }
 
     /// `+044D7`, DS:C3B8's task (world_setup's) after a level's change: the missiles none (`+2A9DF`: each record's
@@ -400,7 +406,7 @@ impl Arena {
             }
         }
         self.quest_states_read();
-        self.dungeon_level_rest(tick);
+        self.dungeon_level_rest();
         self.automap_entry_again(tick);
         self.into_cell_middle();
     }
@@ -640,7 +646,7 @@ impl Arena {
                     self.building_closed(kind, tick);
                     return;
                 }
-                self.building_entered();
+                self.building_entered(tick);
             }
             // +042D2 as a town's tavern's: +1D988's room file read, `player_state` & 4000h not set yet (+00DCE sets
             // it as the wilderness's loop ends), so under the name the last town's taverns' list gives (quirk
@@ -732,7 +738,7 @@ impl Arena {
         self.status = crate::Status::shown(crate::spell_effects::TEXT_WORKED, crate::spell_effects::TEXT_TIMER);
         self.town.greeting = 0;
         self.games.loaded_80 = 1;
-        self.building_entered();
+        self.building_entered(tick);
     }
 
     /// A service's door (`+04322` equipment, `+042D2` a tavern, `+04341` a mages' guild, `+04303` a temple): DS:191F 1
@@ -745,7 +751,7 @@ impl Arena {
         }
         self.building_named(song, kind, hash);
         if self.open_now(kind) {
-            self.building_entered();
+            self.building_entered(tick);
             return;
         }
         self.building_closed(kind, tick);
@@ -807,9 +813,9 @@ impl Arena {
     }
 
     /// `+04118`: a building entered (see `building_named`'s caller).
-    fn building_entered(&mut self) {
+    fn building_entered(&mut self, tick: &Tick) {
         self.player.flags &= 0xF7FF;
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.drawn.push(crate::drawn::Drawn::Darkened);
         self.write_automap_entry();
         self.level.location_kind = 4;
@@ -911,7 +917,6 @@ impl Arena {
                     self.town.leave_task = 0;
                     self.town.cell_text_task = 0;
                     self.player.state &= 0xF7FF;
-                    self.music_driver.stop_song();
                     if self.player.state & 0x4000 != 0 {
                         self.player.state &= 0xBFFF;
                         self.level.location_kind = 1;
@@ -919,6 +924,9 @@ impl Arena {
                     } else {
                         self.level.location_kind = 0;
                     }
+                    // Past where it goes, which the original writes after: the wait in it shows the black for as long as
+                    // that place's load does (Rrecreate D274), and nothing in it reads the kind.
+                    self.music_driver.stop_song(tick);
                 }
                 kind => {
                     unported(&format!("a place of kind {kind} left (ACD.EXE+00ED5)"));
@@ -940,7 +948,7 @@ impl Arena {
         self.shake.options &= 0xFE;
         self.level.number = 0;
         self.town.entered = self.level.location_kind;
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.music.playing = 0xFFFF;
         if self.player.flags & 0x8000 != 0 {
             self.main_menu_again(tick);
@@ -1062,6 +1070,8 @@ impl Arena {
         }
         let name = crate::texts::name(program().bytes(DS + 0x1304, 13));
         self.drawn.push(crate::drawn::Drawn::Palette(name));
+        // The place loads now, for seconds: the screen under that palette (the interface, where it was on it).
+        self.drawn.push(crate::drawn::Drawn::Held);
     }
 
     /// `+11BD2`: the town made (see the module's top): `world_flags` | 8000h; the Imperial City's map loaded as it

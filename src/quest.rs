@@ -592,7 +592,7 @@ impl Arena {
         let started = std::mem::take(&mut self.sounds);
         self.narrated.extend(started);
         self.drawn.push(Drawn::KeepScreen);
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.drawn.push(Drawn::Darkened);
         self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
         // +0A611 after the fade: the palette the level comes back to (DS:A39E) black.
@@ -607,7 +607,7 @@ impl Arena {
         self.pass_shows.push(PassShow::Story(story));
         if !rrc_runtime::keeps("ending_win_song_kept_out") {
             // Fixed: the first cinematic starts its song, which the others keep.
-            self.music_driver.stop_song();
+            self.music_driver.stop_song(tick);
             self.music_driver.start_song(&crate::music::name_at(WIN_SONG), self.settings.music_volume);
         }
         if self.ending_cinematic(tick, NUJAGDTH_FLC, 0x57C, 0x64, false, 1) {
@@ -658,7 +658,7 @@ impl Arena {
             self.message_waits = self.message_waits.saturating_add(1);
         }
         self.music.playing = playing;
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
         let (x, y) = (r(0), r(1));
         let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
@@ -813,7 +813,7 @@ impl Arena {
         self.player.keys.fill(0xC5);
         let playing = self.music.playing;
         self.drawn.push(crate::drawn::Drawn::KeepScreen);
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.drawn.push(crate::drawn::Drawn::Darkened);
         self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
         self.map_let_go();
@@ -832,7 +832,7 @@ impl Arena {
         if !self.cinematic_of(JAGAR_FLC, PALACE_TEMPLATE, 0, tick, after) {
             return;
         }
-        self.imperial_palace_entered(playing);
+        self.imperial_palace_entered(tick, playing);
     }
 
     /// `+041E4` on, after `jagar.flc`: the palette faded to black (`+16EF2`), the buffer and the screen cleared
@@ -843,11 +843,11 @@ impl Arena {
     /// `world_flags2` & FDFFh, `location_kind` 2, the location's file `imppal.mif` (DS:88C5 to DS:0A36), and
     /// `town_back` the player's place (move_player's moved_position, DS:C3D0 and C3D4): the loop over places enters it
     /// as a dungeon.
-    pub(crate) fn imperial_palace_entered(&mut self, playing: u16) {
+    pub(crate) fn imperial_palace_entered(&mut self, tick: &Tick, playing: u16) {
         use crate::drawn::Drawn;
         self.drawn.extend([Drawn::Darkened, Drawn::Cleared, Drawn::Copied]);
         self.music.playing = playing;
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
         let (x, y) = (r(0), r(1));
         let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));

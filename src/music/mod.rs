@@ -269,13 +269,15 @@ impl Driver {
 
     /// +2FE28: a loaded song faded out (B1h: volume 0 over 800 ms), a second's wait (+06B98 with 70), stopped (ABh),
     /// released (98h) and its file freed.
-    pub fn stop_song(&mut self) {
+    pub fn stop_song(&mut self, tick: &rrc_runtime::Tick) {
         if self.song_file.is_none() {
             return;
         }
         self.call(SET_REL_VOL);
         let Driver { xmidi, synth, opl, song, .. } = self;
         xmidi.set_rel_volume(synth, opl, *song, 0, 800);
+        // The wait by the display (+06B98), a second on any PC: the song fades in it.
+        tick.inputs.waited_for(70);
         self.call(STOP_SEQ);
         let Driver { xmidi, synth, opl, song, .. } = self;
         xmidi.stop(synth, opl, *song);

@@ -169,7 +169,9 @@ impl Arena {
         // +09D60: the BIOS's clock.
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
-        let seed = u32::from(high) << 16 | u32::from(low);
+        // As it is, where `random_reseed` (+06FC7) makes it odd: 0, midnight's first count, draws nothing but 0.
+        let even = rrc_runtime::keeps("job_seed_not_made_odd");
+        let seed = u32::from(high) << 16 | u32::from(low) | u32::from(!even);
         self.random.seed = seed;
         self.jobs.seed = seed;
         if self.location.province == 8 {

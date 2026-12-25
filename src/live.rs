@@ -97,12 +97,50 @@ impl Live for Arena {
     const QUIRKS: &'static str = include_str!("../quirks.toml");
     // Played on its own (Rrecreate D226): started with nothing, from power-on by its book.
     const STANDALONE: Option<&'static str> = Some(include_str!("../standalone.json"));
+    // The passes' times, measured from the recordings (`rrc pace`, Rrecreate D274): on the PC `ips` names there, else
+    // `arena play --ips N`'s.
+    const PACE: &'static str = include_str!("../pace.toml");
     /// The game's actions in the world (`actions.rs`, Rrecreate D162): `arena play --controls FILE` binds them.
     const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
+
+    fn waits_at(&self) -> &'static str {
+        Arena::waits_at(self)
+    }
+
+    /// A show's or a cinematic's frames, waits of a live play's own, lead where the original's pass does (Rrecreate D274).
+    fn leads_to(&self) -> &'static str {
+        match (&self.live_cinematic, &self.live_story) {
+            (Some(c), _) if matches!(c.after, crate::cinematic::After::Death { .. }) => "button_wait",
+            (Some(_), _) => "play",
+            (_, Some(s)) if s.show == crate::story::Show::Story => "choice_wait",
+            (_, Some(_)) => "button_wait",
+            _ => Arena::waits_at(self),
+        }
+    }
 
     /// The driver's pointer, its x halved (mode 13h's 640 across): the host's cursor is kept there (Rrecreate D145).
     fn pointer(&self, devices: &Devices) -> Option<(i32, i32)> {
         Some((devices.mouse.x / 2, devices.mouse.y))
+    }
+
+    /// A round of a wait that a button's handler drew in: more than the polls' pointer (Rrecreate D274).
+    fn drew(&self) -> bool {
+        use crate::drawn::Drawn::*;
+        self.drawn.iter().any(|d| {
+            !matches!(
+                d,
+                Poll(..)
+                    | PointerOff
+                    | BarPointer(..)
+                    | PointerPoll(..)
+                    | PointerKept(..)
+                    | PointerForgotten
+                    | AutomapPointer(..)
+                    | AutomapPointerBack
+                    | Held
+                    | Stops
+            )
+        })
     }
 
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
@@ -152,10 +190,10 @@ impl Live for Arena {
         } else {
             // A poll when the keys or the mouse changed, a key came into the queue (one pressed and let go since the
             // last), or while a button is held: the original's loop polls on, and a held button's handler acts each time (the
-            // attributes' arrows).
+            // attributes' arrows); and after a poll that changed something (`Host::again`, Rrecreate D274).
             let now = (devices.keyboard.keys, devices.mouse.state());
             let queued = devices.keyboard.word(COUNT) != 0 && devices.queued != devices.keyboard.queue;
-            if devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 && !queued {
+            if devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 && !queued && !host.again {
                 return Next::Wait;
             }
             devices.queued = devices.keyboard.queue;
@@ -168,20 +206,23 @@ impl Live for Arena {
 
     /// A wait in the pass's middle (a message box's, a key or a click; Rrecreate D273): polled again when a key, the
     /// queue or the mouse is otherwise than its last poll found it, or once it waited the retraces between its polls (a
-    /// held button's handler acts each time). None of them waits for the timer.
-    fn polled(&self, devices: &mut Devices, host: &Host) -> Option<Inputs> {
+    /// held button's handler acts each time), or past the pass's work (a level loaded, Rrecreate D274). None of them waits
+    /// for the timer.
+    fn polled(&self, devices: &mut Devices, host: &Host, worked: bool) -> Option<Inputs> {
         let count = self.taken(devices, host)?;
         let now = (devices.keyboard.keys, devices.keyboard.queue, devices.mouse.state());
-        if devices.asked == Some(now) {
+        if devices.asked == Some(now) && !worked {
             return None;
         }
         devices.asked = Some(now);
         Some(devices.found(count, host))
     }
 
-    /// The music driver's services after the game's last call into it, as at a pass's end.
+    /// The music driver's services after the game's last call into it, as at a pass's end; and the pass's drawing ends
+    /// there.
     fn stopped(&mut self) {
         self.music_driver.finish();
+        self.drawn.push(crate::drawn::Drawn::Stops);
     }
 
     /// The music driver's services and the game's calls into it, as their hooks have them.
@@ -267,7 +308,6 @@ impl Live for Arena {
     /// (the timer's count, the keyboard's), and the rest from the host: the mouse driver as a reset leaves it, the
     /// command line the port's runs give the program (its book's arguments: Steam's sound options).
     fn power_on(&self, devices: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
-        let count = (host.day_ms * PIT_HZ / BIOS_DIVISOR / 1000) as u32;
         let names = [
             "timer_count",
             "key_down",
@@ -289,8 +329,8 @@ impl Live for Arena {
             }
         };
         let mut inputs: Vec<(&str, &[u8])> = names.iter().map(|&n| (n, given(n))).collect();
-        let count = count.to_le_bytes();
-        inputs.push(("bios_clock", &count));
+        let clock = bios_clock(host).to_le_bytes();
+        inputs.push(("bios_clock", &clock));
         rrc_platform::inputs(&inputs)
     }
 }
@@ -332,6 +372,12 @@ impl Arena {
     }
 }
 
+/// The BIOS's count of the day (0:046C, at its 18.2 Hz, 0 again after 1800AFh), from the host's time of day.
+fn bios_clock(host: &Host) -> u32 {
+    let us = host.day_ms * 1000 + host.us;
+    ((us * PIT_HZ / BIOS_DIVISOR / 1_000_000) % 0x1800B0) as u32
+}
+
 impl Devices {
     /// What a poll reads now: the timer's count, the keys and their queue, the mouse driver.
     fn found(&mut self, count: u16, host: &Host) -> Inputs {
@@ -348,6 +394,7 @@ impl Devices {
             ("key_down", &k.keys),
             ("key_queue", &k.queue),
             ("mouse", &mouse),
+            ("bios_clock", &bios_clock(host).to_le_bytes()),
         ])
         .with_calls("sample_status", vec![status]);
         // The driver's counts and motion are cleared where the program asks for them (05h, 06h, 0Bh), which the pass's

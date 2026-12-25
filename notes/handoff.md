@@ -17,6 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-25, the port as it is played** (the person's: every session matched, and the port played wasn't the original:
+  too fast, texts gone at once, the status screen shut). What a comparison proves is the logic fed the original's inputs;
+  `rrc compare SESSION --played` plays a session by the port alone and says what a person would see otherwise (Rrecreate
+  D273). A wait in a pass's middle waits in the code compared (`read_out`); a pass takes the time the original's took
+  (`pace.toml`, `rrc pace --by location.kind,level.location_kind`; `Live::PACE`, D274), at 16 million instructions a second
+  as `play-live.cmd` plays the original, `arena play --ips N` for another PC. Where the original worked or waited within a
+  pass the port says it: `tick.inputs.worked()` past a load or a closed screen (`devices_again`, `level_entered`),
+  `worked_for` a level's stairs and a cinematic's beginning and end, `waited_for(70)` a song faded out (`stop_song`).
+  Left, by `--played`: the length of a pass by what its view draws (fights come out otherwise: `weaponclass`, `questitem`,
+  `kaelgate`), the black screens of the sheet and a level gained, pictures of the world map's opening never shown
+  (`questimperial`), and `rrc compare questimperial`'s tick 5, which the wider check of held pictures now names.
 - **2026-12-25** (a new cloud VM): the first census here left two sessions unrecorded ("partial-PID: Directory not
   empty"): its threads built the sessions' start folder at once under one name (Rrecreate D270, fixed). The census
   after it recorded every session differently from the committed traces and stopped the main quest at

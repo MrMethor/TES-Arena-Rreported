@@ -394,6 +394,8 @@ impl Arena {
                         self.set_location(u16::from(self.saved.engine_byte(HOME)));
                         // +13E8F: the story; +13E97: the palette black (+16EF6), the figure (+12ECF), the attributes.
                         self.race_story(tick);
+                        // On its way to the attributes from here: a live play's load time (Rrecreate D274).
+                        self.creation = Creation::Attributes;
                         // +13EA5: DS:103A's tiles made current.
                         self.drawn.extend([Drawn::Darkened, Drawn::Tiles(crate::interface::MARBLE2)]);
                         self.begin_attributes(tick);
@@ -1098,7 +1100,7 @@ impl Arena {
     fn creation_end(&mut self, tick: &Tick) {
         // +13ECD: the palette black (+16EF6), the music let go (+2FE28).
         self.drawn.push(Drawn::Darkened);
-        self.music_driver.stop_song();
+        self.music_driver.stop_song(tick);
         self.player.state &= !0x10;
         let r = &mut self.player.record;
         r.flags |= 0x4000;
