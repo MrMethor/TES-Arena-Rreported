@@ -20185,3 +20185,7 @@
 {"t":1798098769,"cmd":"compare","args":["mapsearch","--transplant","1"],"ok":true,"session":"mapsearch","end":"match"}
 {"t":1798098779,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
 {"t":1798102211,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 03a9c2f started 1798098870"}
+{"t":1798163362,"cmd":"pass","args":["questagamanus","--tick","126","--depth","1","--lines","5"],"ok":true}
+{"t":1798165918,"cmd":"work","args":["--run"],"ok":false}
+{"t":1798166004,"cmd":"analyze","ok":true}
+{"t":1798169520,"cmd":"work","args":["--run"],"ok":true}

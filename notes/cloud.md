@@ -144,6 +144,13 @@ code block. Ask only for what is theirs; otherwise keep working.
   under an hour the first time (2026-11-24: 21 minutes to record, 16 to count; 2026-11-27, the 110: the whole setup
   1 min 45 s, `rrc analyze` 36 s, `rrc work --run` 33 minutes, 15 of them recording). Within one session the VM keeps its
   files between pauses: keep one session for a stretch of work rather than starting new ones.
+- A fresh VM's first census (2026-12-25) showed why a recording made there must equal the PC's: a census built the
+  sessions' folder in the cache from two threads at once (Rrecreate D270, fixed) and left it without six files, and
+  every recording of it differed from the committed ones (the end's state hash; `questagamanus`'s original exited at
+  tick 40 entering the temple whose level was missing). rrc now uses a built folder once it is whole and says when
+  one wasn't (D272). On a new VM, the first recordings' traces should equal the committed hashes (`git diff
+  sessions/` shows none for a session whose knowledge didn't change): a trace that differs is a toolkit or folder
+  fault before it is anything of the port's.
 - The person's plays (`rrc play` in Clockwork's window) stay on the PC: the VM has no window. A play recorded there
   can be followed in the cloud from its recording once pushed with its session.
 

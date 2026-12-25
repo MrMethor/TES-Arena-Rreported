@@ -17,6 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-25** (a new cloud VM): the first census here left two sessions unrecorded ("partial-PID: Directory not
+  empty"): its threads built the sessions' start folder at once under one name (Rrecreate D270, fixed). The census
+  after it recorded every session differently from the committed traces and stopped the main quest at
+  `questagamanus`'s tick 40 (the original exited with code 6 entering the Temple of Agamanus): the race had left the
+  cache's folder without six files, the temple's level `40370128.MIF` among them, and a folder there was taken as
+  built. Rrecreate D271 (`rrc pass NAME --tick LAST+1`: the pass to the run's end, which showed the level's read and
+  a failed allocation before the exit) and D272 (a built folder used once whole, an incomplete one set aside and
+  built again). The chain recorded again in a copy with a cache of its own gave every committed trace byte for
+  byte; this VM's old cache is set aside (`~/.cache/rrecreate.incomplete-folder-2026-12-25`), the copy's cache in
+  its place. `tools/agentplay/play.py resume SESSION` rebuilds the agent's play from a session cut from it (power-on,
+  its chain's inputs, on the root's recorded folder), to go on playing on a new VM.
 - **2026-12-24**: the box tiles current (DS:B038) kept by the presentation (`box_tiles`, mapped with the sets'
   words; `Drawn::Tiles` where the original sets them with no box after in the port), checked with `rrc watch
   SESSION box_tiles` on 16 sessions; the tavern's "You must first rent a room." drawn in them (`kaeltavern` whole).
