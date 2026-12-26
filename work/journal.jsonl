@@ -23221,3 +23221,5 @@
 {"t":1798246445,"cmd":"compare","args":["palaceoldending","--transplant","1","--played","--fast"],"ok":false}
 {"t":1798246457,"cmd":"compare","args":["lootstale","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798246462,"cmd":"compare","args":["auraharm","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798246470,"cmd":"compare","args":["riddlenolocks","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798246474,"cmd":"compare","args":["pilfer","--transplant","1","--played","--fast"],"ok":true}
