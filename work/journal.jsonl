@@ -23029,3 +23029,6 @@
 {"t":1798245224,"cmd":"compare","args":["roomhaggle","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798245227,"cmd":"compare","args":["nodigital","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798245237,"cmd":"compare","args":["guildsteal","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245240,"cmd":"compare","args":["guildstealm","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245244,"cmd":"compare","args":["guildcaught","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245245,"cmd":"compare","args":["guildspell","--transplant","1","--played","--fast"],"ok":true}
