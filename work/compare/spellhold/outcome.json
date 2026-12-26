@@ -7,9 +7,11 @@
   "ticks": 25,
   "fed": [],
   "differs": null,
-  "fields_only": false,
-  "drew": true,
-  "unsounded": [],
-  "port": "06c75439d434f2a9bca622486d88ceedc029cd51f93c3a62cf34fbfb7b15a39c",
-  "by": "comparison"
+  "fields_only": true,
+  "drew": false,
+  "unsounded": [
+    "opl"
+  ],
+  "port": "dab404f4fb2d65e3d11c7fb1b0957f9a9fbb6dbb03567017ae8f40ae4188f369",
+  "by": "census"
 }
