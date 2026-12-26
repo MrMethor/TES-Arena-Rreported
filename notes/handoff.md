@@ -414,7 +414,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   status line"). Sessions `keystatus` (a key's message on the status line), `stealmagic` (a magic item stolen stays
   in the stock), `lootpotion` (a body's potion stack taken), `usekind` (an item's level read past DS:7F81's four);
   shown with them `steal_magic_stays_in_stock`, `loot_potion_stack_kept`, `item_level_table_overrun`,
-  `loot_item_mark_astray`, `carried_armour_plate`. `cureallpaid` (outside the scope): cure all paid by an edit's
+  `loot_item_mark_astray`, `carried_armour_plate`. `cureallpaid` (in the scope since 2026-12-26): cure all paid by an edit's
   gold; the clobbered call (`cure_all_counter_clobbered`) lands in `items_sort` and the original stops, so no
   comparison can show that switch. Rrecreate D260: `rrc quirk --unshown` names the sessions whose kept runs executed
   each unshown quirk's place; only the runs `rrc suspects` keeps count, so run `rrc suspects --unlooked` (the

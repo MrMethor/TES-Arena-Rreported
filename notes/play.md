@@ -20,22 +20,19 @@ target/release/arena.exe play --start .rrc/start/cell-0
   wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with its F0h and
   overflow quirks, `key_f0_prefix` and `key_overflow_marks_last`), and the mouse as the driver reports it. Its test
   `played_live_from_power_on_a_new_game_reaches_the_dungeon` plays a new game with keys and clicks.
-- A message box drawn (`Arena::boxed_message`: the creation's, the province's question, the story's four, the first
-  roll's, points left, the face's) whose wait isn't answered in the pass (live: no later reads) marks it
-  (`Drawn::Wait`, `message_waits`): the pass goes on, the presentation draws its records to the mark and keeps the
-  rest, and the live platform gives a `message` tick only for a key or a press (`Arena::message_answered`: the click
-  taken as let go, the key queue emptied), which draws the rest; the logic after a box runs before its answer. In a
-  comparison the original's reads answer each box in the pass: no mark.
+- A message box, a question or a film inside a pass is waited live by the code that is compared (Rrecreate D273): where the
+  pass's reads run out, the platform shows what it drew, keeps it and runs it again from its start once the devices are
+  polled. The older substitute (`Arena::message_waits`, the sync point `message`, `Arena::message_answered`: the pass gone on
+  and the rest drawn after a key) is left for a run without that; none of the 433 sessions played alone comes to it
+  (2026-12-26).
 - Played live, a screen's tick is one poll (Rrecreate D143); the retraces a pass waited (`Arena::retraces`, +06BDE:
   the attributes' arrows 20, the lists' rounds 2) hold the next tick back as long, and a held button keeps polling,
   so a click on the arrows is a point and holding repeats as in the original; the host's cursor is kept on the
   driver's pointer and no click between frames is lost (D145).
-- A wait in a pass for the buttons' release (no sync point) that reads out, as it does live with the host's button
-  still down, takes them as let go and hides them from the program until they are (`Mouse::let_go`): clicking Start
-  New Game opens the class's box though the intro that let the button go isn't ported.
-- What live play lacks (each an `unported` note in the code): the new game's intro and the cinematic before the
-  dungeon (+1ED99); the world's message boxes don't wait (a key found, a lock, the rest's end, the travel refusals);
-  Esc as the face's Done is still down as the dungeon's first pass looks (no cinematic between): the game menu opens.
+- A held key doesn't repeat, in the port's window as in Clockwork's. The arrows, Shift, Ctrl and Alt queue no character (0 in
+  the key table, +46344), so a walk never fills the key ring; a PC keyboard's repeat would show only in the text editor
+  (Backspace) and where a held Enter, Space or Esc goes on to the next box. Not tested on the original yet.
+- The joystick isn't read (`unported`: +11B29, +2F501).
 
 ## Play-testing (Rrecreate D124)
 
@@ -93,6 +90,6 @@ session's end: 3 min 50 s), and `prove` then finds it the session's run (2026-12
   (+03D02), the attack's hit and miss (+2AA52, +2AADB), a bite's hit (+2AB07), a monster's fall (+021C7), the ambient
   roll (+02846).
 - The presentation makes the `pcm` device (`SOUND_DEVICES`). The music is the OPL3 writes of Miles' XMIDI driver
-  (SBP2FM.ADV, its instruments from SAMPLE.OPL, run from the timer interrupt), at about half the cell session's
-  ticks; it isn't made. The music's code (`+22E35`, in the command keys) clears `creature_near` each pass in a
+  (SBP2FM.ADV, its instruments from SAMPLE.OPL, run from the timer interrupt), ported from its released source
+  (Rrecreate D174 to D179). The music's code (`+22E35`, in the command keys) clears `creature_near` each pass in a
   dungeon and draws a track on a new level.
