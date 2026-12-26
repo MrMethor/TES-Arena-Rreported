@@ -353,6 +353,11 @@ impl Arena {
         if self.level.location_kind != 4 && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
             let notes = self.automap_notes(editing);
             self.drawn.push(notes);
+            // +032FE reads each note into DS:1044, the level's last the last.
+            let last = self.note_bytes();
+            if let Some(&first) = last.get(NOTE * NOTES - TEXT) {
+                self.texts_first = first;
+            }
         }
     }
 
@@ -485,7 +490,9 @@ impl Arena {
         };
         let width = 0x140u16.wrapping_sub(x);
         let size = (width, 6);
+        self.texts_made(&buffer);
         let mut editor = editor::Editor::new(buffer, at, size, (width >> 2).min(0x3B), false);
+        editor.in_texts = true;
         editor.cursor = crate::spellmaker::cursor_at(&font, editor.text(), offset);
         editor::empty_key_queue(tick);
         self.drawn.extend([
@@ -726,6 +733,7 @@ impl Arena {
     /// (`note_free`), none past 64; unless a note not free has the key and the text already (`+23F1E`: the key's
     /// dword, the texts compared to their NULs, case aside, `+09C30`).
     pub(crate) fn write_note(&mut self, (x, y): (u16, u16), note: &[u8]) {
+        self.texts_made(note);
         use rrc_runtime::original::{save, saved};
         let name = self.automap_file.name();
         let Ok(mut bytes) = saved(&name) else {

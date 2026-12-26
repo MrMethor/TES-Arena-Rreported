@@ -1112,9 +1112,10 @@ at = "message_cell"
 field = "level.texts_offset"
 at = "texts_offset"
 
-[[ignore]]
+[[map]]
+field = "texts_first"
 at = "text_buffer_first"
-note = "a buffer about ten routines format their texts into (notes/quirks.md); the port doesn't keep it, so single_spell_stale_row's kept path is a note"
+note = "DS:1044's first byte, what the last screen or list to make a text there left: the row of a list of one is read from it (quirk single_spell_stale_row)"
 
 [[map]]
 field = "level.top_texture"

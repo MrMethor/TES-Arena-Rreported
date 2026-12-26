@@ -1271,11 +1271,12 @@ evidence = "the asm: +024BE; cell --fields compares"
 [[quirk]]
 name = "single_spell_stale_row"
 at = "ACD.EXE+00BC3"
-what = "a list of one isn't sorted and DS:1044 stays as it was: whatever it holds picks the spell"
+what = "the sort of a list's names (+00B9C) leaves a list of one alone, and with it the rows it would have written to DS:1044, so whatever text that buffer last held picks the row: the panel's one spell (+2A334), and a citizen's one inn, temple or store (+1F9FC and its like: the directions to a place past the town's list)"
 fix = "the one row"
-plain = "A monster with one spell can pick a wrong one"
+shown = "whereisone tick 54: clock.minute_timers[2]"
+plain = "A list with one row can pick a wrong one"
 provenance = "agent"
-evidence = "the asm: +00B9F; not ported, noted"
+evidence = "the asm: +00B9F; sessions castone, whereisone"
 
 [[quirk]]
 name = "sneak_room_hours_from_end"
@@ -1309,6 +1310,7 @@ name = "speech_gaps"
 at = "ACD.EXE+230AC"
 what = "a cinematic's speech is one recording cut into files, in a word's middle too, and the callback (+230AC) starts the next only at the first picture after the driver says the last has ended: 17 to 112 ms of silence between them (63 on average, on any PC)"
 fix = "the next file joined to the last where it ends"
+shown = "test cinematic::tests::a_speech_s_next_chunk_both_ways: kept, no chunk is asked for while the last plays; fixed, the next is, at the last frame before the end"
 plain = "Gaps between the parts of a speech"
 fixed = true
 provenance = "agent"

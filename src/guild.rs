@@ -294,6 +294,8 @@ impl Arena {
             let stamp = u32::from_le_bytes([f[0], f[1], f[2], f[3]]);
             self.clock.minutes.wrapping_sub(stamp) < 0x5A0
         });
+        // +1C894's +1C7C1, its items' names made: DS:1044 cleared.
+        self.texts_first = 0;
         let mut guild = self.guild.take().unwrap_or_default();
         guild.holiday = holiday;
         guild.file = file;
@@ -862,7 +864,8 @@ impl Arena {
         let name: Vec<u8> = page.get(SPELL_NAME..).unwrap_or(&[]).iter().copied().take_while(|&b| b != 0).collect();
         let player: Vec<u8> =
             (0x01AD..).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).take(0x40).collect();
-        let mut texts = spell_effects(page);
+        let (mut texts, made) = spell_effects(page);
+        self.texts_first = made.unwrap_or(self.texts_first);
         texts.extend([
             (0x45, name_y, name),
             (0xF4, 0x30, crate::texts::nth_text(DS + 0x566F, usize::from(byte(0x26))).into_bytes()),
@@ -979,7 +982,9 @@ impl Arena {
         let text = crate::status::sprintf(&Arena::ds_text(0x71BF), &[crate::status::Arg::S(name)]);
         self.bar_lines(tick, &text);
         crate::editor::empty_key_queue(tick);
-        let editor = self.bar_editor(vec![0; 4], 2, 1);
+        self.texts_made(b"");
+        let mut editor = self.bar_editor(vec![0; 4], 2, 1);
+        editor.in_texts = true;
         if let Some(g) = &mut self.guild {
             g.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
         }
@@ -1083,6 +1088,7 @@ impl Arena {
         // +1C4D4: DS:6F7B with the price (a dword, %lu) into DS:1044 (+08D14); yesno.img (+164CE with DS:132F) and the
         // text in the bar (+16794, three lines a page), then its row (+167C8 with DS:13D3 1).
         let text = crate::status::sprintf(&Arena::ds_text(0x6F7B), &[crate::status::Arg::Lu(price.into())]);
+        self.texts_made(&text);
         self.row_picture(0x132F);
         self.bar_lines(tick, &text);
         self.row_opened(tick);
@@ -1242,6 +1248,10 @@ impl Arena {
         self.player.gold -= price;
         if let Some(g) = &mut self.guild {
             g.items.remove(row);
+            // +1CD34: with stock left, its names made again (`+1C894`): DS:1044 cleared.
+            if !g.items.is_empty() {
+                self.texts_first = 0;
+            }
         }
         self.guild_menu_again(tick)
     }
@@ -1465,6 +1475,9 @@ impl Arena {
         self.items_sort();
         if let Some(g) = &mut self.guild {
             g.items.remove(usize::from(index));
+            if !g.items.is_empty() {
+                self.texts_first = 0;
+            }
         }
     }
 
@@ -1576,13 +1589,16 @@ pub(crate) fn elemental(page: &mut [u8]) {
     }
 }
 
+/// A text and where it is drawn: x, y.
+type PlacedText = (u16, u16, Vec<u8>);
+
 /// `+185D7`: each effect (+29h, three, FFh none) at x 12h from y 52h, 0Ah a line: its name (`+1865F`), then its
 /// description's lines (`+186C7`), the text's number DS:5471's word by the effect, or past 31h the byte there at the
-/// effect's kind (+2Ch).
-fn spell_effects(page: &[u8]) -> Vec<(u16, u16, Vec<u8>)> {
+/// effect's kind (+2Ch). And the first byte of the last text made, which DS:1044 keeps.
+fn spell_effects(page: &[u8]) -> (Vec<PlacedText>, Option<u8>) {
     let program = rrc_runtime::original::program();
     let byte = |at: usize| page.get(at).copied().unwrap_or(0);
-    let (mut y, mut out) = (0x52u16, Vec::new());
+    let (mut y, mut out, mut made) = (0x52u16, Vec::new(), None);
     for i in 0..3 {
         let e = byte(0x29 + i);
         if e == 0xFF {
@@ -1598,12 +1614,13 @@ fn spell_effects(page: &[u8]) -> Vec<(u16, u16, Vec<u8>)> {
         if lines.is_empty() {
             unported("an effect's text of no lines: its drawing loop runs 65536 times (ACD.EXE+1864F)");
         }
+        made = Some(lines.first().and_then(|line| line.first()).copied().unwrap_or(0));
         for line in lines {
             out.push((0x12, y, line));
             y = y.wrapping_add(0x0A);
         }
     }
-    out
+    (out, made)
 }
 
 /// `+1865F`: an effect's name (DS:52C1's by its number); with a list of kinds (DS:5426's word by the number), a

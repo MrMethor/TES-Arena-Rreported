@@ -1,0 +1,22 @@
+description = "One spell known: C, the panel's list of one, its row (quirk single_spell_stale_row)"
+inputs = "castone.inputs"
+seconds = 92.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "ff616d7d3ae788df834e64374024499ef2d5b7364456a0cac7c74e884ede216c"
+run = "7b488f4d2f0b209c8525cc1d66d2dc500e7626e43458fe735730b1d593499f27"
+ticks = 30
+clockwork = "0.1.0"
+memory = "e208eb50b12fd5a8459042a6506329a800ba29d46742e6a46305b0359f2335e9"
+identity = "a07d8130895a4582b94e2da34c0781c7a48fd8f98a119039b5201ae60f587f28"
+
+[[edit]]
+tick = 1
+at = "player_record.spells"
+note = "a scenario: one spell known, Fire Dart"
+value = 1

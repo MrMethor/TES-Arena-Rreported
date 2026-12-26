@@ -154,6 +154,11 @@ struct Arena {
     /// The first of a pass's two cinematics (the vision's at level 1), the second in `cinematic`: the presentation's.
     #[serde(default)]
     cinematic_first: Option<cinematic::Cinematic>,
+    /// `text_buffer_first` (DS:1044): the first byte of the buffer the game makes its texts in, as the last of the
+    /// screens and lists that use it left it (`texts_made`): the row of a list of one is read there (quirk
+    /// `single_spell_stale_row`).
+    #[serde(default)]
+    texts_first: u8,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -1502,10 +1507,12 @@ impl Arena {
         // (`+23441`: fogged), and no ceiling's half.
         self.view_noon = None;
         self.noon_before = None;
+        let mut noon_colour = false;
         if self.level.noon_light != 0 {
             let before = (self.sight.clone(), self.level.noon_light & 0x80 == 0);
             self.sky_task();
             self.view_noon = self.sight.dark.get(1).copied();
+            noon_colour = before.1 && self.level.noon_light & 0x80 != 0;
             self.noon_before = Some(before);
         }
         self.view_drawn = Some((floor_at, self.drawn.len()));
@@ -1530,6 +1537,10 @@ impl Arena {
         if world & 0x4040 == 0 {
             let (found, _, _) = self.walk(camera, false);
             self.wake(&found.wakes, view, tick);
+            // The noon light's task comes after these: the fog's colour is DS:1044's last.
+            if noon_colour {
+                self.texts_made(&outdoors::FOG_COLOUR);
+            }
             // Its picks (a raised flat's: the boat's), before the walls' walk's.
             floor_picks.clone_from(&found.picks);
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
@@ -1916,6 +1927,7 @@ impl Arena {
                 actor_cells: &mut self.actor_cells,
                 missile_hit: &mut self.missile_hit,
                 scratch_level: &mut self.scratch_level,
+                texts_first: &mut self.texts_first,
                 creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
                 player: &mut self.player,
                 counts: &mut self.counts,
@@ -2714,6 +2726,9 @@ impl Arena {
         // +28412, input_frame's end: what the place spells' counter shows.
         let mode = |at: usize| self.view.click_modes.get(at).copied().unwrap_or(0);
         self.place_clicks = [mode(0), mode(1)];
+        if let Some(text) = interface::place_clicks(self.place_clicks) {
+            self.texts_made(&text);
+        }
         // +28415: a boat taken: `moved_position` (the player's place move_player works on, copied back) at its place,
         // at the water's height (FFECh), the place cleared.
         if self.boat_place[0] != 0 {
@@ -3341,6 +3356,17 @@ impl Arena {
         [at(0), at(1), at(2), at(3)]
     }
 
+    /// +16167, +175A6: a question's box shown, the segment of the block that keeps what is under it (DOS's to give, hook
+    /// `name`; played, one a run had) put in DS:1044.
+    pub(crate) fn box_kept(&mut self, tick: &Tick, name: &str) {
+        self.texts_first = tick.inputs.next_call(name).map_or(0x6B, |call| call.get("dx") as u8);
+    }
+
+    /// A text made in the buffer at DS:1044 (`texts_first`): its first byte, an empty one's NUL.
+    pub(crate) fn texts_made(&mut self, text: &[u8]) {
+        self.texts_first = text.first().copied().unwrap_or(0);
+    }
+
     /// `boxed_message` centred on `clip`.
     pub(crate) fn boxed_message_in(
         &mut self,
@@ -3710,6 +3736,8 @@ impl Arena {
         if r.hp <= r.max_hp / 10 {
             status = 3;
         }
+        // +1650C: the name copied to DS:1044, ended at its first space.
+        let first = name.first().copied().unwrap_or(0);
         let mut figure = self.figure();
         if let Some(dot) = figure.faces.find('.') {
             figure.faces.replace_range(dot - 2..dot - 1, "0");
@@ -3733,6 +3761,7 @@ impl Arena {
                 ],
             },
         ]);
+        self.texts_first = first;
     }
 
     /// `+05104` (`fog_layer`): with the fog's second flag (DS:0F81 & 2) and `world_flags` without 8000h, the drift
@@ -4418,6 +4447,12 @@ impl Arena {
 
 /// The boat's prow (DS:420F), which `boat_enter` reads into the weapon's page.
 const PROW: &str = "boatprol.img";
+
+/// `+1A48B`: a kind's pictures' name (DS:2DFE's, by its race, 2Ah taking 18h's) copied to DS:1044: its first byte.
+pub(crate) fn creature_name_first(race: u8) -> u8 {
+    let race = if race == 0x2A { 0x18 } else { race };
+    texts::nth_text(CREATURE_NAMES, usize::from(race)).bytes().next().unwrap_or(0)
+}
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;

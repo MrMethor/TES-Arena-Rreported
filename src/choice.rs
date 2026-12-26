@@ -46,11 +46,17 @@ pub struct ChoiceBox {
     pub colour: u8,
     #[serde(default = "font_a")]
     pub font: u32,
+    /// Its title is made in the buffer at DS:1044 (`Arena::texts_first`).
+    #[serde(default)]
+    pub in_texts: bool,
 }
 
 fn font_a() -> u32 {
     FONT
 }
+
+/// DS:1044, the buffer the game makes its texts in: a title made there.
+pub const TEXTS: u16 = 0x1044;
 
 /// A box drawn into the buffer, and the buffer that was under it (`+08F2A`'s block).
 #[derive(Clone)]
@@ -118,6 +124,7 @@ impl ChoiceBox {
             tiles,
             colour: WORLD_COLOUR,
             font: FONT,
+            in_texts: title == TEXTS,
         }
     }
 
@@ -215,6 +222,9 @@ impl Arena {
     /// drawn (the presentation's), the mouse kept to the options' boxes (+053AA); update_mouse once before the
     /// poll's loop (+3264E). False when the late reads ran out in the release.
     pub(crate) fn open_choice(&mut self, tick: &Tick, b: &ChoiceBox) -> bool {
+        if b.in_texts {
+            self.texts_made(&b.title);
+        }
         if !self.release_buttons(tick, 3) {
             return false;
         }

@@ -67,7 +67,7 @@ pub struct Jobs {
     /// `+1AD41`), offered or done (`+1A8A8`, `+1AA66`), ended at its palace (`+1AA18`), tried by a quest's encounter
     /// (`+1A08B`), found by a rumor (`+200B2`), or each looked at on a dungeon's last level (`+1B91F`). A data
     /// segment offset: the taverns' records from DS:0DCA, the palaces' from DS:0E6E; the program's DS:0DCA at first, 0
-    /// from a new game (`+13E21` clears it), when the codes read none.
+    /// from a new game (`+13E21` clears it).
     #[serde(default = "first_record")]
     pub record: u16,
 }
@@ -90,6 +90,21 @@ pub(crate) fn record_of(palace: bool, job: usize) -> u16 {
         PALACE_RECORDS + (job * PALACE_JOB) as u16
     } else {
         TAVERN_RECORDS + (job * TAVERN_JOB) as u16
+    }
+}
+
+impl Jobs {
+    /// The record DS:0F72 points at (`record`), a tavern's or a palace's; from a new game, DS:0's own bytes.
+    pub(crate) fn current(&self) -> Vec<u8> {
+        let from = |records: &[u8], first: u16| records.get(usize::from(self.record - first)..).map(<[u8]>::to_vec);
+        let found = match self.record {
+            TAVERN_RECORDS..PALACE_RECORDS => from(&self.tavern, TAVERN_RECORDS),
+            PALACE_RECORDS.. => from(&self.palace, PALACE_RECORDS),
+            at => Some(rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), PALACE_JOB).to_vec()),
+        };
+        let mut job = found.unwrap_or_default();
+        job.resize(job.len().max(PALACE_JOB), 0);
+        job
     }
 }
 
@@ -410,6 +425,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = self.job_codes(palace, job);
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_in(tick, text, look, clip);
     }

@@ -10,6 +10,9 @@
   "fields_only": false,
   "drew": true,
   "unsounded": [],
-  "port": "f6cbaf2a1d42739926fdc96b4e61744638c9148261a8cacbb588ef0de681549c",
-  "by": "comparison"
+  "port": "c28cebe9cb544abc00dc398e644b9f20e7e24011144e52835eef4d6b132e39da",
+  "by": "comparison",
+  "astray": [
+    "load_citizens_over_guards"
+  ]
 }

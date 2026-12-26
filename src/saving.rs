@@ -302,6 +302,8 @@ impl Arena {
         self.drawn
             .push(Drawn::Clear(row.0, row.1, EDIT_BOX.0, EDIT_BOX.1));
         let at = (row.0 + 10, row.1);
+        // +26038: the slot's name copied to DS:1044, where it is edited.
+        self.texts_made(&name);
         let editor = Editor::new(name, at, EDIT_BOX, EDIT_MOST, true);
         // +09EE9: the key queue emptied, the box's background kept, the text drawn, the buffer copied.
         editor::empty_key_queue(tick);
@@ -353,6 +355,7 @@ impl Arena {
         };
         let cursor = editor.cursor;
         let edited = editor.key(key);
+        self.texts_first = editor.buffer.first().copied().unwrap_or(0);
         if matches!(key, 0x01 | 0xFF) && editor.cursor != cursor {
             self.drawn.push(Drawn::Arrow);
         }
@@ -476,6 +479,8 @@ impl Arena {
         self.write_automap_entry();
         let copy = |from: &str, to: &str| saved(from).and_then(|bytes| save(to, &bytes));
         for name in saved_names(&format!("*.{:02}", self.games.number)) {
+            // +26612: each name copied to DS:1044.
+            self.texts_made(name.as_bytes());
             let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
             if let Err(e) = copy(&name, &slot(stem)) {
                 failed.push(e);
@@ -514,6 +519,8 @@ impl Arena {
         }
         self.games.slot = running;
         for name in saved_names("*.65") {
+            // +26612: each name copied to DS:1044.
+            self.texts_made(name.as_bytes());
             let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
             failed.extend(
                 saved(&name)
@@ -639,6 +646,8 @@ impl Arena {
             failed.extend(delete(&name).err());
         }
         for name in saved_names(&format!("*.{n:02}")) {
+            // +2669C: each name copied to DS:1044.
+            self.texts_made(name.as_bytes());
             let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
             failed.extend(
                 saved(&name)

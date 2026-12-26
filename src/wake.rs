@@ -51,6 +51,8 @@ pub struct Waking<'a> {
     pub missile_hit: &'a mut u16,
     /// DS:13CC (`Arena::scratch_level`): the loot's level, the items' makers'.
     pub scratch_level: &'a mut u8,
+    /// DS:1044's first byte (`Arena::texts_first`): the pictures' names' (`+1A452`, `+26C91`).
+    pub texts_first: &'a mut u8,
     pub creature_table: &'a [u8],
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
@@ -277,6 +279,7 @@ impl Waking<'_> {
             // actors as monsters'. Its pictures over the people's from page 34h.
             self.level.people_pictures.clear();
             self.level.creature_kind = Some(creature);
+            *self.texts_first = crate::creature_name_first(creature);
             self.level.citizens_over = false;
             for actor in &mut self.actors[ENEMIES..] {
                 actor.flags |= 0x8000;

@@ -105,6 +105,8 @@ const WINDOW_STEPS: u32 = DS + 0x3D66;
 /// The windows' colour (the palette's 71h) by night, and by day without fog.
 const WINDOW_LIT: [u8; 3] = [0x3F, 0x29, 0];
 const WINDOW_DARK: [u8; 3] = [0, 0, 0];
+/// And in the fog (`+235E0`).
+pub(crate) const FOG_COLOUR: [u8; 3] = [0x22, 0x22, 0x25];
 /// The light levels by night, in fog and indoors.
 const DARK_LEVELS: [u16; 3] = [0x0E, 0x0D, 0x0E];
 /// DS:4310: the towns' songs, by the location's kind (+3 in the desert's climate).
@@ -181,7 +183,7 @@ impl Arena {
                 self.town.light_step = v;
                 // +004D2: the windows' colour by the step (DS:3D66).
                 let rgb = program().bytes(WINDOW_STEPS + 3 * u32::from(step), 3);
-                self.window_colour([rgb[0], rgb[1], rgb[2]]);
+                self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb: [rgb[0], rgb[1], rgb[2]] });
                 self.horizon_lit(v);
                 self.liquid_lit(v);
                 let first = ((v >> 9) as i16 - 1).max(0) as u16 + (v >> 8);
@@ -201,15 +203,17 @@ impl Arena {
         self.liquid_read(crate::WATER_FILE);
         // +003F7: the windows' colour the fog's (22h, 22h, 25h), else unlit, `world_flags` | 8000h.
         if self.town.fog != 0 {
-            self.window_colour([0x22, 0x22, 0x25]);
+            self.window_colour(FOG_COLOUR);
             return;
         }
         self.flags.world |= 0x8000;
         self.window_colour(WINDOW_DARK);
     }
 
-    /// `+09B5B` with AH 71h and CX 1: the palette's 71h, the windows' colour (DS:1044's 3 bytes; the presentation's).
+    /// `+09B5B` with AH 71h and CX 1: the palette's 71h, the windows' colour, from DS:1044's 3 bytes, where it is put
+    /// (`texts_first` its red).
     fn window_colour(&mut self, rgb: [u8; 3]) {
+        self.texts_made(&rgb);
         self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb });
     }
 
@@ -471,7 +475,7 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::LightTables { fog: true });
         self.drawn.push(crate::drawn::Drawn::DarkTable { filled: true });
         // +235E0: the fog's colour, the palette's 71h (22h, 22h, 25h).
-        self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb: [0x22, 0x22, 0x25] });
+        self.window_colour(FOG_COLOUR);
     }
 
     /// `+2352F`: the light levels 14, 13, 14, the fog its second flag's, the dark colours 64h, and `+23576` with the

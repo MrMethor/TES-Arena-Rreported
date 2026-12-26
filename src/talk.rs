@@ -106,6 +106,9 @@ fn names_sorted(names: &mut [Vec<u8>], index: &mut [u8]) {
     }
 }
 
+/// The heap's header before the creatures' block (6B4D:0000), which follows the town's lists'.
+const CREATURES_HEADER: [u8; 16] = [0, 0, 0x5D, 0x6D, 0, 0, 0x24, 0x6B, 0x0F, 2, 1, 0x48, 0x11, 4, 2, 0x0B];
+
 /// What a directions' note copies from (`+2002E`): DS:9A9E's list, by the place's row or its place in the town's list.
 #[derive(Debug, Clone, Copy)]
 enum NoteFrom {
@@ -495,6 +498,7 @@ impl Arena {
         if row.is_some() {
             let pieces = usize::from(self.quest_byte(0x0F77));
             texts.push(crate::texts::nth_text(DS + 0x1C7E, pieces).into_bytes());
+            self.texts_made(&texts[0]);
         }
         self.talk_list(tick, texts, Wait::Places)
     }
@@ -584,20 +588,12 @@ impl Arena {
             }
             0 | 1 => {
                 let mut names = self.names_written(row as u8);
-                let mut index: Vec<u8> = (0..names.len() as u8).collect();
-                names_sorted(&mut names, &mut index);
-                if let Some(t) = &mut self.talk {
-                    t.named = index;
-                }
+                self.names_listed(&mut names);
                 self.talk_list(tick, names, Wait::Named(row as u8))
             }
             2 => {
                 let mut names = self.stores_written(tick);
-                let mut index: Vec<u8> = (0..names.len() as u8).collect();
-                names_sorted(&mut names, &mut index);
-                if let Some(t) = &mut self.talk {
-                    t.named = index;
-                }
+                self.names_listed(&mut names);
                 self.talk_list(tick, names, Wait::Named(2))
             }
             3..=5 if self.place_unknown(tick) => self.talk_ask(tick),
@@ -670,6 +666,22 @@ impl Arena {
         }
     }
 
+    /// `+00B9C` on a kind's names: sorted, their rows' places in the town's list written from DS:1044 on; but of one name,
+    /// none written, so the byte the last text made there left is its place (quirk `single_spell_stale_row`).
+    fn names_listed(&mut self, names: &mut [Vec<u8>]) {
+        let mut index: Vec<u8> = (0..names.len() as u8).collect();
+        if names.len() == 1 && rrc_runtime::keeps("single_spell_stale_row") {
+            index[0] = self.texts_first;
+        }
+        names_sorted(names, &mut index);
+        if names.len() > 1 {
+            self.texts_first = index[0];
+        }
+        if let Some(t) = &mut self.talk {
+            t.named = index;
+        }
+    }
+
     /// An inn's name (`+1FE79`: DS2:3CB6's word by its +2, a space, then by its +3 DS2:3D5D's for a place DS:47E2
     /// lists outside the province 8, else DS2:3DF7's) or a temple's (`+1FEFE`: DS2:3E81's by its +2, then by it
     /// DS2:3EAC's, 3EE9's or 3F28's by its +3).
@@ -699,14 +711,29 @@ impl Arena {
     fn named_chosen(&mut self, tick: &Tick, kind: u8, row: u16) -> bool {
         let Some(row) = self.talk_row(row) else { return false };
         let index = self.talk.as_ref().and_then(|t| t.named.get(usize::from(row)).copied()).unwrap_or(0);
+        // +1FA08: the place's first two bytes, its list's or, by a stale place, what is past the list.
+        let at = [0, 0x100, 0x180][usize::from(kind.min(2))] + 4 * usize::from(index);
+        let cell = (u16::from(self.lists_byte(at)), u16::from(self.lists_byte(at + 1)));
+        self.directions(tick, cell, NoteFrom::Names(index))
+    }
+
+    /// A byte of the town's lists' block: the taverns (64 of 4 bytes), the temples and the stores (32 each) and 80h zeros,
+    /// then the creatures' block, its header as the heap writes it (the same in every town's run) and its first record.
+    fn lists_byte(&self, at: usize) -> u8 {
         let lists = &self.town.lists;
-        let list = match kind {
-            0 => &lists.taverns,
-            1 => &lists.temples,
-            _ => &lists.stores,
-        };
-        let Some(e) = list.get(usize::from(index)).copied() else { return self.talk_ask(tick) };
-        self.directions(tick, (u16::from(e[0]), u16::from(e[1])), NoteFrom::Names(index))
+        let entry = |list: &[[u8; 4]], at: usize| list.get(at / 4).map_or(0, |e| e[at % 4]);
+        match at {
+            ..0x100 => entry(&lists.taverns, at),
+            0x100..0x180 => entry(&lists.temples, at - 0x100),
+            0x180..0x200 => entry(&lists.stores, at - 0x180),
+            0x200..0x280 => 0,
+            0x280..0x290 => CREATURES_HEADER[at - 0x280],
+            _ => self
+                .creatures
+                .as_ref()
+                .and_then(|c| c.first())
+                .map_or(0, |c| crate::creatures::record_byte(c, &self.saved.enemies, at - 0x290)),
+        }
     }
 
     /// Where is...'s bytes put at DS:A23E + `at`, over what was there (`where_names`).
@@ -884,7 +911,7 @@ impl Arena {
             let kept = (self.moved.x, self.moved.y);
             (self.moved.x, self.moved.y) = (px << 7, py << 7);
             self.codes_kept.seeds = chunk;
-            self.talk_text(tick, 0x104, None);
+            self.wild_text(tick);
             (self.moved.x, self.moved.y) = kept;
             return;
         }
@@ -897,7 +924,7 @@ impl Arena {
         let (x, y) = (at as u16 & 0x7F, at as u16 >> 7);
         let seeds = &mut self.codes_kept.seeds;
         *seeds = ((seeds.0 & 0xFF00) | x, (seeds.1 & 0xFF00) | y);
-        self.talk_text(tick, 0x104, None);
+        self.wild_text(tick);
     }
 
     /// `+1FCBD` (`LAB_e37d`): DS:137E and DS:101C 0, the key in `minute_timers`' word at +2, its text (`+1BCB4`: a
@@ -914,6 +941,13 @@ impl Arena {
         self.talk_ask(tick)
     }
 
+    /// 104h's text in `+1BCB4`'s own box, made in DS:9A9E: DS:1044 as it was.
+    fn wild_text(&mut self, tick: &Tick) {
+        let first = self.texts_first;
+        self.talk_text(tick, 0x104, None);
+        self.texts_first = first;
+    }
+
     /// A talk's answer, template `key`'s text in a message box over the view (`+1FCBD` to `+1FCE8`, `+1FE23`).
     fn talk_text(&mut self, tick: &Tick, key: u16, job: Option<Vec<u8>>) {
         self.set_template_key(key);
@@ -921,6 +955,7 @@ impl Arena {
         let record = self.talk_record_at();
         let codes = crate::codes::Codes { job, record, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);

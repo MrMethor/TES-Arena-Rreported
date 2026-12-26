@@ -44,6 +44,9 @@ pub struct Editor {
     /// `editor_insert_keeps_zero`), isn't ported there.
     #[serde(default)]
     pub unknown_after: bool,
+    /// Its buffer is the one the game's texts share, DS:1044 (`Arena::texts_first`).
+    #[serde(default)]
+    pub in_texts: bool,
 }
 
 impl Editor {
@@ -66,6 +69,7 @@ impl Editor {
             size,
             cancellable,
             unknown_after: false,
+            in_texts: false,
         }
     }
 
@@ -298,6 +302,9 @@ impl crate::Arena {
                 }
                 let cursor = running.editor.cursor;
                 let edited = running.editor.key(key);
+                if running.editor.in_texts {
+                    self.texts_made(&running.editor.buffer);
+                }
                 if matches!(key, 0x01 | 0xFF) && running.editor.cursor != cursor {
                     self.drawn.push(Drawn::Arrow);
                 }

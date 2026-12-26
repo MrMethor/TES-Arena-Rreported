@@ -217,6 +217,7 @@ impl Arena {
             Drawn::Figure(self.figure()),
         ]);
         self.drawn.extend(pieces);
+        self.page_texts_made();
         self.drawn.extend([
             Drawn::Picture(page(crate::sheet_page::PAGE), 0x10),
             self.page_texts(),
@@ -273,6 +274,9 @@ impl Arena {
         drawn.push(Drawn::PointerOff);
         drawn.extend(self.equipment_list());
         drawn.extend(self.armour_ratings());
+        // The last text made in DS:1044: the last rating's (`+16235`).
+        let last = self.ratings().last().map(|&v| crate::sheet_page::signed(v));
+        self.texts_made(&last.unwrap_or_default());
         drawn
     }
 
@@ -652,18 +656,49 @@ impl Arena {
         out
     }
 
+    /// `+19059`: the seven ratings `armour_ratings` shows.
+    fn ratings(&self) -> Vec<i16> {
+        let r = &self.player.record;
+        let bonus = crate::items::percent(r.armour_agility);
+        (0..7u16).map(|place| 10 - crate::items::place_armour(r, place).wrapping_add(bonus) / 5).collect()
+    }
+
+    /// `+13708` as it leaves DS:1044 (`texts_made`): the spells' names shown (`+2A340`), the last one's; the items', a
+    /// potion's with its count (`+13870`), and with fewer than 7 shown the entries after them, the first one's (none,
+    /// a 0: `+1BC49`).
+    fn list_texts_made(&mut self) {
+        let list = self.sheet.as_ref().map(|s| s.list.clone()).unwrap_or_default();
+        let top = usize::from(list.top);
+        if list.mode == 0 {
+            let rows = usize::from(self.player.record.spells).min(7).min(0xA0usize.saturating_sub(top));
+            if let Some(&number) = rows.checked_sub(1).and_then(|k| self.spells.known.get(top + k)) {
+                let name = self.spells.name(number);
+                self.texts_made(&name);
+            }
+            return;
+        }
+        let shown: Vec<&crate::Item> =
+            self.player.record.items.iter().take(ITEMS).skip(top).take(7).filter(|i| i.flags & 0x40 != 0).collect();
+        let potion = shown.iter().rfind(|i| crate::items::category(i) == 3 && i.flags & 2 == 0);
+        let first = potion.map(|i| crate::using::item_name(i));
+        if shown.len() == 7 {
+            if let Some(name) = first {
+                self.texts_made(&name);
+            }
+            return;
+        }
+        let entries = self.list_entries();
+        self.texts_made(entries.first().map_or(&[][..], |e| e));
+    }
+
     /// `+18FF4`: the armour's ratings by the body's places (`+19059`: 10 less a fifth of the place's armour, `+1945C`,
     /// and the record's +4Bh made a percentage), each at its place (DS:5D8D, a woman's DS:5DA9) in 8Ah, then a column
     /// left in C3h.
     fn armour_ratings(&self) -> Vec<Drawn> {
-        let r = &self.player.record;
         let program = rrc_runtime::original::program();
         let woman = self.saved.engine_byte(0x01AB) != 0;
         let places = program.u16s(if woman { RATINGS_WOMAN } else { RATINGS_MAN }, 14);
-        let bonus = crate::items::percent(r.armour_agility);
-        let ratings: Vec<i16> = (0..7u16)
-            .map(|place| 10 - crate::items::place_armour(r, place).wrapping_add(bonus) / 5)
-            .collect();
+        let ratings = self.ratings();
         let texts = |dx: u16| {
             ratings
                 .iter()
@@ -1044,6 +1079,7 @@ impl Arena {
             };
             crate::creation::format_texts(&crate::choice::text(CLASS_CANT), &[name.into_bytes()])
         };
+        self.texts_made(&text);
         self.sheet_text(tick, text, 0xA0);
     }
 
@@ -1055,6 +1091,7 @@ impl Arena {
         let list = if crate::items::hand(item) != 0 { KINDS_HANDED } else { KINDS };
         let name = crate::texts::nth_text(list, usize::from(crate::items::class_word(item.kind)));
         let text = crate::creation::format_texts(&crate::choice::text(ONLY_ONE), &[name.into_bytes()]);
+        self.texts_made(&text);
         self.sheet_text(tick, text, 0xA0);
     }
 
@@ -1062,7 +1099,10 @@ impl Arena {
     /// the buttons let go and a key or a click waited for (`+16E76`); then the message's region put back as the page
     /// kept it (`+130F2`: (0, 8Fh), ABh by 2Ch) and the buffer copied.
     fn sheet_message(&mut self, tick: &Tick, at: u32, colour: u8) {
-        self.sheet_text(tick, crate::choice::text(at), colour);
+        // `+1350E`: copied to DS:1044.
+        let text = crate::choice::text(at);
+        self.texts_made(&text);
+        self.sheet_text(tick, text, colour);
     }
 
     /// `sheet_message`'s text: its first line, to its CR.
@@ -1074,7 +1114,9 @@ impl Arena {
     /// the pointer off, and the equipment page's first five buttons run as a screen of their own (3276:57D8), which
     /// the list's click closes (`+1340D`); then `drop_what_closed`.
     fn drop_what(&mut self, tick: &Tick) {
-        self.sheet_lines_drawn(&crate::choice::text(DROP_WHAT), 1, 0xA0, 0xFE, 0xFE);
+        let text = crate::choice::text(DROP_WHAT);
+        self.texts_made(&text);
+        self.sheet_lines_drawn(&text, 1, 0xA0, 0xFE, 0xFE);
         self.buttons_let_go(tick);
         self.creating.page_there = 1;
         self.drawn.push(Drawn::PointerOff);
@@ -1389,6 +1431,7 @@ impl Arena {
     fn spell_delete_asked(&mut self, tick: &Tick) -> bool {
         let Some(shown) = self.sheet.as_ref().and_then(|s| s.spell_page) else { return true };
         let title = crate::creation::format_texts(&crate::choice::text(0x3BA00 + 0x4BAA), &[self.spells.name(shown)]);
+        self.texts_made(&title);
         let mut b = crate::choice::ChoiceBox::in_program(
             0x1044,
             0x4B60,
@@ -1466,6 +1509,7 @@ impl Arena {
         s.list.top = 0;
         s.list.selected = 0;
         self.list_marks_drawn();
+        self.list_texts_made();
         let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack];
         drawn.extend(self.equipment_list());
         self.drawn.extend(drawn);
@@ -1497,6 +1541,7 @@ impl Arena {
         }
         self.retraces(10);
         self.list_marks_drawn();
+        self.list_texts_made();
         let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
         drawn.extend(self.equipment_list());
         self.drawn.extend(drawn);
@@ -1532,6 +1577,7 @@ impl Arena {
         let mode = l.mode;
         if moved {
             (l.beyond, l.pieces) = (0, 0);
+            self.list_texts_made();
             let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
             drawn.extend(self.equipment_list());
             self.drawn.extend(drawn);
@@ -1561,6 +1607,7 @@ impl Arena {
             } else {
                 text_n(ENTRY_TEXT, 0)
             };
+            self.texts_made(&text);
             self.sheet_lines(tick, &text, 3, 0x95, 0xFE, 0xFE);
             self.movement.buttons = 2;
             self.buttons.flags &= !crate::buttons::CLOSE;
@@ -1575,6 +1622,7 @@ impl Arena {
         let item = item.clone();
         let look = (crate::items::category(&item) == 3 && item.flags & 2 != 0).then(|| self.potion_look(tick, &item));
         let (text, lines, plain) = description(&item, look);
+        self.texts_made(&text);
         if item.kind & 0x80 != 0 {
             self.artifact_described(tick, &item, text);
             self.movement.buttons = 2;

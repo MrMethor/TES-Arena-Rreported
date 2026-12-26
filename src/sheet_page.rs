@@ -142,6 +142,12 @@ impl Arena {
         }
     }
 
+    /// `+12721` as it leaves DS:1044 (`texts_made`): its last number's text, the charisma's reaction (`+16235`).
+    pub(crate) fn page_texts_made(&mut self) {
+        let last = signed(crate::items::percent(self.player.record.charisma) / 5);
+        self.texts_made(&last);
+    }
+
     /// `+12759`: the name, the race, the class.
     pub(crate) fn name_texts(&self) -> Vec<(u16, u16, Vec<u8>)> {
         let r = &self.player.record;

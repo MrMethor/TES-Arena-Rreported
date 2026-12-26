@@ -365,9 +365,33 @@ pub fn break_lines(text: &mut [u8], width: usize) {
     }
 }
 
+/// How long before a chunk of the speech ends the next is asked for, where they are joined: more than a frame of the
+/// cinematic (55 ms) and what the sound's output takes at once.
+const SPEECH_AHEAD_MS: u32 = 150;
+
+/// Whether the next chunk of a speech is asked for while the last still plays (`left` ms of it to come), to go on where
+/// that ends. The speech is one recording cut into chunks, and the callback asks for the next at a frame after the last
+/// ended (`+230AC`): up to a frame's 112 ms of silence between them, in a word's middle too (quirk `speech_gaps`).
+/// Fixed, the next is asked for at the last frame before the end.
+pub(crate) fn joins(left: Option<u32>, speaks_on: bool) -> bool {
+    speaks_on && left.is_some_and(|ms| ms < SPEECH_AHEAD_MS) && !rrc_runtime::keeps("speech_gaps")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `speech_gaps` both ways: kept, no chunk is asked for while the last plays; fixed, the next is, at the last frame
+    /// before the end, if the speech goes on.
+    #[test]
+    fn a_speech_s_next_chunk_both_ways() {
+        assert!(!joins(Some(100), true));
+        rrc_runtime::fix("speech_gaps");
+        assert!(joins(Some(100), true));
+        assert!(!joins(Some(200), true), "a frame more to come before the end");
+        assert!(!joins(Some(100), false), "the last chunk");
+        assert!(!joins(None, true), "ended: the callback's own next");
+    }
 
     #[test]
     fn a_cinematic_s_text_is_one_paragraph_broken_at_60() {

@@ -190,6 +190,8 @@ impl Arena {
             return self.counter_asked(tick, h, true);
         }
         let number = text.iter().fold(0u32, |n, &d| n.wrapping_mul(10).wrapping_add(u32::from(d - b'0')));
+        // +19A6A: the number put at DS:1044.
+        self.texts_first = number as u8;
         // +19A75: halved, the number too (`shr eax,1`).
         let number = if h.halved { number >> 1 } else { number };
         let offer = if rrc_runtime::keeps("haggle_offer_low_word") { number as u16 } else { number.min(0xFFFF) as u16 };

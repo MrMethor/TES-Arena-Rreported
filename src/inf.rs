@@ -183,6 +183,11 @@ impl Arena {
         self.level.inf[name.len()] = 0;
         let inf = level_inf(self.level.inf_key());
         self.inf_read(&inf);
+        // +23E0C (with a digital driver, DS:8F64): the entry of the sample that stays loaded (DS:45F0: its EMS context 15h
+        // and its place) put by in DS:1044 while the level's are cleared.
+        if self.digital_loaded {
+            self.texts_first = 0x15;
+        }
         // +0EF68: DS:CB84 cleared.
         self.town.inf_at = 0;
         // +23DB7, its samples for the driver: each is loaded, then +23E68 reads its far pointer and +23E6C the driver through

@@ -192,6 +192,7 @@ impl Arena {
             if paging.copy.len() < line.len() + 1 {
                 paging.copy.resize(line.len() + 1, 0);
             }
+            self.texts_first = line.first().copied().unwrap_or(0);
             paging.copy[..line.len()].copy_from_slice(&line);
             paging.copy[line.len()] = 0;
             // +28170: `&` at its first, second or third byte, the text from after it in 10h, 8 lower (DX pushed at

@@ -413,10 +413,13 @@ impl Arena {
         let done_kept = if codes.offers { 0 } else { self.jobs.done_kept };
         let kept_state = (u16::from_le_bytes([self.jobs.done[4], self.jobs.done[5]]) & 0xC0) >> 6;
         let done = self.jobs.done.clone();
+        // With no job given, DS:0F72's record as it stands: the last job looked at, taken or blank (a bodyguard's `%nt`
+        // outside a tavern: its names are the text's alone, which changes nothing the game does).
+        let current = if codes.job.is_some() { Vec::new() } else { self.jobs.current() };
         let job = if done_kept <= 1 && kept_state & u16::from(done_kept) != 0 {
             Some(done.as_slice())
         } else {
-            codes.job.as_deref()
+            codes.job.as_deref().or(Some(current.as_slice()))
         };
         let filled = match handler {
             // %a: the job's reward (+18h) in decimal (+075B0).
@@ -745,8 +748,8 @@ impl Arena {
             }
             // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (the artifact's contact's); in the wilderness or inside with
             // `player_state` & 4000h drawn on the place's seed (`wild_name_seed`); inside (location_kind 4) the door's
-            // entry in the town's taverns (`+157F1`); outside (DS:8A56 0, as `+1A9F9` sets it; 1 draws one of them)
-            // with DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
+            // entry in the town's taverns (`+157F1`); outside, with DS:8A56 1 (a talk's) one of them drawn, with it 0
+            // (as `+1A9F9` sets it) and DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
             // its noun, on the water's by the location (DS:47E2's 3Bh ids; the Imperial province's inland).
             0x2E36F => {
                 let state = self.saved.engine_byte(0x0AB2);
@@ -765,8 +768,10 @@ impl Arena {
                     let e = door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
                     ((e[2], e[3]), self.location.id)
                 } else if done_kept == 1 {
-                    unported("%nt outside a tavern with DS:8A56 1: a tavern of the town's drawn (ACD.EXE+2E3FB)");
-                    return None;
+                    // +2E402: one of the town's drawn.
+                    let n = usize::from(self.random.range(0, self.town.lists.tavern_count));
+                    let e = self.town.lists.taverns.get(n).copied().unwrap_or_default();
+                    ((e[2], e[3]), self.location.id)
                 } else if state != 0xFF {
                     unported("a tavern's name outside a tavern but a job's (ACD.EXE+2E402, +2E429)");
                     return None;

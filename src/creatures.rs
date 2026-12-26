@@ -1362,7 +1362,7 @@ pub fn cell_key(x: u16, y: u16) -> u16 {
 
 /// A creature record's byte at `at` as memory holds it: a mapped field's (types.toml's `creature`), else what is carried
 /// of the record (`carried`, its 1054 bytes).
-fn record_byte(c: &Creature, carried: &[u8], at: usize) -> u8 {
+pub(crate) fn record_byte(c: &Creature, carried: &[u8], at: usize) -> u8 {
     let le16 = |v: u16, i: usize| v.to_le_bytes()[i];
     match at {
         0..=3 => c.seed.to_le_bytes()[at],

@@ -74,6 +74,7 @@ impl Arena {
             self.job_codes(false, job)
         };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         let look = if self.player.state & 0x20 != 0 {
             (crate::sheet_page::FONT, crate::interface::PARCHMENT, 0xEE)
         } else {
@@ -149,6 +150,7 @@ impl Arena {
             self.job_codes(true, job)
         };
         let text = self.template_filled(tick, &variant, &codes, 0x32);
+        self.texts_made(&text);
         let look = if self.player.state & 0x20 != 0 {
             (crate::sheet_page::FONT, crate::interface::PARCHMENT, 0xEE)
         } else {

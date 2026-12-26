@@ -96,6 +96,7 @@ impl Arena {
             actor_cells: &mut self.actor_cells,
             missile_hit: &mut self.missile_hit,
             scratch_level: &mut self.scratch_level,
+            texts_first: &mut self.texts_first,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             player: &mut self.player,
             counts: &mut self.counts,

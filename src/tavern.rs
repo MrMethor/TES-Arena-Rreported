@@ -391,6 +391,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = self.offered_codes();
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message(tick, text, look);
     }
@@ -412,7 +413,10 @@ impl Arena {
             // +1AB8D to +1ABF1 (`job_offer_taken`, as a palace's).
             let (to, dungeon) = self.tavern.as_ref().map_or((0, 0), |t| (t.to, t.dungeon));
             let accepted = self.job_offer_taken(false, job, to, dungeon);
+            // +1AC11: `+1BCAC` with AX 0: the text made in DS:9A9E, not DS:1044.
+            let first = self.texts_first;
             self.job_text_boxed(tick, accepted);
+            self.texts_first = first;
             let logged = LOGGED + kind + if flags & 0x100 != 0 { 0x4D6 } else { 0 };
             self.set_template_key(logged);
             // +1AC2B: `moved_position` the location's place on its province's map (+1B691: x and y << 7) while the
@@ -873,6 +877,8 @@ impl Arena {
             }
         }
         self.random.seed = kept;
+        // +1D83F: DS:1044's 64h words cleared, the rows from DS:1045 on.
+        self.texts_first = 0;
         (drinks, rows)
     }
 
@@ -919,6 +925,7 @@ impl Arena {
         self.player.gold -= price;
         let name = crate::texts::nth_text(DRINK_NAMES, usize::from(drink)).into_bytes();
         let text = crate::status::sprintf(&crate::choice::text(DRINK_TEXT), &[crate::status::Arg::S(name)]);
+        self.texts_made(&text);
         self.boxed_message(tick, text, MESSAGE_LOOK);
         let t = &mut self.clock.minute_timers;
         t[0] = 0x3C;
@@ -1023,6 +1030,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = crate::codes::Codes { job: None, record: self.view.pick, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         self.boxed_message(tick, text, MESSAGE_LOOK);
     }
 

@@ -115,6 +115,7 @@ impl Arena {
     /// `+1730C`).
     pub(crate) fn stolen_told(&mut self, tick: &Tick, item: &Item) {
         let text = sprintf(&Arena::ds_text(STOLEN), &[Arg::S(crate::using::item_name(item))]);
+        self.texts_made(&text);
         self.boxed_message(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
     }
 
@@ -263,6 +264,7 @@ impl Arena {
             actor_cells: &mut self.actor_cells,
             missile_hit: &mut self.missile_hit,
             scratch_level: &mut self.scratch_level,
+            texts_first: &mut self.texts_first,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             player: &mut self.player,
             counts: &mut self.counts,

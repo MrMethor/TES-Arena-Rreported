@@ -1,0 +1,31 @@
+# As whereis, in a town of one inn, one temple and one store (edits): ASK ABOUT ?, H (Where is...), Enter (Inn: a list of
+# one, +00B9F leaves DS:1044 as it was), Enter (its row: the place DS:1044's byte says), the directions clicked away;
+# H, Down, Enter (Temple), Enter, a click; H, Down twice, Enter (Store), Enter, a click; Esc.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:h
+645000:{keydown enter}
+645300:{keyup enter}
+648000:{keydown enter}
+648300:{keyup enter}
+651000:{click 320 90}
+654000:h
+656000:{keydown down}
+656300:{keyup down}
+658000:{keydown enter}
+658300:{keyup enter}
+661000:{keydown enter}
+661300:{keyup enter}
+664000:{click 320 90}
+667000:h
+669000:{keydown down}
+669300:{keyup down}
+671000:{keydown down}
+671300:{keyup down}
+673000:{keydown enter}
+673300:{keyup enter}
+676000:{keydown enter}
+676300:{keyup enter}
+679000:{click 320 90}
+682000:{keydown esc}
+682300:{keyup esc}

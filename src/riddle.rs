@@ -46,6 +46,8 @@ impl Arena {
         editor::empty_key_queue(tick);
         let mut editor = Editor::new(vec![0u8; BUFFER], (AT_X, row.wrapping_add(10)), SIZE, MOST, false);
         editor.unknown_after = true;
+        editor.in_texts = true;
+        self.texts_made(b"");
         self.drawn.extend([
             Drawn::EditorBox { at: editor.at, size: SIZE, font: crate::interface::MENU_FONT, colour: COLOUR },
             Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true },

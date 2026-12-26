@@ -449,6 +449,7 @@ impl Arena {
     /// The logbook's entry of the template `key` (`+1BCB4` with AX 2, DS:137E 0, into DS:1044; `+27E3A`).
     fn quest_logbook(&mut self, tick: &Tick, key: u16) {
         let text = self.quest_text(tick, key);
+        self.texts_made(&text);
         self.logbook_add(&text);
     }
 
@@ -714,6 +715,8 @@ impl Arena {
     fn quest_found(&mut self, tick: &Tick) {
         let pieces = self.quest_byte(PIECES);
         let key = if self.quest_byte(ITEM_BROUGHT) != 0 {
+            // +24F3C: the piece's name made from DS:4C92's format.
+            self.texts_made(&Arena::ds_text(0x4C92));
             self.set_quest_byte(LEFT, 1);
             if self.quest_byte(SET_OUT) == 0 {
                 return;

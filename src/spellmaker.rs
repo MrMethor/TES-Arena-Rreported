@@ -523,6 +523,9 @@ impl Arena {
         }
         sm.edit = i as u16;
         sm.slots = (0..3u8).filter(|&s| sm.record[0x29 + usize::from(s)] != 0xFF).collect();
+        // +17FE5: the names one after another in DS:1044 (`+1865F`), a 0 after them.
+        let first = sm.slots.first().map(|&s| crate::guild::effect_name(&sm.record, usize::from(s)));
+        self.texts_first = first.and_then(|name| name.first().copied()).unwrap_or(0);
         if sm.slots.len() == 1 {
             let slot = sm.slots[0];
             if i != 1 {

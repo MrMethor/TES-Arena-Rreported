@@ -66,9 +66,11 @@ fn word(r: &[u8], at: usize) -> u16 {
     u16::from_le_bytes([r[at], r[at + 1]])
 }
 
-fn yes_no(title: Vec<u8>, letters: u16, options: u16) -> ChoiceBox {
-    let mut b = ChoiceBox::in_program(0, letters, options, CLIP, crate::interface::MARBLE);
-    b.title = title;
+/// A Y or N's box, or yes and no's: its title a question's, made in DS:1044 (`+1B639`), or an offer's in DS:9A9E
+/// (`+1BE26`: not `in_texts`).
+fn yes_no(title: Vec<u8>, letters: u16, options: u16, in_texts: bool) -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(crate::choice::TEXTS, letters, options, CLIP, crate::interface::MARBLE);
+    (b.title, b.in_texts) = (title, in_texts);
     b.font = crate::sheet_page::FONT;
     b.colour = 0x60;
     b
@@ -124,7 +126,7 @@ impl Arena {
         let variant = self.template_variant_nth(full, set);
         let codes = self.job_codes(true, q.job);
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
-        let choice = yes_no(text, QUESTION_LETTERS, QUESTION_OPTIONS);
+        let choice = yes_no(text, QUESTION_LETTERS, QUESTION_OPTIONS, true);
         if !self.open_choice(tick, &choice) {
             self.jobs.done_kept = kept_done;
             return false;
@@ -149,6 +151,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = job.map_or_else(crate::codes::Codes::default, |j| self.job_codes(true, j));
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.texts_made(&text);
         self.boxed_message_over_view(tick, text, LOOK);
     }
 
@@ -207,7 +210,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = self.job_codes(true, job);
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
-        let choice = yes_no(text, YES_NO_LETTERS, YES_NO_OPTIONS);
+        let choice = yes_no(text, YES_NO_LETTERS, YES_NO_OPTIONS, false);
         if !self.open_choice(tick, &choice) {
             (self.moved.x, self.moved.y) = kept;
             self.jobs.done_kept = self.ruler.take().map_or(0, |r| r.kept_done);
@@ -240,8 +243,10 @@ impl Arena {
         let kind = (flags & 0xE00) >> 9;
         // +1AB8D to +1ABF1 (`job_offer_taken`).
         let key = self.job_offer_taken(true, r.job, r.to, r.dungeon);
-        // +1AC11: `+1BCAC` with AX 0.
+        // +1AC11: `+1BCAC` with AX 0: the text made in DS:9A9E, not DS:1044.
+        let first = self.texts_first;
         self.ruler_text(tick, key, Some(r.job));
+        self.texts_first = first;
         // +1AC14: the logbook's entry, `moved_position` the place's while its text is made (`+1B691`).
         let logged = LOGGED + kind + if flags & 0x100 != 0 { 0x4D6 } else { 0 };
         self.set_template_key(logged);

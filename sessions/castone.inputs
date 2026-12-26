@@ -1,0 +1,9 @@
+# From the mainload session's end: C (held) opens the spell list (cast_spell +2598A: +2A2FB's list box): Fire Dart,
+# Light Heal; Down, Enter picks Light Heal (+2A40F casts it); some seconds on.
+76000:{keydown c}
+76300:{keyup c}
+78000:{keydown down}
+78300:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}
+84000:{click 320 80}

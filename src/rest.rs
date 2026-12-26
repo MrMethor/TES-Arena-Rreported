@@ -340,6 +340,7 @@ impl Arena {
             .to_vec();
         buffer[..4].fill(0);
         editor::empty_key_queue(tick);
+        self.box_kept(tick, "rest_prompt_box");
         let editor = Editor::new(buffer, HOURS_AT, HOURS_BOX, HOURS_MOST, false);
         // +16162: the question's box into the buffer; +09EE9: the editor's box kept, its text drawn, the buffer
         // copied.
@@ -494,7 +495,7 @@ impl Arena {
         self.recover(1);
         // +1607C: the hours left drawn.
         let format = if hours == 1 { AWHILE_HOUR } else { AWHILE_HOURS };
-        self.rest_shown = Some(hours_text(format, hours));
+        self.hours_shown(format, hours);
         self.level.peaceful = 1;
         Polled::Ended
     }
@@ -541,7 +542,7 @@ impl Arena {
         self.resting.passes = self.resting.passes.wrapping_add(1);
         // +15EEC: the hours left drawn (the pass's third draws them again before they are one less: the same).
         let format = if self.resting.hours == 1 { AWHILE_HOUR } else { AWHILE_HOURS };
-        self.rest_shown = Some(hours_text(format, self.resting.hours));
+        self.hours_shown(format, self.resting.hours);
         let _ = self.advance_minutes(tick, 20);
         if self.resting.passes != 3 {
             return;
@@ -549,6 +550,8 @@ impl Arena {
         self.resting.passes = 0;
         self.resting.room = 0;
         self.recover(1);
+        // +15F2D: the hours drawn again.
+        self.hours_shown(format, self.resting.hours);
         self.resting.hours = self.resting.hours.wrapping_sub(1);
         if self.resting.hours != 0 {
             self.level.peaceful = 1;
@@ -594,12 +597,14 @@ impl Arena {
         self.resting.passes = self.resting.passes.wrapping_add(1);
         // +15DC6: the hours passed drawn (the pass's third draws them again before they are one more: the same).
         let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
-        self.rest_shown = Some(hours_text(format, self.resting.hours));
+        self.hours_shown(format, self.resting.hours);
         let _ = self.advance_minutes(tick, 20);
         if self.resting.passes == 3 {
             self.resting.passes = 0;
             self.resting.room = 0;
             self.recover(1);
+            // +15E09: the hours drawn again.
+            self.hours_shown(format, self.resting.hours);
             self.resting.hours = self.resting.hours.wrapping_add(1);
             if !self.needs_rest() {
                 self.rest_end();
@@ -871,10 +876,17 @@ impl Arena {
         }
     }
 
+    /// `+15F99` or `+15E83`: the hours in the status line, their text made in DS:1044.
+    fn hours_shown(&mut self, format: u32, hours: u16) {
+        let text = hours_text(format, hours);
+        self.texts_made(&text);
+        self.rest_shown = Some(text);
+    }
+
     /// `+15E6F`: the hours passed (DS:1016) in the status line (DS:48E3 or 48F6, at A0h, 14h).
     fn room_hours_shown(&mut self) {
         let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
-        self.rest_shown = Some(hours_text(format, self.resting.hours));
+        self.hours_shown(format, self.resting.hours);
         // +15EA9: the buffer copied to the screen (+09466), the hours' text with the pass's view, before the box.
         self.drawn.push(crate::drawn::Drawn::RestShown);
     }
@@ -1037,7 +1049,8 @@ impl Arena {
 /// into DS:1044) with Y and N (DS:72EA, DS:72ED), in DS:1026's font, marble, colour 60h (the hours' question's, or
 /// +15C2E's).
 fn room_question(hours: u16) -> ChoiceBox {
-    let mut b = ChoiceBox::in_program(0, ROOM_LETTERS, ROOM_OPTIONS, REST_CLIP, crate::interface::MARBLE);
+    let mut b =
+        ChoiceBox::in_program(crate::choice::TEXTS, ROOM_LETTERS, ROOM_OPTIONS, REST_CLIP, crate::interface::MARBLE);
     b.title = crate::status::sprintf(&crate::choice::text(ROOM_QUESTION), &[crate::status::Arg::D(hours as i16)]);
     b.colour = 0x60;
     b

@@ -591,6 +591,7 @@ impl Arena {
                 nth_text(CLASS_NAMES, usize::from(class))
             })
             .collect();
+        self.texts_first = self.list.texts[0].first().copied().unwrap_or(0);
         self.list.font = LIST_FONT;
         self.list.colours = [0xFD, 0xFD, 0xF9, 0xF2, 0xF5];
         self.open_list(tick, CLASS_LIST, CLASS_COUNT, list_row());
@@ -987,6 +988,7 @@ impl Arena {
         ]);
         editor::empty_key_queue(tick);
         let width = NAME_MOST * 15;
+        self.box_kept(tick, "name_prompt_box");
         let editor = editor::Editor::new(self.name_buffer(NAME_MOST), NAME_AT, (width + 5, NAME_ROWS), NAME_MOST, false);
         self.drawn.push(Drawn::Text {
             text: editor.text().to_vec(),
@@ -1062,6 +1064,7 @@ impl Arena {
             .collect();
         let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
         let text = format_texts(&crate::choice::text(RACE_PROMPT), &[name, class]);
+        self.texts_made(&text);
         self.boxed_message(tick, text, (LIST_FONT, PARCHMENT, COLOUR));
         let (map, noexit) = map_pictures();
         self.drawn.extend([

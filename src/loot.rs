@@ -142,6 +142,7 @@ impl Arena {
             };
             let format = crate::choice::text(NOTHING_USABLE);
             let text = crate::creation::format_texts(&format, &[name.into_bytes()]);
+            self.texts_made(&text);
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
             self.boxed_message_over_view(tick, text, look);
             return false;
@@ -149,12 +150,13 @@ impl Arena {
         // +24E41 to +24E6E: each present item copied to DS:13DA (`+07732`; the port keeps none of DS:13DA:
         // notes/systems.md), its name made (`+18CC4`, `using::item_name`) and copied to the list's rows from
         // DS:1044 (`+24F14`: `+09CA0` at DS:13ED's pointer, the rows' end, the presentation's): the list's texts.
-        let texts = self
+        let texts: Vec<Vec<u8>> = self
             .creatures
             .as_ref()
             .and_then(|c| c.get(index))
             .map(|c| c.items.iter().take(count).map(crate::using::item_name).collect())
             .unwrap_or_default();
+        self.texts_made(texts.first().map_or(b"", Vec::as_slice));
         self.loot_list(Loot { creature: index, listed: count as u8, ..Loot::default() }, texts, tick)
     }
 

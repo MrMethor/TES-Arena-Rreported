@@ -267,6 +267,7 @@ impl Arena {
         }
         let count = rows.len() as u16;
         let title = sprintf(&crate::choice::text(CURE_TITLE), &[Arg::S(name)]);
+        self.texts_made(&title);
         let Some(t) = &mut self.temple else { return false };
         (t.afflictions, t.total) = (afflictions, total);
         t.button_flags = self.buttons.flags;

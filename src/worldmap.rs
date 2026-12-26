@@ -314,6 +314,7 @@ impl Arena {
         self.drawn.extend([Drawn::Copied, Drawn::EditorBox { at: SEARCH_AT, size, font, colour: MAP_COLOUR }]);
         crate::editor::empty_key_queue(tick);
         let buffer = vec![0u8; usize::from(SEARCH_MOST) + 1];
+        self.box_kept(tick, "name_prompt_box");
         let editor = crate::editor::Editor::new(buffer, SEARCH_AT, size, SEARCH_MOST, false);
         self.drawn.push(Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true });
         if let Some(w) = &mut self.world_map {
@@ -717,6 +718,7 @@ impl Arena {
         let format = crate::to_nul(rrc_runtime::original::program().bytes(SEGMENT_3276 + 0x500C, 0x40)).to_vec();
         let name = crate::to_nul(&self.location.name).to_vec();
         let text = crate::status::sprintf(&format, &[crate::status::Arg::S(name)]);
+        self.texts_made(&text);
         self.world_map_box(tick, text);
     }
 
@@ -755,6 +757,7 @@ impl Arena {
         message.extend(sprintf(&text(SEGMENT_3276 + 0x4FD8), &[Arg::D(w.distance as i16)]));
         message.extend(text(SEGMENT_3276 + 0x4FF6));
         message.extend(crate::status::date_text(self.clock.minutes.wrapping_add(w.minutes)));
+        self.texts_made(&message);
         self.world_map_box(tick, message);
         // +27546: the shown province's record read again (DS:47E1's).
         if let Some(w) = &self.world_map {

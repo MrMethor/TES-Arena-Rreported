@@ -291,6 +291,14 @@ impl Waking<'_> {
     /// people's pictures, as DS:1044 holds them for `+01AF9` (the presentation's): the walk, the attack, the weapon
     /// (not for 0Ch) and the shield (with one), each `0@` and its file (`@` the side's, `+01A5C`).
     pub(crate) fn people_described(&mut self, record: usize, gender: u8) -> Vec<String> {
+        // +26C91: DS:1044 cleared, then the names put there, the first at its start.
+        let names = self.people_named(record, gender);
+        *self.texts_first = names.first().and_then(|name| name.bytes().next()).unwrap_or(0);
+        names
+    }
+
+    /// `people_described`'s names.
+    fn people_named(&mut self, record: usize, gender: u8) -> Vec<String> {
         let Some(first) = self.creatures.get(record) else { return Vec::new() };
         // +26C9F: the record's +9.
         if first.damage_low == 0 {

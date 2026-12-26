@@ -1979,6 +1979,12 @@
       "type": "u16"
     },
     {
+      "field": "texts_first",
+      "offset": 248388,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "level.top_texture",
       "offset": 296710,
       "size": 2,

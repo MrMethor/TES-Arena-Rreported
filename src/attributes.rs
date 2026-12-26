@@ -173,7 +173,9 @@ impl Arena {
             t[2..4].copy_from_slice(&key.to_le_bytes());
         }
         let text = self.template_variant(key);
-        self.boxed_message(tick, race_text(&text), look);
+        let text = race_text(&text);
+        self.texts_made(&text);
+        self.boxed_message(tick, text, look);
         let r = &self.player.record;
         let quality = nth_text(0x32760 + 0x38D4, usize::from(r.class & 0x1F));
         let class_text = format_texts(&crate::choice::text(CLASS_TEXT), &[quality, class]);
@@ -249,6 +251,7 @@ impl Arena {
         // the texts; +12707: the pointer off, the figure; the buffer copied.
         self.creating.arrows_y = ARROWS_Y;
         self.creating.arrows_middle = ARROWS_Y as u8 + 8;
+        self.page_texts_made();
         self.drawn.extend([
             Drawn::KeepPage,
             self.bonus_text(),
@@ -377,6 +380,7 @@ impl Arena {
             let edited = self.edit_poll(tick, &mut running);
             self.write_name(&running.editor);
             if let editor::Polled::Ended(_) = edited {
+                self.page_texts_made();
                 self.drawn.extend([
                     Drawn::PointerOff,
                     Drawn::PagePutBack,
@@ -426,6 +430,7 @@ impl Arena {
         if changed {
             self.record_numbers(self.creating.picked == 1);
             // +12D32: the page put back, its texts, the bonus points, the arrows; the buffer copied.
+            self.page_texts_made();
             self.drawn.extend([
                 Drawn::PagePutBack,
                 self.page_texts(),

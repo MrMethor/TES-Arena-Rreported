@@ -21,6 +21,8 @@ impl Arena {
         // +258D1 to +2594B: the text, in its box (`text_box`, flags 6: centred; padding 5) in DS:102C's font,
         // DS:1036's tiles and colour FCh, and the buffer copied; past 10 lines of conditions, DS:0D39 | 80h.
         let (text, long) = self.status_text();
+        // +258EE: the date made in DS:1044, the text itself in DS:941E.
+        self.texts_made(&date_text(self.clock.minutes));
         self.status_boxed = Some(text);
         // +25922: the tiles made current; the box is the scene's (`status_boxed`), drawn in them.
         self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::MARBLE));

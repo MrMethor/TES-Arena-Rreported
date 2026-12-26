@@ -382,3 +382,21 @@ provenance = "agent"
 evidence = "+280A9 loads ES from DS:9030 and DI 0; +09CAC looks for the text's NUL there"
 note = "the first byte Print finds in the frame (quirk logbook_print_reads_stale_frame)"
 memory = "es:di:1"
+
+[[hook]]
+name = "rest_prompt_box"
+at = "ACD.EXE+16167"
+part = "DOS's memory: the segment of the block that keeps the screen under the rest's question"
+registers = ["dx"]
+provenance = "agent"
+evidence = "+16162's text_box leaves the kept block's segment in DX; +16167 puts it in DS:1044"
+note = "text_buffer_first after the question (quirk single_spell_stale_row)"
+
+[[hook]]
+name = "name_prompt_box"
+at = "ACD.EXE+175A6"
+part = "DOS's memory: the segment of the block that keeps the screen under the name's or the map's search's question"
+registers = ["dx"]
+provenance = "agent"
+evidence = "+175A1's text_box leaves the kept block's segment in DX; +175A6 puts it in DS:1044"
+note = "text_buffer_first after the question (quirk single_spell_stale_row)"

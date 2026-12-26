@@ -490,6 +490,7 @@ impl Arena {
         self.set_template_key(0x1F6);
         let variant = self.template_variant(0x1F6);
         let entry = self.template_filled(tick, &variant, &crate::codes::Codes::default(), 0x3C);
+        self.texts_made(&entry);
         self.logbook_add(&entry);
         let name = self.codes_filled(tick, b"%amn", &crate::codes::Codes::default());
         self.made.quest_places.resize(4, 0);
@@ -742,6 +743,7 @@ impl Arena {
         self.made.quest_places[2] = number as u8;
         self.dungeon_marked(province, number);
         let entry = self.quest_text(tick, 0x1F7);
+        self.texts_made(&entry);
         self.logbook_add(&entry);
     }
 

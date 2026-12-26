@@ -165,6 +165,7 @@ impl Arena {
             // +1E35D: none, and the new job's path (never met: +1E225 found one, and the jobs are kept in order).
             return self.repair_new(tick);
         }
+        self.texts_made(&texts[0]);
         self.repair_list_opened(tick, texts, crate::interface::TEENY_FONT, crate::store::list_row(), Wait::RepairJobs)
     }
 
@@ -265,7 +266,8 @@ impl Arena {
         }
         s.repairs[at..at + 19].copy_from_slice(&item.to_record());
         let name = crate::using::item_name(&item);
-        self.bar_message(tick, sprintf(&Arena::ds_text(READY), &[Arg::S(name)]));
+        let text = sprintf(&Arena::ds_text(READY), &[Arg::S(name)]);
+        self.bar_message(tick, text);
         let before = self.player.record.encumbrance;
         if item.kind < 0x8D && !self.weight_taken(item.count) {
             self.too_heavy(tick, false);
@@ -399,7 +401,9 @@ impl Arena {
     fn repair_template(&mut self, key: u16) -> Vec<u8> {
         self.set_template_key(key);
         let variant = self.template_variant(key);
-        template_text(&variant)
+        let text = template_text(&variant);
+        self.texts_made(&text);
+        text
     }
 
     /// The terms' row answered (`+167C8`'s end, the bar back): YES the deal (`+1E436`); NO the counter's questions

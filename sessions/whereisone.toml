@@ -1,0 +1,64 @@
+description = "In a town of one inn, temple and store, a citizen is asked where each is (quirk single_spell_stale_row)"
+inputs = "whereisone.inputs"
+seconds = 690.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "4dad4cd2f265ce96dab7c378c5086c452ee3db99275720c4cc4dd7936f3b1063"
+run = "f7fc7ea8522ac15a60e82624d223502d3cc353e2da5f20494b9e37cf775ba6d0"
+ticks = 69
+clockwork = "0.1.0"
+memory = "7053bf828a415c27a0a57343233f30cebfb44f2c7e8926322754f273eece11f2"
+identity = "977f7913ad040957f156a0a7acca1548d12c238f86b5ed519be0cd3c49423dd7"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
+
+[[edit]]
+tick = 2
+at = "tavern_count"
+note = "a scenario: a town of one inn"
+value = 1
+
+[[edit]]
+tick = 2
+at = "temple_count"
+note = "a scenario: a town of one temple"
+value = 1
+
+[[edit]]
+tick = 2
+at = "store_count"
+note = "a scenario: a town of one store"
+value = 1

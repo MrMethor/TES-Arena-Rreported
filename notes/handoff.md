@@ -17,11 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-26, the switches no session had shown** (31 at the start, 2 left), by scenarios: a session like one there is, a
+- **2026-12-26, the switches no session had shown** (31 at the start, none left), by scenarios: a session like one there is, a
   few values edited, compared with the bug kept, then `--fix`. New in the register: `load_citizens_over_guards` (a save
   loaded by day with an enemy awake: the citizens' pictures read over its own; `notes/systems.md`). Out of it:
   `rescue_beside_past_table`, which no dungeon of the game reaches (a test in `made.rs` tries all 512). The three that send
-  the original astray are shown by the port's note after their session's last tick (Rrecreate D296). Four kept paths were
+  the original astray are shown by the port's note after their session's last tick (Rrecreate D296). The last, `single_spell_stale_row`,
+  took DS:1044's first byte through all the program's texts (`texts_first`, `notes/quirks.md`); a new text made there needs its `texts_made`. `whereisone` also met a code read with no job given: it takes the last job looked at
+  (`Jobs::current`), and `%nt` in a talk with DS:8A56 1 draws one of the town's taverns. Four kept paths were
   ported for them (the zero attribute's loop in the data segment, a citizen's release clearing another record's byte, a
   monster drawn as a citizen, Print on a missing log); faults of the port's found: a load cleared neither DS:12AC nor DS:1299 (+263C6 clears
   DS:1294 to 12BBh), the compass drawn before a closing screen's copy of the whole buffer.

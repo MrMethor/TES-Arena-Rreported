@@ -152,6 +152,9 @@ impl Arena {
             .is_some_and(|r| r.flags & 0x1000 != 0);
         if monsters {
             self.level.creature_kind = self.creatures.as_ref().and_then(|c| c.get(named)).map(|r| r.race);
+            if let Some(race) = self.level.creature_kind {
+                self.texts_first = crate::creature_name_first(race);
+            }
             self.level.citizens_over = false;
             for actor in self.actors.iter_mut().skip(enemies).take(8) {
                 actor.flags |= 0x8000;

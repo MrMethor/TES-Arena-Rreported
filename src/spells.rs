@@ -104,6 +104,9 @@ pub struct Choosing {
     pub using: bool,
 }
 
+/// `known_spells` (DS:050B) in the player's block (DS:01A4 on, `SAVEENGN`).
+const KNOWN: usize = 0x050B - 0x01A4;
+
 impl Spells {
     /// The player's spell at a place in the list.
     fn known_at(&self, place: usize) -> u8 {
@@ -330,11 +333,10 @@ impl Arena {
             .collect();
         let mut rows: Vec<u8> = (0..count as u8).collect();
         if count == 1 {
-            // +00B9F: one isn't sorted, and DS:1044 is left as it is: its first byte, whatever the last of the
-            // routines that use the buffer left there (`text_buffer_first`, notes/quirks.md), picks the spell (quirk
-            // `single_spell_stale_row`): the port doesn't keep that byte; the fix takes the one row.
+            // +00BC3: one isn't sorted and no row is written, so DS:1044 is what the last text made there left (quirk
+            // `single_spell_stale_row`), and picks the spell.
             if rrc_runtime::keeps("single_spell_stale_row") {
-                unported("a single spell: the row taken through DS:1044 as it was (ACD.EXE+00BC3)");
+                rows[0] = self.texts_first;
             }
         } else {
             // +00C36: the rows 0 on written to DS:1044, which the sort swaps with the names.
@@ -346,6 +348,7 @@ impl Arena {
                     }
                 }
             }
+            self.texts_first = rows[0];
         }
         self.open_panel_list(tick, names, Choosing { rows, using: false })
     }
@@ -430,7 +433,12 @@ impl Arena {
             None => chosen as u8,
         };
         self.spells.last = place;
-        let number = self.spells.known_at(usize::from(place));
+        // +2A369's DS:050B + the place: past the 162 known, the player's block goes on (quirk `single_spell_stale_row`).
+        let place = usize::from(place);
+        let number = match self.spells.known.get(place) {
+            Some(&number) => number,
+            None => self.saved_files().ok().and_then(|(block, _)| block.get(KNOWN + place).copied()).unwrap_or(0),
+        };
         self.cast(tick, number);
     }
 

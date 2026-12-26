@@ -176,6 +176,7 @@ impl Arena {
         self.creating.picked = 0;
         self.creating.arrows_y = ARROWS_Y;
         self.creating.arrows_middle = ARROWS_Y as u8 + 8;
+        self.page_texts_made();
         let drawn = [
             Drawn::Picture(picture(PAGE), 0x10),
             Drawn::Picture(picture(BONUS), 0x10),

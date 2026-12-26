@@ -35,13 +35,14 @@ With `rrc compare SESSION --transplant 1 --fields --fix NAME` (`cell` without th
   on (x doubled in its low byte); no level can be that wide, the map's segment (+0E89E, 8000h bytes) holding
   128 cells a row. Shown by a port test
   (`a_cell_without_its_text_both_ways`); the port passes the text's task +0C960's form.
-- `single_spell_stale_row`: the kept path is a note. The row is DS:1044's first byte (`text_buffer_first`, ignored), which
-  about ten routines write their texts to: `interface_redraw`'s name (+1650C, a strcpy), the status's time (+01508),
-  the creation's choice box (+13EF9) and name prompt (+17574), the story (+1431E), rest's question (+16140) and status
-  line (+15F99), a place spell's clicks left (+28E12), a key's message (+248B3 on), the save screen's copy (+2603F), the
-  sheet's stats (+12721), the automap's file read (+032FE), light_by_hour outdoors, `+26C83`'s item text, and the spell
-  list's rows (+00C36). Reproducing it means the port keeps that byte through all of them (found with `rrc watch
-  SESSION text_buffer_first`, 2026-11-12); most of their texts aren't made by the port yet.
+- `single_spell_stale_row` (ported 2026-12-26): the row is DS:1044's first byte, which the port now keeps
+  (`Arena::texts_first`, mapped to `text_buffer_first`) through every routine that makes a text there: found by watching
+  that byte over every session (`rrc watch SESSION text_buffer_first`), each writer named by its code. `texts_made` sets
+  it. What isn't made there: a message box's text (`+1BCB4` with AX 0, DS:9A9E), an offer's (`+1BE26`), a job's logbook
+  entry (DS:929E). Two boxes' titles are kept over the block a run was given, whose segment's low byte DOS gives (hooks
+  `rest_prompt_box`, `name_prompt_box`; played alone, 6Bh). Shown by `castone` (a player of one spell casts the 68th
+  byte's) and `whereisone` (a town of one inn, temple and store: the directions lead to the 35th place, past the list).
+- `speech_gaps`: played live only; shown by a port test (`a_speech_s_next_chunk_both_ways`).
 - `renderer_moves_by_record` (ported 2026-11-23, shop's tick 11): `+0C29E` moves a record by the words at the sine
   table's place plus the record's address (DS:B03C + BX, DS:B13C + BX), not its angle's. For actors (DS:0AB3, 28
   bytes each) x reads DS:BAEF + 28i and y DS:BBEF + 28i: DS:BAEE..BAF1 is the last face's steps (`face_steps`,

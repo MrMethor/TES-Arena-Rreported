@@ -224,6 +224,7 @@ fn worn_box(name: &[u8]) -> ChoiceBox {
     use crate::status::{Arg, sprintf};
     let mut b = ChoiceBox::in_program(WORN_TITLE, WORN_LETTERS, WORN_OPTIONS, STORE_CLIP, crate::interface::MARBLE);
     b.title = sprintf(&b.title, &[Arg::S(name.to_vec())]);
+    b.in_texts = true;
     b.font = crate::interface::MENU_FONT;
     b.colour = 0x41;
     b
@@ -545,6 +546,10 @@ impl Arena {
             let stamp = u32::from_le_bytes([f[0], f[1], f[2], f[3]]);
             self.clock.minutes.wrapping_sub(stamp) < 0x5A0
         });
+        // +2173F: DS:1044 cleared as the store opens; +213ED: the file's stamp read into it; a stock drawn clears it again
+        // (+21444). The jobs done here told first (+2136D) are written over either way but with a file of a minute's low
+        // byte alone.
+        self.texts_first = fresh.map_or(0, |f| f[0]);
         self.random.seed = if seed == 0 { 1 } else { seed };
         let level = stock_level(&mut self.random, self.location.kind);
         self.scratch_level = level;
@@ -777,6 +782,7 @@ impl Arena {
         let mut text = crate::choice::text(0x3BA00 + 0x4B0E);
         text.push(b' ');
         text.extend(self.player.gold.to_string().bytes());
+        self.texts_made(&text);
         self.drawn.extend([
             Drawn::BarKept,
             Drawn::Centred { font: crate::choice::FONT, text, x: 0xA0, y: 0x9C, colour: 0x41 },

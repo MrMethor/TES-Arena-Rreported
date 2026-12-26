@@ -1,6 +1,6 @@
 {
   "transplant-all": {
-    "recorded": "23b77ad36b50a1a7d57f6ee235b89d0a2e7b45cdf8d1cdb01590e5107301e143",
+    "recorded": "4dfb0db74076746c584937819ecbc9d3e357dea9ca9d1872c8457a3461d7f00a",
     "from": 1,
     "first": 1,
     "last": 42,
@@ -11,7 +11,8 @@
     "fields_only": false,
     "drew": true,
     "unsounded": [],
-    "port": "5a42dec4e4de2fc94acebdd2cc7eb409ed26b3b8508f3984b70a0ae528f0fdf1"
+    "port": "036e698b824dbc5ca3b590cf301f61afdbe5cf2ce099494ef76add6dce1cd23c",
+    "by": "comparison"
   },
   "transplant-fields": {
     "recorded": "4dfb0db74076746c584937819ecbc9d3e357dea9ca9d1872c8457a3461d7f00a",
