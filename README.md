@@ -16,7 +16,7 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
 
 - The port can load your Steam saves but only writes to its own `saves` folder, so your originals stay unharmed.
-- They are also back and forth compatible, meaning you can play the saved games from the port on the original and vice versa, this however can result in some buggy recults the more it is juggled between the versions
+- They are also back and forth compatible, meaning you can play the saved games from the port on the original and vice versa, this however can result in some buggy results the more it is juggled between the versions
 
 ## What works
 
