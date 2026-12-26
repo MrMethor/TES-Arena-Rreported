@@ -23140,3 +23140,4 @@
 {"t":1798245826,"cmd":"compare","args":["questvision5","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798245830,"cmd":"compare","args":["questtabletgive","--transplant","1","--played","--fast"],"ok":false}
 {"t":1798245833,"cmd":"compare","args":["questcolossuspiece","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245848,"cmd":"compare","args":["questmadgoddown","--transplant","1","--played","--fast"],"ok":true}
