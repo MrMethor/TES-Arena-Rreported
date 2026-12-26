@@ -15,7 +15,7 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 3. Run either the arena.exe or the arena-settings.exe.
 If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
 
-- The port copies the saves from the steam version into it's own folder, so you may play your own games without worrying about them being corrupted.
+- The port can load your Steam saves but only writes to its own `saves` folder, so your originals stay untouched.
 
 ## What works
 
@@ -36,7 +36,7 @@ Compared to the DOS version it is surprisingly smooth and, most importantly, con
 
 ## Why this exists
 
-The majority of the work was done by Claude (mostly Opus 5.5) using a custom [toolkit](https://github.com/MrMethor/Rrecreate) for porting DOS games to Rust. Really, the reason for this port was just to test the toolkit, and I like Arena, so.
+The majority of the work was done by Claude (mostly Opus 5.5) using a custom toolkit for porting DOS games to Rust. Really, the reason for this port was just to test the toolkit, and I like Arena, so.
 
 The final stage of the toolkit will be Redguard and Battlespire, if it ever comes to it. We shall see.
 
