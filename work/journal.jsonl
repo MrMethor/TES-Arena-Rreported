@@ -23021,3 +23021,11 @@
 {"t":1798245194,"cmd":"compare","args":["sneak","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798245199,"cmd":"compare","args":["haggle4","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798245203,"cmd":"compare","args":["sneakin","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798245208,"cmd":"compare","args":["haggle3","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245210,"cmd":"compare","args":["sellhaggle","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245212,"cmd":"compare","args":["stealcall","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245217,"cmd":"compare","args":["potionhaggle","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245220,"cmd":"compare","args":["stealseen","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798245224,"cmd":"compare","args":["roomhaggle","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245227,"cmd":"compare","args":["nodigital","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798245237,"cmd":"compare","args":["guildsteal","--transplant","1","--played","--fast"],"ok":true}
