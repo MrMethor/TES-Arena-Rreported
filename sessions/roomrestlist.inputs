@@ -1,0 +1,14 @@
+# From room's end, its room had: B, the drinks left by Esc (DS:13C8 their last row, 9); E; then roomrest's rest of 2 hours
+# in the bed, whose health is DS:21FD's at DS:13C8 (quirk room_rest_bonus_last_list).
+691000:{click 320 90}
+694000:b
+697000:{keydown esc}
+697300:{keyup esc}
+700000:e
+704000:{keydown r}
+704300:{keyup r}
+706000:c
+708000:2
+709000:{keydown enter}
+709300:{keyup enter}
+713000:{click 320 90}

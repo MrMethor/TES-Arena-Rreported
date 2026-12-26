@@ -1,0 +1,17 @@
+# As guildspell, the mage with 50 gold: the spell's page, Buy, the haggle's offer and its deal taken, "You don't have
+# enough money." (+1C26C); E.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown s}
+664300:{keyup s}
+666000:{keydown enter}
+666300:{keyup enter}
+669000:{mouse 300 190 0}
+669500:{click 300 190}
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+675000:{mouse 224 133 0}
+675500:{click 224 133}
+679000:e

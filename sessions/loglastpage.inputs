@@ -1,0 +1,14 @@
+# From questebongive's end, as logpages: L opens the logbook, a click on the page turns it, to its last page (+281AF, +281FA:
+# no More...), and a click more closes it.
+2858000:{keydown l}
+2858300:{keyup l}
+2861000:{click 320 100}
+2863000:{click 320 100}
+2865000:{click 320 100}
+2867000:{click 320 100}
+2869000:{click 320 100}
+2871000:{click 320 100}
+2873000:{click 320 100}
+2875000:{click 320 100}
+2877000:{click 320 100}
+2879000:{click 320 100}

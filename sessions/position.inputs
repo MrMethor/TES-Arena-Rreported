@@ -1,0 +1,4 @@
+# From the cell session's end: F2 held as a pass runs (+0495A), "Your position is %d, %d." in the status line for 0Fh
+# passes (+04964).
+466000:{keydown f2}
+466400:{keyup f2}

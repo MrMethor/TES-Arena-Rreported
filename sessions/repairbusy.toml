@@ -1,0 +1,124 @@
+description = "a repair asked with the keeper's five jobs taken"
+inputs = "repairbusy.inputs"
+seconds = 746.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "641bd43f00021e415ae050317b84433b0fab06df9935bb3542e145d38dbad93b"
+run = "1d91f6664cf853ea9120fb4db66c858355040a366ae867a92820f07f95fec62d"
+ticks = 62
+clockwork = "0.1.0"
+memory = "3ee728b1880ec91e017836327e16fd35b1643c661d77e877be3cf0b586c72940"
+identity = "e2b5332283e7f9f18fef02c76280ad2dda2979f50d1d8d363bff4f959954f136"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3
+
+[[edit]]
+tick = 1
+at = "player_record.items[1]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3
+
+[[edit]]
+tick = 1
+at = "player_record.items[2]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3
+
+[[edit]]
+tick = 1
+at = "player_record.items[3]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3
+
+[[edit]]
+tick = 1
+at = "player_record.items[4]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3
+
+[[edit]]
+tick = 1
+at = "player_record.items[5]"
+note = "a scenario: a damaged shortsword"
+
+[edit.value]
+condition = 200
+count = 768
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 0
+material = 255
+max_condition = 300
+price = 3

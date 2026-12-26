@@ -1,0 +1,22 @@
+description = "the equipment store: BUY OPTIONS left, the weapons' list paged and left, nothing to sell or repair"
+inputs = "storeback.inputs"
+seconds = 683.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "78476eeff288a7cd8f56d47158126e6f2c2803364f6230903d9668fb8a90e656"
+run = "99068341eaabd5453d4fd79f305de8720d8534d642802a0e668c9c3d11edb87f"
+ticks = 18
+clockwork = "0.1.0"
+memory = "07aa176734174d437b09d91fd0bf8c6a5042da51b1e34e73775f69e61da27ea8"
+identity = "a4eff63e7f8dcbe86cbefbee8cb945defc980174b42f9fe7475fc7268a47f112"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].flags"
+note = "a scenario: no item carried"
+value = 0

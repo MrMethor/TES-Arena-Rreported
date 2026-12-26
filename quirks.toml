@@ -1286,6 +1286,15 @@ plain = "Cancelling an item's spell gives spell points"
 provenance = "agent"
 
 [[quirk]]
+name = "room_rest_bonus_last_list"
+at = "ACD.EXE+160BF"
+what = "a rest in a tavern's room (+160BF, +15CE9: +2917C) adds the health of DS:21FD's row at DS:13C8 an hour (the rooms' -1 to 3), which the other rests set to 0 first and this one doesn't: it is whatever list was used last, a drink's or a spell's row or, a list left with none chosen, its last (+172C9); from the 8th on it reads the texts after the five rooms' figures (83 health an hour and more)"
+fix = "the figure of the room had"
+shown = "roomrestlist tick 38: player.record.hp"
+plain = "A rented bed heals by the last list used"
+provenance = "agent"
+
+[[quirk]]
 name = "room_rest_woken_unsaved"
 at = "ACD.EXE+15D64"
 what = "a rest until healed in a tavern's room woken by an enemy returns without writing the room's file (+1D3D1), which the rest for asked hours writes on the same path (+1612B, +16131): the hours slept come back when the file is read again (+1D98C, the next rest)"

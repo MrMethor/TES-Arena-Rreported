@@ -1,0 +1,28 @@
+description = "the world map asked for with a guard near"
+inputs = "mapguards.inputs"
+seconds = 646.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "51839919123c11e6b6cb832df493db478d78e5be000e031eb05c23a7f7dec6fd"
+run = "011914d9168f45ba8b9bd97126804ef10cee6a1d08ae2fc49ee75077ab38ff99"
+ticks = 53
+clockwork = "0.1.0"
+memory = "73f5b4a11fb8f5f2c1c3532c22753e04501032a4a68ebecdb52e9801b21f6169"
+identity = "367c940405abdd41ae03eca16f042da1b746915a46de08f94752e8212a0ac7d5"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623

@@ -1,0 +1,10 @@
+# As guildspell: B, S, the spells' list left by Esc (held: +1CC5A, the bar back, the menu); E.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown s}
+664300:{keyup s}
+667000:{keydown esc}
+667300:{keyup esc}
+669000:e

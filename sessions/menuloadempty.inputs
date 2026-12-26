@@ -1,0 +1,7 @@
+# From power-on: past the intro, the main menu's Load game (0-320 x 0-63; driver x doubled), a slot with no game: "No game
+# saved here...." (+26283) as the main menu has it, clicked away; the first slot then, its world for some seconds.
+25000:{enter} {enter} {enter}
+62000:{click 320 30}
+65000:{click 320 92}
+69000:{click 320 80}
+72000:{click 320 8}

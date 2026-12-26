@@ -1,0 +1,24 @@
+# From store's tick 16, the inventory's 40 slots all in use by a scenario: the keeper clicked (MENU OPTIONS), B: "Your
+# inventory is full." (+21299), its box clicked away; S: the list of 40, Page Down three times (+31E3A), Page Up three
+# (+31E7E), Esc; E.
+658000:{click 320 70}
+660000:{keydown b}
+660300:{keyup b}
+662500:{click 320 80}
+665000:{keydown s}
+665300:{keyup s}
+668000:{keydown pgdn}
+668200:{keyup pgdn}
+669000:{keydown pgdn}
+669200:{keyup pgdn}
+670000:{keydown pgdn}
+670200:{keyup pgdn}
+671000:{keydown pgup}
+671200:{keyup pgup}
+672000:{keydown pgup}
+672200:{keyup pgup}
+673000:{keydown pgup}
+673200:{keyup pgup}
+675000:{keydown esc}
+675300:{keyup esc}
+677000:e

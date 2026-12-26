@@ -1,0 +1,14 @@
+# As buy, with A (BUY OPTIONS: Armor): the armours' list (+17074 kind 2, popup4.img, +171AC), Enter held on its first line, the
+# offer and the deal taken; E.
+658000:{click 320 70}
+660000:{keydown b}
+660300:{keyup b}
+662000:{keydown a}
+662300:{keyup a}
+665000:{keydown enter}
+665300:{keyup enter}
+667000:{mouse 224 133 0}
+667500:{click 224 133}
+669000:{mouse 224 133 0}
+669500:{click 224 133}
+672000:e

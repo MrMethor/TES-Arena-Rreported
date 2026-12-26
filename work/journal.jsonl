@@ -29696,3 +29696,546 @@
 {"t":1798307707,"cmd":"pace","args":["--help"],"ok":false}
 {"t":1798307712,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":false}
 {"t":1798308140,"cmd":"suspects","args":["--stack"],"ok":true}
+{"t":1798308194,"cmd":"cache","ok":false}
+{"t":1798309025,"cmd":"compare","args":["menuloaddeath","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798309032,"cmd":"compare","args":["menuloaddeathexit","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798310247,"cmd":"unrun","ok":true}
+{"t":1798310254,"cmd":"show","args":["DS:8BEC"],"ok":true}
+{"t":1798310295,"cmd":"inputs","args":["mainload"],"ok":true}
+{"t":1798310458,"cmd":"session","ok":true}
+{"t":1798310528,"cmd":"session","args":["add","position","--from","cell","--tick","750","--seconds","472","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/position.inputs","--description","F2 in the start dungeon from the cell session's end: the player's position in the status line"],"ok":true}
+{"t":1798310530,"cmd":"session","args":["add","restnone","--from","cell","--tick","430","--seconds","413","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/restnone.inputs","--description","R with the player whole, from the cell session's tick 430: no rest is needed, twice"],"ok":true}
+{"t":1798310530,"cmd":"session","args":["add","savecancel","--from","cell","--tick","750","--seconds","480","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/savecancel.inputs","--description","SAVE GAME left by Esc from the cell session's end, then CONTINUE"],"ok":true}
+{"t":1798310530,"cmd":"session","args":["add","loadempty","--from","cell","--tick","750","--seconds","486","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/loadempty.inputs","--description","LOAD GAME with a slot that has no game, from the cell session's end: its message, Esc, CONTINUE"],"ok":true}
+{"t":1798310530,"cmd":"session","args":["add","editorkeys","--from","cell","--tick","750","--seconds","484","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/editorkeys.inputs","--description","A save's name typed with the arrows and ended by the right button, from the cell session's end"],"ok":true}
+{"t":1798310530,"cmd":"session","args":["add","worldmapback","--from","exit","--tick","31","--seconds","646","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/worldmapback.inputs","--description","The world map opened in a town and left by Esc, from exit's end"],"ok":true}
+{"t":1798310534,"cmd":"session","args":["edit","restnone","1","player_record","{\"hp\": 25, \"max_hp\": 25, \"stamina\": 9000}","--note","a scenario: the player whole"],"ok":true}
+{"t":1798310537,"cmd":"record","args":["position"],"ok":true}
+{"t":1798310537,"cmd":"compare","args":["position"],"ok":false}
+{"t":1798310539,"cmd":"compare","args":["position","--transplant","1"],"ok":true,"session":"position","end":"match"}
+{"t":1798310549,"cmd":"record","args":["restnone"],"ok":true}
+{"t":1798310549,"cmd":"compare","args":["restnone"],"ok":false}
+{"t":1798310553,"cmd":"compare","args":["restnone","--transplant","1"],"ok":true,"session":"restnone","end":"match"}
+{"t":1798310559,"cmd":"record","args":["savecancel"],"ok":true}
+{"t":1798310559,"cmd":"compare","args":["savecancel"],"ok":false}
+{"t":1798310563,"cmd":"compare","args":["savecancel","--transplant","1"],"ok":true,"session":"savecancel","end":"match"}
+{"t":1798310572,"cmd":"record","args":["loadempty"],"ok":true}
+{"t":1798310572,"cmd":"compare","args":["loadempty"],"ok":false}
+{"t":1798310580,"cmd":"compare","args":["loadempty","--transplant","1"],"ok":false,"session":"loadempty","end":"tick 22: the screen"}
+{"t":1798310588,"cmd":"record","args":["editorkeys"],"ok":true}
+{"t":1798310588,"cmd":"compare","args":["editorkeys"],"ok":false}
+{"t":1798310592,"cmd":"compare","args":["editorkeys","--transplant","1"],"ok":true,"session":"editorkeys","end":"match"}
+{"t":1798310597,"cmd":"record","args":["worldmapback"],"ok":true}
+{"t":1798310597,"cmd":"compare","args":["worldmapback"],"ok":false}
+{"t":1798310601,"cmd":"compare","args":["worldmapback","--transplant","1"],"ok":true,"session":"worldmapback","end":"match"}
+{"t":1798310608,"cmd":"unrun","args":["--at","ACD.EXE+04964"],"ok":true}
+{"t":1798310611,"cmd":"unrun","args":["--at","ACD.EXE+15BC3"],"ok":true}
+{"t":1798310614,"cmd":"unrun","args":["--at","ACD.EXE+261E2"],"ok":true}
+{"t":1798310617,"cmd":"unrun","args":["--at","ACD.EXE+26283"],"ok":true}
+{"t":1798310620,"cmd":"unrun","args":["--at","ACD.EXE+0A005"],"ok":true}
+{"t":1798310624,"cmd":"unrun","args":["--at","ACD.EXE+0A026"],"ok":true}
+{"t":1798310627,"cmd":"unrun","args":["--at","ACD.EXE+0A17E"],"ok":true}
+{"t":1798310630,"cmd":"unrun","args":["--at","ACD.EXE+2585B"],"ok":true}
+{"t":1798310637,"cmd":"pass","args":["loadempty","--tick","22"],"ok":true}
+{"t":1798310648,"cmd":"frame","args":["loadempty","--tick","22","--pictures"],"ok":false}
+{"t":1798310672,"cmd":"peek","args":["loadempty","DS:9288","--type","u16","--tick","19"],"ok":false}
+{"t":1798310672,"cmd":"peek","args":["loadempty","DS:9288","--type","u16","--tick","22"],"ok":false}
+{"t":1798310672,"cmd":"session","args":["add","menuloadempty","--seconds","82","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/menuloadempty.inputs","--description","from power-on, the main menu's Load game with a slot that has no game: its message, then the folder's save loaded"],"ok":true}
+{"t":1798310690,"cmd":"record","args":["menuloadempty"],"ok":true}
+{"t":1798310704,"cmd":"compare","args":["menuloadempty"],"ok":false,"session":"menuloadempty","end":"tick 10: the screen"}
+{"t":1798310795,"cmd":"record","args":["loadempty"],"ok":true}
+{"t":1798310795,"cmd":"compare","args":["loadempty"],"ok":false}
+{"t":1798310801,"cmd":"compare","args":["loadempty","--transplant","1"],"ok":true,"session":"loadempty","end":"match"}
+{"t":1798310801,"cmd":"record","args":["menuloadempty"],"ok":true}
+{"t":1798310805,"cmd":"compare","args":["menuloadempty"],"ok":true,"session":"menuloadempty","end":"match"}
+{"t":1798310813,"cmd":"frame","args":["worldmapback","--tick","2","--out","/tmp/claude-0/s/779491527089/scratchpad/wm.png"],"ok":true}
+{"t":1798310820,"cmd":"session","args":["edit","worldmapback","1","player_record.experience","0","--note","a scenario: the experience none (the level's screen is phase 6's)"],"ok":true}
+{"t":1798310824,"cmd":"record","args":["worldmapback"],"ok":true}
+{"t":1798310824,"cmd":"compare","args":["worldmapback"],"ok":false}
+{"t":1798310826,"cmd":"compare","args":["worldmapback","--transplant","1"],"ok":false,"session":"worldmapback","end":"tick 9: the screen"}
+{"t":1798310826,"cmd":"frame","args":["worldmapback","--tick","40","--out","/tmp/claude-0/s/779491527089/scratchpad/wm.png"],"ok":true}
+{"t":1798310902,"cmd":"record","args":["worldmapback"],"ok":true}
+{"t":1798310902,"cmd":"compare","args":["worldmapback"],"ok":false}
+{"t":1798310904,"cmd":"compare","args":["worldmapback","--transplant","1"],"ok":false,"session":"worldmapback","end":"tick 9: the screen"}
+{"t":1798311015,"cmd":"record","args":["worldmapback"],"ok":true}
+{"t":1798311015,"cmd":"compare","args":["worldmapback"],"ok":false}
+{"t":1798311020,"cmd":"compare","args":["worldmapback","--transplant","1"],"ok":true,"session":"worldmapback","end":"match"}
+{"t":1798311044,"cmd":"record","args":["journey"],"ok":true}
+{"t":1798311044,"cmd":"compare","args":["journey"],"ok":false}
+{"t":1798311057,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1798311089,"cmd":"unrun","args":["--at","ACD.EXE+25817"],"ok":true}
+{"t":1798311097,"cmd":"trace","args":["guildspell","--tick","20"],"ok":true}
+{"t":1798311097,"cmd":"trace","args":["repair","--tick","6"],"ok":true}
+{"t":1798311102,"cmd":"show","args":["DS:7138"],"ok":true}
+{"t":1798311102,"cmd":"show","args":["DS:76E3"],"ok":true}
+{"t":1798311133,"cmd":"session","args":["add","storefull","--from","store","--tick","16","--seconds","681","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/storefull.inputs","--description","the equipment store with the inventory's 40 slots in use: no buying, and the list of 40 paged to sell from"],"ok":true}
+{"t":1798311133,"cmd":"session","args":["edit","storefull","1","player_record.items[1].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311133,"cmd":"session","args":["edit","storefull","1","player_record.items[2].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311133,"cmd":"session","args":["edit","storefull","1","player_record.items[3].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311133,"cmd":"session","args":["edit","storefull","1","player_record.items[4].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[5].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[6].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[7].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[8].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[9].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[10].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[11].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[12].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[13].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[14].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[15].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[16].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[17].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[18].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[19].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[20].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[21].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[22].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[23].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[24].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[25].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[26].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[27].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311134,"cmd":"session","args":["edit","storefull","1","player_record.items[28].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[29].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[30].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[31].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[32].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[33].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[34].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[35].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[36].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[37].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[38].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storefull","1","player_record.items[39].flags","64","--note","a scenario: the slot in use"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["add","storeback","--from","store","--tick","16","--seconds","683","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/storeback.inputs","--description","the equipment store: BUY OPTIONS left, the weapons' list paged and left, nothing to sell or repair"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","storeback","1","player_record.items[0].flags","0","--note","a scenario: no item carried"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["add","repairnone","--from","store","--tick","16","--seconds","672","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/repairnone.inputs","--description","a whole shortsword brought for repair in the village's equipment store"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["add","repairbusy","--from","store","--tick","16","--seconds","672","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/repairbusy.inputs","--description","a repair asked with the keeper's five jobs taken"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","repairbusy","1","MEM+430E3","1","--type","u8","--note","x"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","repairbusy","1","MEM+430FB","1","--type","u8","--note","x"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","repairbusy","1","MEM+43113","1","--type","u8","--note","x"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","repairbusy","1","MEM+4312B","1","--type","u8","--note","x"],"ok":true}
+{"t":1798311135,"cmd":"session","args":["edit","repairbusy","1","MEM+43143","1","--type","u8","--note","x"],"ok":true}
+{"t":1798311137,"cmd":"session","args":["add","guildpoor","--from","guildin","--tick","81","--seconds","684","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/guildpoor.inputs","--description","a spell asked for in the mages' guild with too little gold"],"ok":true}
+{"t":1798311137,"cmd":"session","args":["add","guildnone","--from","guildin","--tick","81","--seconds","672","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/guildnone.inputs","--description","the mages' guild with no spell to offer"],"ok":true}
+{"t":1798311141,"cmd":"session","args":["add","mapboat","--from","gate","--tick","85","--seconds","667","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/mapboat.inputs","--description","the world map asked for in a boat"],"ok":true}
+{"t":1798311141,"cmd":"session","args":["add","mapguards","--from","exit","--tick","31","--seconds","646","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/mapguards.inputs","--description","the world map asked for with a guard near"],"ok":true}
+{"t":1798311142,"cmd":"show","args":["DS:76E3"],"ok":true}
+{"t":1798311142,"cmd":"peek","args":["repair","DS:76E3:8","--tick","1"],"ok":false}
+{"t":1798311157,"cmd":"record","args":["storefull"],"ok":true}
+{"t":1798311157,"cmd":"compare","args":["storefull"],"ok":false}
+{"t":1798311264,"cmd":"compare","args":["storefull","--transplant","1"],"ok":false,"session":"storefull","end":"tick 5: the screen"}
+{"t":1798311276,"cmd":"record","args":["storeback"],"ok":true}
+{"t":1798311276,"cmd":"compare","args":["storeback"],"ok":false}
+{"t":1798311284,"cmd":"compare","args":["storeback","--transplant","1"],"ok":true,"session":"storeback","end":"match"}
+{"t":1798311290,"cmd":"record","args":["repairnone"],"ok":true}
+{"t":1798311290,"cmd":"compare","args":["repairnone"],"ok":false}
+{"t":1798311297,"cmd":"compare","args":["repairnone","--transplant","1"],"ok":true,"session":"repairnone","end":"match"}
+{"t":1798311304,"cmd":"record","args":["repairbusy"],"ok":true}
+{"t":1798311304,"cmd":"compare","args":["repairbusy"],"ok":false}
+{"t":1798311306,"cmd":"compare","args":["repairbusy","--transplant","1"],"ok":false,"session":"repairbusy","end":"tick 5: buttons.flags","sourced":3}
+{"t":1798311320,"cmd":"record","args":["guildpoor"],"ok":true}
+{"t":1798311320,"cmd":"compare","args":["guildpoor"],"ok":false}
+{"t":1798311343,"cmd":"compare","args":["guildpoor","--transplant","1"],"ok":true,"session":"guildpoor","end":"match"}
+{"t":1798311349,"cmd":"record","args":["guildnone"],"ok":true}
+{"t":1798311349,"cmd":"compare","args":["guildnone"],"ok":false}
+{"t":1798311375,"cmd":"compare","args":["guildnone","--transplant","1"],"ok":true,"session":"guildnone","end":"match"}
+{"t":1798311387,"cmd":"record","args":["mapboat"],"ok":true}
+{"t":1798311387,"cmd":"compare","args":["mapboat"],"ok":false}
+{"t":1798311427,"cmd":"compare","args":["mapboat","--transplant","1"],"ok":true,"session":"mapboat","end":"match"}
+{"t":1798311435,"cmd":"record","args":["mapguards"],"ok":true}
+{"t":1798311435,"cmd":"compare","args":["mapguards"],"ok":false}
+{"t":1798311446,"cmd":"compare","args":["mapguards","--transplant","1"],"ok":true,"session":"mapguards","end":"match"}
+{"t":1798311460,"cmd":"peek","args":["repair","player_record.items[0]","--tick","2"],"ok":false}
+{"t":1798311467,"cmd":"peek","args":["storefull","DS:9288","--tick","3"],"ok":true}
+{"t":1798311467,"cmd":"peek","args":["storefull","DS:902E","--tick","3"],"ok":true}
+{"t":1798311468,"cmd":"peek","args":["storefull","DS:1026","--tick","3"],"ok":true}
+{"t":1798311468,"cmd":"peek","args":["storefull","DS:102C","--tick","3"],"ok":true}
+{"t":1798311469,"cmd":"peek","args":["storefull","DS:102E","--tick","3"],"ok":true}
+{"t":1798311469,"cmd":"peek","args":["storefull","DS:1036","--tick","3"],"ok":true}
+{"t":1798311470,"cmd":"peek","args":["storefull","DS:1038","--tick","3"],"ok":true}
+{"t":1798311471,"cmd":"peek","args":["storefull","DS:9288","--tick","5"],"ok":true}
+{"t":1798311472,"cmd":"peek","args":["storefull","DS:902E","--tick","5"],"ok":true}
+{"t":1798311473,"cmd":"peek","args":["storefull","DS:1026","--tick","5"],"ok":true}
+{"t":1798311474,"cmd":"peek","args":["storefull","DS:102C","--tick","5"],"ok":true}
+{"t":1798311475,"cmd":"peek","args":["storefull","DS:102E","--tick","5"],"ok":true}
+{"t":1798311476,"cmd":"peek","args":["storefull","DS:1036","--tick","5"],"ok":true}
+{"t":1798311477,"cmd":"peek","args":["storefull","DS:1038","--tick","5"],"ok":true}
+{"t":1798311479,"cmd":"watch","args":["storefull","DS:9288","--tick","4","--ticks","2"],"ok":true}
+{"t":1798311488,"cmd":"trace","args":["repair","--tick","2","--item","player_record"],"ok":true}
+{"t":1798311563,"cmd":"record","args":["storefull"],"ok":true}
+{"t":1798311563,"cmd":"compare","args":["storefull"],"ok":false}
+{"t":1798311568,"cmd":"compare","args":["storefull","--transplant","1"],"ok":false,"session":"storefull","end":"tick 5: the screen"}
+{"t":1798311574,"cmd":"peek","args":["storefull","clip_rect","--tick","5"],"ok":true}
+{"t":1798311583,"cmd":"trace","args":["repair","--tick","1"],"ok":true}
+{"t":1798311665,"cmd":"record","args":["storefull"],"ok":true}
+{"t":1798311665,"cmd":"compare","args":["storefull"],"ok":false}
+{"t":1798311668,"cmd":"compare","args":["storefull","--transplant","1"],"ok":true,"session":"storefull","end":"match"}
+{"t":1798311675,"cmd":"peek","args":["repair","MEM+0","--tick","1"],"ok":false}
+{"t":1798311675,"cmd":"trace","args":["repair","--tick","1","--item","player_record"],"ok":true}
+{"t":1798311679,"cmd":"peek","args":["store","player_record","--tick","16"],"ok":true}
+{"t":1798311683,"cmd":"peek","args":["store","player_record","--tick","16"],"ok":true}
+{"t":1798311685,"cmd":"peek","args":["store","ACD.EXE+3BC12","--tick","16"],"ok":true}
+{"t":1798311692,"cmd":"peek","args":["store","ACD.EXE+3BC12","ACD.EXE+3BC25","--len","19","--tick","16"],"ok":true}
+{"t":1798311693,"cmd":"peek","args":["store","ACD.EXE+3BC12","ACD.EXE+3BC13","ACD.EXE+3BC15","ACD.EXE+3BC16","ACD.EXE+3BC17","ACD.EXE+3BC18","ACD.EXE+3BC1A","ACD.EXE+3BC1C","ACD.EXE+3BC20","ACD.EXE+3BC21","ACD.EXE+3BC22","--tick","16"],"ok":true}
+{"t":1798311693,"cmd":"record","args":["repairbusy"],"ok":false}
+{"t":1798311728,"cmd":"record","args":["repairbusy"],"ok":true}
+{"t":1798311728,"cmd":"compare","args":["repairbusy"],"ok":false}
+{"t":1798311738,"cmd":"compare","args":["repairbusy","--transplant","1"],"ok":true,"session":"repairbusy","end":"match"}
+{"t":1798311782,"cmd":"record","args":["repairbusy"],"ok":true}
+{"t":1798311782,"cmd":"compare","args":["repairbusy"],"ok":false}
+{"t":1798311794,"cmd":"compare","args":["repairbusy","--transplant","1"],"ok":true,"session":"repairbusy","end":"match"}
+{"t":1798311808,"cmd":"unrun","ok":true}
+{"t":1798311828,"cmd":"session","args":["add","buyarmour","--from","store","--tick","16","--seconds","677","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/buyarmour.inputs","--description","The first armour bought in the village's equipment store"],"ok":true}
+{"t":1798311835,"cmd":"record","args":["buyarmour"],"ok":true}
+{"t":1798311835,"cmd":"compare","args":["buyarmour"],"ok":false}
+{"t":1798311840,"cmd":"compare","args":["buyarmour","--transplant","1"],"ok":true,"session":"buyarmour","end":"match"}
+{"t":1798311859,"cmd":"session","args":["add","paralysed","--from","dungeon","--tick","440","--seconds","640","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/paralysed.inputs","--description","from dungeon's tick 440, a scenario's player bitten by spiders (race 9) and paralysed (+2ADE9)"],"ok":true}
+{"t":1798311909,"cmd":"record","args":["paralysed"],"ok":true}
+{"t":1798311909,"cmd":"compare","args":["paralysed"],"ok":false}
+{"t":1798311991,"cmd":"compare","args":["paralysed","--transplant","1"],"ok":true,"session":"paralysed","end":"match"}
+{"t":1798311991,"cmd":"trace","args":["paralysed","--item","player_status","--lines","6"],"ok":false}
+{"t":1798311995,"cmd":"trace","args":["paralysed","--item","status_records","--lines","12"],"ok":true}
+{"t":1798311995,"cmd":"trace","args":["paralysed","--item","player_status_text","--lines","3"],"ok":false}
+{"t":1798311995,"cmd":"trace","args":["paralysed","--item","status_text","--lines","6"],"ok":true}
+{"t":1798312010,"cmd":"trace","args":["wildinnroom","--item","town_flat_kinds","--lines","6"],"ok":true}
+{"t":1798312010,"cmd":"trace","args":["wildinnroom","--item","level_map_segment","--lines","4"],"ok":true}
+{"t":1798312017,"cmd":"trace","args":["wildinnroom","--item","level_map_segment","--lines","40"],"ok":true}
+{"t":1798312021,"cmd":"peek","args":["wildinnroom","MEM+DFC48","MEM+6E488","--tick","60"],"ok":true}
+{"t":1798312023,"cmd":"peek","args":["wildinnroom","MEM+DFC48","MEM+6E488","--tick","62"],"ok":true}
+{"t":1798312024,"cmd":"trace","args":["wildinnroom","--tick","62"],"ok":true}
+{"t":1798312028,"cmd":"trace","args":["wildinnroom","--item","level_map_segment","--all"],"ok":false}
+{"t":1798312042,"cmd":"peek","args":["wildinnroom","MEM+74308","--tick","62"],"ok":true}
+{"t":1798312042,"cmd":"session","args":["add","wildask","--from","gate","--tick","85","--seconds","716","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/wildask.inputs","--description","a standing person asked in an inn of the wilderness (a scenario), and the world map asked for inside"],"ok":true}
+{"t":1798312063,"cmd":"record","args":["wildask"],"ok":true}
+{"t":1798312063,"cmd":"compare","args":["wildask"],"ok":false}
+{"t":1798312116,"cmd":"compare","args":["wildask","--transplant","1"],"ok":false,"session":"wildask","end":"tick 61: view.flat_look","sourced":1}
+{"t":1798312119,"cmd":"frame","args":["wildask","--tick","70","--out","/tmp/claude-0/s/779491527089/scratchpad/wa.png"],"ok":true}
+{"t":1798312164,"cmd":"peek","args":["wildask","DS:CD9E","--len","5","--tick","60"],"ok":true}
+{"t":1798312168,"cmd":"peek","args":["wildask","DS:C38E","--len","1","--tick","60"],"ok":true}
+{"t":1798312301,"cmd":"compare","args":["wildask","--transplant","1"],"ok":false,"session":"wildask","end":"tick 61: view.flat_look","sourced":1}
+{"t":1798312438,"cmd":"compare","args":["wildask","--transplant","1"],"ok":false,"session":"wildask","end":"tick 61: view.flat_look","stuck":true,"sourced":2}
+{"t":1798312445,"cmd":"trace","args":["wildask","--item","flat_frame_counts","--lines","5"],"ok":false}
+{"t":1798312447,"cmd":"peek","args":["wildask","ACD.EXE+484D1","--len","1","--tick","61"],"ok":true}
+{"t":1798312454,"cmd":"watch","args":["wildask","ACD.EXE+484D1","--tick","27","--ticks","1"],"ok":true}
+{"t":1798312529,"cmd":"compare","args":["wildask","--transplant","1"],"ok":false}
+{"t":1798312689,"cmd":"compare","args":["wildask","--transplant","1"],"ok":false,"session":"wildask","end":"tick 61: view.flat_look","sourced":2}
+{"t":1798312702,"cmd":"trace","args":["wildask","--item","world_flags2","--lines","20"],"ok":true}
+{"t":1798312706,"cmd":"watch","args":["wildask","ACD.EXE+45CFC","--tick","27","--ticks","1"],"ok":true}
+{"t":1798312815,"cmd":"record","args":["wildask"],"ok":true}
+{"t":1798312815,"cmd":"compare","args":["wildask"],"ok":false}
+{"t":1798312875,"cmd":"compare","args":["wildask","--transplant","1"],"ok":true,"session":"wildask","end":"match"}
+{"t":1798312876,"cmd":"record","args":["wildinnroom"],"ok":true}
+{"t":1798312876,"cmd":"compare","args":["wildinnroom"],"ok":false}
+{"t":1798312975,"cmd":"compare","args":["wildinnroom","--transplant","1"],"ok":true,"session":"wildinnroom","end":"match"}
+{"t":1798313004,"cmd":"unrun","args":["--at","ACD.EXE+0ED35"],"ok":true}
+{"t":1798313006,"cmd":"peek","args":["wildask","ACD.EXE+48497","--len","158","--tick","107"],"ok":true}
+{"t":1798313008,"cmd":"peek","args":["wildinnroom","ACD.EXE+48497","--len","158","--tick","229"],"ok":true}
+{"t":1798313016,"cmd":"peek","args":["wildask","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","107"],"ok":true}
+{"t":1798313018,"cmd":"peek","args":["wildinnroom","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","229"],"ok":true}
+{"t":1798313026,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1798313026,"cmd":"compare","args":["bashhouseopen"],"ok":false}
+{"t":1798313052,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1798313052,"cmd":"peek","args":["bashhouseopen","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","28"],"ok":true}
+{"t":1798313052,"cmd":"record","args":["capture"],"ok":true}
+{"t":1798313052,"cmd":"compare","args":["capture"],"ok":false}
+{"t":1798313087,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1798313089,"cmd":"peek","args":["capture","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","32"],"ok":true}
+{"t":1798313089,"cmd":"record","args":["capturelast"],"ok":true}
+{"t":1798313089,"cmd":"compare","args":["capturelast"],"ok":false}
+{"t":1798313113,"cmd":"compare","args":["capturelast","--transplant","1"],"ok":true,"session":"capturelast","end":"match"}
+{"t":1798313115,"cmd":"peek","args":["capturelast","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","38"],"ok":true}
+{"t":1798313115,"cmd":"record","args":["crypt"],"ok":true}
+{"t":1798313115,"cmd":"compare","args":["crypt"],"ok":false}
+{"t":1798313142,"cmd":"compare","args":["crypt","--transplant","1"],"ok":true,"session":"crypt","end":"match"}
+{"t":1798313147,"cmd":"peek","args":["crypt","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","28"],"ok":true}
+{"t":1798313174,"cmd":"record","args":["death"],"ok":true}
+{"t":1798313174,"cmd":"compare","args":["death"],"ok":false}
+{"t":1798313185,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798313187,"cmd":"peek","args":["death","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","45"],"ok":true}
+{"t":1798313187,"cmd":"record","args":["exit"],"ok":true}
+{"t":1798313187,"cmd":"compare","args":["exit"],"ok":false}
+{"t":1798313233,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1798313234,"cmd":"peek","args":["exit","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","31"],"ok":true}
+{"t":1798313234,"cmd":"record","args":["gate"],"ok":true}
+{"t":1798313234,"cmd":"compare","args":["gate"],"ok":false}
+{"t":1798313257,"cmd":"compare","args":["gate","--transplant","1"],"ok":true,"session":"gate","end":"match"}
+{"t":1798313260,"cmd":"peek","args":["gate","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","85"],"ok":true}
+{"t":1798313261,"cmd":"record","args":["guildin"],"ok":true}
+{"t":1798313261,"cmd":"compare","args":["guildin"],"ok":false}
+{"t":1798313283,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
+{"t":1798313284,"cmd":"peek","args":["guildin","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","81"],"ok":true}
+{"t":1798313285,"cmd":"record","args":["jobdone"],"ok":true}
+{"t":1798313285,"cmd":"compare","args":["jobdone"],"ok":false}
+{"t":1798313362,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1798313363,"cmd":"peek","args":["jobdone","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","55"],"ok":true}
+{"t":1798313363,"cmd":"record","args":["journey"],"ok":true}
+{"t":1798313363,"cmd":"compare","args":["journey"],"ok":false}
+{"t":1798313375,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1798313376,"cmd":"peek","args":["journey","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","21"],"ok":true}
+{"t":1798313376,"cmd":"record","args":["kaelcreate"],"ok":true}
+{"t":1798313394,"cmd":"compare","args":["kaelcreate"],"ok":true,"session":"kaelcreate","end":"match"}
+{"t":1798313396,"cmd":"peek","args":["kaelcreate","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","113"],"ok":true}
+{"t":1798313398,"cmd":"record","args":["kaelgate"],"ok":true}
+{"t":1798313399,"cmd":"compare","args":["kaelgate"],"ok":false}
+{"t":1798313458,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798313461,"cmd":"peek","args":["kaelgate","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","1828"],"ok":true}
+{"t":1798313462,"cmd":"record","args":["kaeltavern"],"ok":true}
+{"t":1798313462,"cmd":"compare","args":["kaeltavern"],"ok":false}
+{"t":1798313489,"cmd":"compare","args":["kaeltavern","--transplant","1"],"ok":true,"session":"kaeltavern","end":"match"}
+{"t":1798313490,"cmd":"peek","args":["kaeltavern","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","678"],"ok":true}
+{"t":1798313492,"cmd":"record","args":["kaeltemple"],"ok":true}
+{"t":1798313492,"cmd":"compare","args":["kaeltemple"],"ok":false}
+{"t":1798313562,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798313566,"cmd":"peek","args":["kaeltemple","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","1467"],"ok":true}
+{"t":1798313566,"cmd":"record","args":["palacecapture"],"ok":true}
+{"t":1798313566,"cmd":"compare","args":["palacecapture"],"ok":false}
+{"t":1798313639,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":true,"session":"palacecapture","end":"match"}
+{"t":1798313642,"cmd":"peek","args":["palacecapture","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","73"],"ok":true}
+{"t":1798313642,"cmd":"record","args":["palacefetch"],"ok":true}
+{"t":1798313642,"cmd":"compare","args":["palacefetch"],"ok":false}
+{"t":1798313714,"cmd":"compare","args":["palacefetch","--transplant","1"],"ok":true,"session":"palacefetch","end":"match"}
+{"t":1798313716,"cmd":"peek","args":["palacefetch","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","74"],"ok":true}
+{"t":1798313717,"cmd":"record","args":["palacegoes"],"ok":true}
+{"t":1798313717,"cmd":"compare","args":["palacegoes"],"ok":false}
+{"t":1798313744,"cmd":"compare","args":["palacegoes","--transplant","1"],"ok":true,"session":"palacegoes","end":"match"}
+{"t":1798313745,"cmd":"peek","args":["palacegoes","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","108"],"ok":true}
+{"t":1798313745,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1798313745,"cmd":"compare","args":["palaceguild"],"ok":false}
+{"t":1798313780,"cmd":"compare","args":["palaceguild","--transplant","1"],"ok":true,"session":"palaceguild","end":"match"}
+{"t":1798313783,"cmd":"peek","args":["palaceguild","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","46"],"ok":true}
+{"t":1798313783,"cmd":"record","args":["palacelast"],"ok":true}
+{"t":1798313783,"cmd":"compare","args":["palacelast"],"ok":false}
+{"t":1798313791,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at de0d305 started 1798308722"}
+{"t":1798313809,"cmd":"compare","args":["palacelast","--transplant","1"],"ok":true,"session":"palacelast","end":"match"}
+{"t":1798313812,"cmd":"peek","args":["palacelast","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","65"],"ok":true}
+{"t":1798313812,"cmd":"record","args":["palacerescue"],"ok":true}
+{"t":1798313812,"cmd":"compare","args":["palacerescue"],"ok":false}
+{"t":1798313881,"cmd":"compare","args":["palacerescue","--transplant","1"],"ok":true,"session":"palacerescue","end":"match"}
+{"t":1798313883,"cmd":"peek","args":["palacerescue","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","74"],"ok":true}
+{"t":1798313883,"cmd":"record","args":["personcuirass"],"ok":true}
+{"t":1798313883,"cmd":"compare","args":["personcuirass"],"ok":false}
+{"t":1798313923,"cmd":"compare","args":["personcuirass","--transplant","1"],"ok":true,"session":"personcuirass","end":"match"}
+{"t":1798313925,"cmd":"peek","args":["personcuirass","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","108"],"ok":true}
+{"t":1798313925,"cmd":"record","args":["questagamdown"],"ok":true}
+{"t":1798313925,"cmd":"compare","args":["questagamdown"],"ok":false}
+{"t":1798313964,"cmd":"compare","args":["questagamdown","--transplant","1"],"ok":true,"session":"questagamdown","end":"match"}
+{"t":1798313965,"cmd":"peek","args":["questagamdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","47"],"ok":true}
+{"t":1798313965,"cmd":"record","args":["questblackgatedown"],"ok":true}
+{"t":1798313965,"cmd":"compare","args":["questblackgatedown"],"ok":false}
+{"t":1798313990,"cmd":"compare","args":["questblackgatedown","--transplant","1"],"ok":true,"session":"questblackgatedown","end":"match"}
+{"t":1798313993,"cmd":"peek","args":["questblackgatedown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","80"],"ok":true}
+{"t":1798313993,"cmd":"record","args":["questcolossusdown"],"ok":true}
+{"t":1798313993,"cmd":"compare","args":["questcolossusdown"],"ok":false}
+{"t":1798314030,"cmd":"compare","args":["questcolossusdown","--transplant","1"],"ok":true,"session":"questcolossusdown","end":"match"}
+{"t":1798314032,"cmd":"peek","args":["questcolossusdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","41"],"ok":true}
+{"t":1798314032,"cmd":"record","args":["questcrystalup"],"ok":true}
+{"t":1798314032,"cmd":"compare","args":["questcrystalup"],"ok":false}
+{"t":1798314089,"cmd":"compare","args":["questcrystalup","--transplant","1"],"ok":true,"session":"questcrystalup","end":"match"}
+{"t":1798314093,"cmd":"peek","args":["questcrystalup","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","74"],"ok":true}
+{"t":1798314093,"cmd":"record","args":["questdagothdown"],"ok":true}
+{"t":1798314093,"cmd":"compare","args":["questdagothdown"],"ok":false}
+{"t":1798314152,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":true,"session":"questdagothdown","end":"match"}
+{"t":1798314154,"cmd":"peek","args":["questdagothdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","77"],"ok":true}
+{"t":1798314154,"cmd":"record","args":["questgemindown"],"ok":true}
+{"t":1798314154,"cmd":"compare","args":["questgemindown"],"ok":false}
+{"t":1798314182,"cmd":"scope","ok":true}
+{"t":1798314192,"cmd":"compare","args":["questgemindown","--transplant","1"],"ok":true,"session":"questgemindown","end":"match"}
+{"t":1798314194,"cmd":"peek","args":["questgemindown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","56"],"ok":true}
+{"t":1798314194,"cmd":"record","args":["questheartsdown"],"ok":true}
+{"t":1798314194,"cmd":"compare","args":["questheartsdown"],"ok":false}
+{"t":1798314246,"cmd":"compare","args":["questheartsdown","--transplant","1"],"ok":true,"session":"questheartsdown","end":"match"}
+{"t":1798314247,"cmd":"peek","args":["questheartsdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","65"],"ok":true}
+{"t":1798314247,"cmd":"record","args":["questkhurasdown"],"ok":true}
+{"t":1798314247,"cmd":"compare","args":["questkhurasdown"],"ok":false}
+{"t":1798314265,"cmd":"compare","args":["questkhurasdown","--transplant","1"],"ok":true,"session":"questkhurasdown","end":"match"}
+{"t":1798314266,"cmd":"peek","args":["questkhurasdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","32"],"ok":true}
+{"t":1798314266,"cmd":"record","args":["questmadgoddown"],"ok":true}
+{"t":1798314266,"cmd":"compare","args":["questmadgoddown"],"ok":false}
+{"t":1798314284,"cmd":"compare","args":["questmadgoddown","--transplant","1"],"ok":true,"session":"questmadgoddown","end":"match"}
+{"t":1798314285,"cmd":"peek","args":["questmadgoddown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","28"],"ok":true}
+{"t":1798314285,"cmd":"record","args":["questmurkwooddown"],"ok":true}
+{"t":1798314285,"cmd":"compare","args":["questmurkwooddown"],"ok":false}
+{"t":1798314319,"cmd":"compare","args":["questmurkwooddown","--transplant","1"],"ok":true,"session":"questmurkwooddown","end":"match"}
+{"t":1798314321,"cmd":"peek","args":["questmurkwooddown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","78"],"ok":true}
+{"t":1798314321,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1798314321,"cmd":"compare","args":["questpalacedown"],"ok":false}
+{"t":1798314374,"cmd":"compare","args":["questpalacedown","--transplant","1"],"ok":true,"session":"questpalacedown","end":"match"}
+{"t":1798314376,"cmd":"peek","args":["questpalacedown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","100"],"ok":true}
+{"t":1798314376,"cmd":"record","args":["rescuelast"],"ok":true}
+{"t":1798314376,"cmd":"compare","args":["rescuelast"],"ok":false}
+{"t":1798314402,"cmd":"compare","args":["rescuelast","--transplant","1"],"ok":true,"session":"rescuelast","end":"match"}
+{"t":1798314406,"cmd":"peek","args":["rescuelast","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","65"],"ok":true}
+{"t":1798314406,"cmd":"record","args":["savewild"],"ok":true}
+{"t":1798314406,"cmd":"compare","args":["savewild"],"ok":false}
+{"t":1798314413,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
+{"t":1798314413,"cmd":"peek","args":["savewild","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","115"],"ok":true}
+{"t":1798314414,"cmd":"record","args":["savetown"],"ok":true}
+{"t":1798314414,"cmd":"compare","args":["savetown"],"ok":false}
+{"t":1798314421,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1798314423,"cmd":"peek","args":["savetown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","124"],"ok":true}
+{"t":1798314423,"cmd":"record","args":["shop"],"ok":true}
+{"t":1798314423,"cmd":"compare","args":["shop"],"ok":false}
+{"t":1798314445,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1798314448,"cmd":"peek","args":["shop","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","90"],"ok":true}
+{"t":1798314448,"cmd":"record","args":["shopout"],"ok":true}
+{"t":1798314448,"cmd":"compare","args":["shopout"],"ok":false}
+{"t":1798314452,"cmd":"compare","args":["shopout","--transplant","1"],"ok":true,"session":"shopout","end":"match"}
+{"t":1798314454,"cmd":"peek","args":["shopout","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","39"],"ok":true}
+{"t":1798314454,"cmd":"record","args":["snowvillage"],"ok":true}
+{"t":1798314454,"cmd":"compare","args":["snowvillage"],"ok":false}
+{"t":1798314509,"cmd":"compare","args":["snowvillage","--transplant","1"],"ok":true,"session":"snowvillage","end":"match"}
+{"t":1798314510,"cmd":"peek","args":["snowvillage","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","31"],"ok":true}
+{"t":1798314510,"cmd":"record","args":["tavern"],"ok":true}
+{"t":1798314510,"cmd":"compare","args":["tavern"],"ok":false}
+{"t":1798314517,"cmd":"suspects","args":["--unlooked","--jobs","3"],"ok":true}
+{"t":1798314532,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
+{"t":1798314534,"cmd":"peek","args":["tavern","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","71"],"ok":true}
+{"t":1798314534,"cmd":"record","args":["temple"],"ok":true}
+{"t":1798314534,"cmd":"compare","args":["temple"],"ok":false}
+{"t":1798314556,"cmd":"compare","args":["temple","--transplant","1"],"ok":true,"session":"temple","end":"match"}
+{"t":1798314557,"cmd":"peek","args":["temple","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","77"],"ok":true}
+{"t":1798314557,"cmd":"record","args":["wildcrypt"],"ok":true}
+{"t":1798314557,"cmd":"compare","args":["wildcrypt"],"ok":false}
+{"t":1798314577,"cmd":"compare","args":["wildcrypt","--transplant","1"],"ok":true,"session":"wildcrypt","end":"match"}
+{"t":1798314578,"cmd":"peek","args":["wildcrypt","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","49"],"ok":true}
+{"t":1798314578,"cmd":"record","args":["wildstartinn"],"ok":true}
+{"t":1798314578,"cmd":"compare","args":["wildstartinn"],"ok":false}
+{"t":1798314602,"cmd":"compare","args":["wildstartinn","--transplant","1"],"ok":true,"session":"wildstartinn","end":"match"}
+{"t":1798314606,"cmd":"peek","args":["wildstartinn","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","256"],"ok":true}
+{"t":1798314606,"cmd":"record","args":["wildtent"],"ok":true}
+{"t":1798314606,"cmd":"compare","args":["wildtent"],"ok":false}
+{"t":1798314612,"cmd":"unrun","ok":true}
+{"t":1798314628,"cmd":"suspects","args":["--judge","ACD.EXE+10546","--not-a-bug","the sound driver's call reads its own argument on the stack; place_frames is only the same address at another depth"],"ok":true}
+{"t":1798314633,"cmd":"compare","args":["wildtent","--transplant","1"],"ok":true,"session":"wildtent","end":"match"}
+{"t":1798314636,"cmd":"peek","args":["wildtent","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","52"],"ok":true}
+{"t":1798314636,"cmd":"record","args":["guildnone"],"ok":true}
+{"t":1798314636,"cmd":"record","args":["menuloadleave"],"ok":true}
+{"t":1798314636,"cmd":"compare","args":["menuloadleave"],"ok":false}
+{"t":1798314636,"cmd":"compare","args":["guildnone"],"ok":false}
+{"t":1798314663,"cmd":"compare","args":["guildnone","--transplant","1"],"ok":false,"session":"guildnone","end":"tick 29: buttons.flags","sourced":3}
+{"t":1798314663,"cmd":"compare","args":["menuloadleave","--transplant","1"],"ok":true,"session":"menuloadleave","end":"match"}
+{"t":1798314666,"cmd":"peek","args":["menuloadleave","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","108"],"ok":true}
+{"t":1798314666,"cmd":"record","args":["menuloadnew"],"ok":true}
+{"t":1798314666,"cmd":"compare","args":["menuloadnew"],"ok":false}
+{"t":1798314686,"cmd":"record","args":["guildspellleave"],"ok":true}
+{"t":1798314686,"cmd":"compare","args":["guildspellleave"],"ok":false}
+{"t":1798314707,"cmd":"compare","args":["guildspellleave","--transplant","1"],"ok":false,"session":"guildspellleave","end":"tick 31: resting.room","sourced":2}
+{"t":1798314723,"cmd":"compare","args":["menuloadnew","--transplant","1"],"ok":true,"session":"menuloadnew","end":"match"}
+{"t":1798314726,"cmd":"session","args":["add","loglastpage","--from","questebongive","--tick","81","--seconds","2884","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/loglastpage.inputs","--description","The logbook's pages turned to the last one"],"ok":true}
+{"t":1798314728,"cmd":"peek","args":["menuloadnew","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","301"],"ok":true}
+{"t":1798314741,"cmd":"record","args":["loglastpage"],"ok":true}
+{"t":1798314741,"cmd":"compare","args":["loglastpage"],"ok":false}
+{"t":1798314749,"cmd":"compare","args":["loglastpage","--transplant","1"],"ok":true,"session":"loglastpage","end":"match"}
+{"t":1798314880,"cmd":"quirk","args":["room_rest_bonus_last_list","--at","ACD.EXE+160BF","--what","a rest in a tavern's room (+160BF, +15CE9: +2917C) adds the health of DS:21FD's row at DS:13C8 an hour (the rooms' -1 to 3), which the other rests set to 0 first and this one doesn't: it is whatever list was used last, a drink's or a spell's row or, a list left with none chosen, its last (+172C9); from the 8th on it reads the texts after the five rooms' figures (83 health an hour and more)","--fix","the figure of the room had","--plain","A rented bed heals by the last list used"],"ok":true}
+{"t":1798314962,"cmd":"session","args":["add","roomrestlist","--from","room","--tick","55","--seconds","717","--inputs","/tmp/claude-0/s/779491527089/scratchpad/ins/roomrestlist.inputs","--description","A rest in a tavern's room after its drinks were looked at: the health by the list"],"ok":true}
+{"t":1798314962,"cmd":"session","args":["edit","roomrestlist","1","player_record.hp","5","--note","a scenario: hurt, so the bed's healing shows"],"ok":true}
+{"t":1798314975,"cmd":"record","args":["roomrestlist"],"ok":true}
+{"t":1798314975,"cmd":"compare","args":["roomrestlist"],"ok":false}
+{"t":1798314981,"cmd":"compare","args":["roomrestlist","--transplant","1"],"ok":true,"session":"roomrestlist","end":"match"}
+{"t":1798314994,"cmd":"record","args":["potionleave"],"ok":true}
+{"t":1798314994,"cmd":"compare","args":["potionleave"],"ok":false}
+{"t":1798315015,"cmd":"compare","args":["potionleave","--transplant","1"],"ok":true,"session":"potionleave","end":"match"}
+{"t":1798315026,"cmd":"record","args":["magicleave"],"ok":true}
+{"t":1798315026,"cmd":"compare","args":["magicleave"],"ok":false}
+{"t":1798315050,"cmd":"compare","args":["magicleave","--transplant","1"],"ok":true,"session":"magicleave","end":"match"}
+{"t":1798315060,"cmd":"record","args":["roomleave"],"ok":true}
+{"t":1798315060,"cmd":"compare","args":["roomleave"],"ok":false}
+{"t":1798315082,"cmd":"compare","args":["roomleave","--transplant","1"],"ok":true,"session":"roomleave","end":"match"}
+{"t":1798315092,"cmd":"record","args":["cureleave"],"ok":true}
+{"t":1798315092,"cmd":"compare","args":["cureleave"],"ok":false}
+{"t":1798315127,"cmd":"compare","args":["cureleave","--transplant","1"],"ok":true,"session":"cureleave","end":"match"}
+{"t":1798315127,"cmd":"record","args":["guildspellleave"],"ok":true}
+{"t":1798315127,"cmd":"compare","args":["guildspellleave"],"ok":false}
+{"t":1798315146,"cmd":"compare","args":["guildspellleave","--transplant","1"],"ok":true,"session":"guildspellleave","end":"match"}
+{"t":1798315151,"cmd":"trace","args":["roomrestlist","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["potionleave","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["magicleave","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["roomleave","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["cureleave","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["guildspellleave","--item","rest_room","--lines","30"],"ok":true}
+{"t":1798315151,"cmd":"trace","args":["roomrestlist","--item","player_record","--lines","6"],"ok":true}
+{"t":1798315151,"cmd":"compare","args":["roomrestlist","--fix","room_rest_bonus_last_list"],"ok":false}
+{"t":1798315166,"cmd":"compare","args":["roomrestlist","--transplant","1","--fix","room_rest_bonus_last_list"],"ok":true}
+{"t":1798315175,"cmd":"peek","args":["roomrestlist","--tick","1","DS:01FD","--len","4"],"ok":true}
+{"t":1798315176,"cmd":"peek","args":["roomrestlist","--tick","1","DS:1018","--len","4"],"ok":true}
+{"t":1798315177,"cmd":"peek","args":["roomrestlist","--tick","12","DS:01FD","--len","4"],"ok":true}
+{"t":1798315179,"cmd":"peek","args":["roomrestlist","--tick","12","DS:1018","--len","4"],"ok":true}
+{"t":1798315180,"cmd":"peek","args":["roomrestlist","--tick","30","DS:01FD","--len","4"],"ok":true}
+{"t":1798315182,"cmd":"peek","args":["roomrestlist","--tick","30","DS:1018","--len","4"],"ok":true}
+{"t":1798315185,"cmd":"peek","args":["roomrestlist","--tick","50","DS:01FD","--len","4"],"ok":true}
+{"t":1798315188,"cmd":"peek","args":["roomrestlist","--tick","50","DS:1018","--len","4"],"ok":true}
+{"t":1798315189,"cmd":"peek","args":["roomrestlist","--tick","77","DS:01FD","--len","4"],"ok":true}
+{"t":1798315191,"cmd":"peek","args":["roomrestlist","--tick","77","DS:1018","--len","4"],"ok":true}
+{"t":1798315243,"cmd":"record","args":["crypt"],"ok":true}
+{"t":1798315243,"cmd":"compare","args":["crypt"],"ok":false}
+{"t":1798315267,"cmd":"compare","args":["crypt","--transplant","1"],"ok":true,"session":"crypt","end":"match"}
+{"t":1798315269,"cmd":"peek","args":["crypt","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","28"],"ok":true}
+{"t":1798315269,"cmd":"record","args":["capturelast"],"ok":true}
+{"t":1798315269,"cmd":"compare","args":["capturelast"],"ok":false}
+{"t":1798315292,"cmd":"compare","args":["capturelast","--transplant","1"],"ok":true,"session":"capturelast","end":"match"}
+{"t":1798315294,"cmd":"peek","args":["capturelast","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","38"],"ok":true}
+{"t":1798315294,"cmd":"record","args":["palacecapture"],"ok":true}
+{"t":1798315294,"cmd":"compare","args":["palacecapture"],"ok":false}
+{"t":1798315359,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":true,"session":"palacecapture","end":"match"}
+{"t":1798315361,"cmd":"peek","args":["palacecapture","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","73"],"ok":true}
+{"t":1798315361,"cmd":"record","args":["questagamdown"],"ok":true}
+{"t":1798315361,"cmd":"compare","args":["questagamdown"],"ok":false}
+{"t":1798315399,"cmd":"compare","args":["questagamdown","--transplant","1"],"ok":true,"session":"questagamdown","end":"match"}
+{"t":1798315401,"cmd":"peek","args":["questagamdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","47"],"ok":true}
+{"t":1798315401,"cmd":"record","args":["questblackgatedown"],"ok":true}
+{"t":1798315401,"cmd":"compare","args":["questblackgatedown"],"ok":false}
+{"t":1798315424,"cmd":"compare","args":["questblackgatedown","--transplant","1"],"ok":true,"session":"questblackgatedown","end":"match"}
+{"t":1798315427,"cmd":"peek","args":["questblackgatedown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","80"],"ok":true}
+{"t":1798315427,"cmd":"record","args":["questgemindown"],"ok":true}
+{"t":1798315427,"cmd":"compare","args":["questgemindown"],"ok":false}
+{"t":1798315466,"cmd":"compare","args":["questgemindown","--transplant","1"],"ok":true,"session":"questgemindown","end":"match"}
+{"t":1798315468,"cmd":"peek","args":["questgemindown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","56"],"ok":true}
+{"t":1798315468,"cmd":"record","args":["wildtent"],"ok":true}
+{"t":1798315468,"cmd":"compare","args":["wildtent"],"ok":false}
+{"t":1798315496,"cmd":"compare","args":["wildtent","--transplant","1"],"ok":true,"session":"wildtent","end":"match"}
+{"t":1798315498,"cmd":"peek","args":["wildtent","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","52"],"ok":true}
+{"t":1798315498,"cmd":"record","args":["menuloadnew"],"ok":true}
+{"t":1798315498,"cmd":"compare","args":["menuloadnew"],"ok":false}
+{"t":1798315551,"cmd":"compare","args":["menuloadnew","--transplant","1"],"ok":true,"session":"menuloadnew","end":"match"}
+{"t":1798315555,"cmd":"peek","args":["menuloadnew","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","301"],"ok":true}
+{"t":1798315567,"cmd":"peek","args":["crypt","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","28"],"ok":true}
+{"t":1798315570,"cmd":"peek","args":["capturelast","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","38"],"ok":true}
+{"t":1798315572,"cmd":"peek","args":["palacecapture","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","73"],"ok":true}
+{"t":1798315573,"cmd":"peek","args":["questagamdown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","47"],"ok":true}
+{"t":1798315576,"cmd":"peek","args":["questblackgatedown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","80"],"ok":true}
+{"t":1798315577,"cmd":"peek","args":["questgemindown","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","56"],"ok":true}
+{"t":1798315580,"cmd":"peek","args":["wildtent","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","52"],"ok":true}
+{"t":1798315585,"cmd":"peek","args":["menuloadnew","ACD.EXE+48497","ACD.EXE+484A7","ACD.EXE+484B7","ACD.EXE+484C7","ACD.EXE+484D7","ACD.EXE+484E7","ACD.EXE+484F7","ACD.EXE+48507","ACD.EXE+48517","ACD.EXE+48527","--len","16","--tick","301"],"ok":true}
+{"t":1798315657,"cmd":"record","args":["roomrestlist"],"ok":true}
+{"t":1798315657,"cmd":"compare","args":["roomrestlist"],"ok":false}
+{"t":1798315666,"cmd":"compare","args":["roomrestlist","--transplant","1"],"ok":true,"session":"roomrestlist","end":"match"}
+{"t":1798315669,"cmd":"peek","args":["roomrestlist","--tick","53","DS:01FD"],"ok":true}
+{"t":1798315680,"cmd":"compare","args":["roomrestlist","--transplant","1","--fix","room_rest_bonus_last_list"],"ok":false,"sourced":3}
+{"t":1798315860,"cmd":"suspects","args":["--unlooked","--jobs","3"],"ok":true}
+{"t":1798315945,"cmd":"unrun","ok":true}
+{"t":1798316023,"cmd":"compare","args":["guildspellleave","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316023,"cmd":"compare","args":["buyarmour","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316024,"cmd":"compare","args":["editorkeys","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316031,"cmd":"compare","args":["loadempty","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316043,"cmd":"compare","args":["mapguards","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316053,"cmd":"compare","args":["guildpoor","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316060,"cmd":"compare","args":["menuloadempty","--played","--fast"],"ok":true}
+{"t":1798316063,"cmd":"compare","args":["mapboat","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316063,"cmd":"compare","args":["position","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316068,"cmd":"compare","args":["repairnone","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316077,"cmd":"compare","args":["restnone","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316083,"cmd":"compare","args":["savecancel","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316089,"cmd":"compare","args":["repairbusy","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316092,"cmd":"compare","args":["storeback","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316095,"cmd":"compare","args":["storefull","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316100,"cmd":"compare","args":["worldmapback","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316110,"cmd":"compare","args":["roomrestlist","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316139,"cmd":"compare","args":["potionleave","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316150,"cmd":"compare","args":["paralysed","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316158,"cmd":"compare","args":["wildask","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316167,"cmd":"compare","args":["magicleave","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316178,"cmd":"compare","args":["roomleave","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316183,"cmd":"compare","args":["loglastpage","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798316194,"cmd":"compare","args":["cureleave","--transplant","1","--played","--fast"],"ok":true}

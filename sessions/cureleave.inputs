@@ -1,0 +1,9 @@
+# As cure: the cures' list left by Esc (+1DE39).
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+563500:{keydown esc}
+563800:{keyup esc}
+567000:{click 320 70}
+570000:{keydown e}
+570300:{keyup e}

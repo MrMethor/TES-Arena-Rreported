@@ -230,7 +230,7 @@ impl Arena {
         let mut texture: u8 = 1;
         let reload = self.flags.world2 & 0x400 != 0;
         // +0F366: reading again, the flats the map uses marked (DS:A2DE on); only those are loaded (`+0F25E`).
-        let marks = reload.then(|| flats_marked(self.flags.world, self.flags.world2, level, self.map.as_deref(), self.floor.as_deref()));
+        let mut marks = reload.then(|| flats_marked(self.flags.world, self.flags.world2, level, self.map.as_deref(), self.floor.as_deref()));
         let level = &mut self.level;
         let mut text = Text { bytes: inf, at: 0 };
         let mut more = text.skip_blanks();
@@ -240,7 +240,7 @@ impl Arena {
                     let section = text.bytes.get(text.at + 3).map_or(0, |b| b & 0xDF);
                     more = text.next_line();
                     match section {
-                        b'A' if more => more = flats(&mut text, level, &mut kinds, marks.as_deref()),
+                        b'A' if more => more = flats(&mut text, level, &mut kinds, marks.as_deref_mut()),
                         b'U' if more => more = sounds(&mut text, &mut level.sound_numbers),
                         b'X' if more => more = to_section(&mut text),
                         _ => {}
@@ -378,7 +378,7 @@ fn textures(text: &Text, reload: bool) -> u8 {
 /// The `@FLATS` section (`+0ED0D`), to the next `@`: a `*` line's number (`*ITEM n`) the next flat's kind; any other
 /// a flat (`+0F22D`): its record (`flat_base` on, 5 bytes: the first four 0) from its options (a letter, `:`, a
 /// number: `Y` +0, `H` +1, `N` +2, `F` +3, any other +4). False at the text's end.
-fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], marks: Option<&[u8]>) -> bool {
+fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], mut marks: Option<&mut [u8]>) -> bool {
     let mut flat: u8 = 0;
     loop {
         match text.byte() {
@@ -389,6 +389,13 @@ fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], marks: Opt
                 let n = usize::from(text.number());
                 if let Some(k) = kinds.get_mut(n) {
                     *k = flat;
+                }
+                // +0ED35: a kind's flat is loaded whether the map uses it or not; with kind 14, the next too (+0ED3E).
+                if let Some(m) = &mut marks {
+                    let last = usize::from(flat) + usize::from(n == 0xE);
+                    if let Some(m) = m.get_mut(usize::from(flat)..=last) {
+                        m.iter_mut().for_each(|m| *m = m.wrapping_add(1));
+                    }
                 }
                 if !text.next_line() {
                     return false;
@@ -404,7 +411,7 @@ fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], marks: Opt
                 // `flat_frames` left as it was. A loaded one's frames go there, by `DS:CCC0` (every flat counted).
                 let word = text.word();
                 let dashed = word.first() == Some(&b'-');
-                let loaded = match marks {
+                let loaded = match &marks {
                     Some(m) => m.get(usize::from(flat)).is_some_and(|&b| b != 0) && !dashed,
                     None => true,
                 };

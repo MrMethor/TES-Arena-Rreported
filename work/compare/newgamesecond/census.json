@@ -1,17 +1,10 @@
 {
   "counts": 5,
-  "recorded": "934c94a5b9db60229ce882018f35c46afdd7238dca85e26b4e2b7d52e8016372",
-  "port": "1031e0637489d4210e75593307db032ad4e36bd45691d3bfcccb7ea94c6f7d90",
-  "commit": "64c27c573944a7b7d4b988855cee6a93d20d0cc5",
+  "recorded": "c38bafa26c190033bd2c3dfaed4622718a0ae64f2829bf76e36b629b942b2da4",
+  "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+  "commit": "de0d3058956c0ac09d8cf88767e00bada962d4b2",
   "passes": 316,
-  "fields": {
-    "pilfered": {
-      "ticks": 1,
-      "session": "newgamesecond",
-      "tick": 20,
-      "what": "pilfered[0]: original 0, port 65535"
-    }
-  },
+  "fields": {},
   "unset": {},
   "screen": null,
   "sound": null,

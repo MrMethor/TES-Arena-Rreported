@@ -1,0 +1,27 @@
+{
+  "counts": 5,
+  "recorded": "5a36375443faafc71fbdc9dcab200dd589ba9df467dee99eff87119c0267ed06",
+  "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+  "commit": "de0d3058956c0ac09d8cf88767e00bada962d4b2",
+  "passes": 27,
+  "fields": {},
+  "unset": {},
+  "screen": null,
+  "sound": null,
+  "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
+  "notes": {},
+  "from": 1,
+  "ticks": 28,
+  "last": 28,
+  "drew": true,
+  "sounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "made": [
+    "pcm",
+    "opl",
+    "mixer"
+  ]
+}

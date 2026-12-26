@@ -35,7 +35,7 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   into `move_buttons`. A button held as a screen opened (walking by the mouse, F1 pressed) and let go in it is a
   click at the next pass, where the mouse is: `sheetdrop`'s Done (0-31 x 170-187) is over the portrait, and the
   sheet opens again. Fixed, the buttons as the screen closes are the last pass's.
-- **The hotkeys** (`hotkeys` +25520, scan codes): Esc 01h `game_menu`; A 1Eh (or the joystick's first button)
+- **The hotkeys** (`hotkeys` +25520, scan codes): Esc 01h `game_menu`; A 1Eh (or the Spaceball's first button, `play.md`)
   ready; C 2Eh `cast_spell` unless `player_flags` & 8 (Shift C repeats the last spell, DS:5CAE); P 19h `key_p` (steal);
   S 1Fh +2579C (the status); U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
   `player_state` ^= 2000h (the compass); L 26h `logbook_key`; R 13h `rest_key`. F2 and F3 are read after them
@@ -489,7 +489,8 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   `rest_hours`, `rest_passes` 0.
 - `+2917C` (an hour's recovery): `+2927E` (attributes under their base gain endurance / 10, then `record_derive`),
   health (its most x hours: 16-bit) x (health bonus +53h x 5 + 60, + 20 for class 24h) / 1000, with DS:21FD's room
-  bonus by `rest_room` (class 0Fh adds the health bonus) x hours, at least 1; fatigue (most x hours / 1000) x
+  bonus by `rest_room` (DS:13C8; class 0Fh adds the health bonus) x hours, at least 1: a rest in a dungeon or a street sets it to
+  0 first (+15DF2, +15F16, +16062), one in a tavern's room doesn't (quirk `room_rest_bonus_last_list`); fatigue (most x hours / 1000) x
   (bonus x 5 + 70); a caster's spell points their most x hours / 8. DS:A886, A888 and 12D0 hold its numbers: words
   other code uses too (`scratch_*`, ignored).
 - After the vision (+1ECEF, due once at level 1 or more with fewer than 8 staff pieces: +1EC80 sets DS:0F76) at a
@@ -3240,3 +3241,13 @@ What made the port's pictures between ticks differ from the original's, and what
   27 sessions compared match whole: the 23 of the lists (the six held pictures', `haggle*`, `spellmk*`, `ninthflat`,
   `repair*`) with a first form that gave the list's picture without drawing the pointer again (the same picture), and
   `repairdear`, `spellmkfx`, `haggle`, `questagamout`, `questheartgive`, `mapsearch`, `journey` with this one.
+- **What a closed list leaves in DS:13C8** (2026-12-26): `+17074` ends with `cmp cl,al` on the row's low byte (`+172C9`), so none
+  (FFFFh) comes back as FFh over the list's last row; the six lists that store AL before testing AX (the guild's spells
+  +1C33C, potions +1C9AE and magic items +1CC94, the drinks +1D4E1, the rooms +1D6A9, the cures +1DE39) leave the last row
+  there, not FFh (`listbox::row_low`). The lists of `+2174E` (identify, the store's sell) don't write it when left. Sessions
+  `guildspellleave`, `potionleave`, `magicleave`, `roomleave`, `cureleave`; `roomrestlist` rests on it.
+- **Found by the paths no session had run** (2026-12-26, the port's own faults, mended): the empty slot's "No game saved here...."
+  is white, as the slots' names (`+2675B`; `loadempty`, `menuloadempty`, `savecancel`); the world map keeps the screen as it
+  opens and, closed with no journey, gives it back at once (`+25820`, `+2585B`; `worldmapback`); a full inventory's box in the store
+  (`storefull`); a level's `*ITEM` flats are loaded with their pictures' counts though no cell has one (`+0ED35`, and with 14 the
+  next, `+0ED3E`), or a person put in later stands still (`paralysed`).

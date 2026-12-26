@@ -1,0 +1,8 @@
+# From store's tick 16, the shortsword whole: the keeper clicked (MENU OPTIONS), R (the inventory's list), Enter on it:
+# "Your Shortsword does not need any repairing." (+1E166) in the bar; E.
+658000:{click 320 70}
+660000:{keydown r}
+660300:{keyup r}
+663000:{keydown enter}
+663300:{keyup enter}
+668000:e

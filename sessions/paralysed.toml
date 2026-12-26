@@ -1,0 +1,113 @@
+description = "from dungeon's tick 440, a scenario's player bitten by spiders (race 9) and paralysed (+2ADE9)"
+inputs = "paralysed.inputs"
+seconds = 640.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "e079443f0961c0fa1157cff3b9b3fda55748316b9b7a193c7636071291f1c49e"
+run = "a66fa9c37796ba7718e4f9aef811ec05b1791fd5173cdbcea97a6134d06b56bb"
+ticks = 385
+clockwork = "0.1.0"
+memory = "7fd9da5c98760032a405cf05a93ef70b5051ee149f3e24b9ec1bd8b5102fdedb"
+identity = "0202c856e0091a219ee06b3709d332836787e8a6825de0367f1bbc82205bd3d7"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: enough health to be bitten for long"
+
+[edit.value]
+hp = 3000
+max_hp = 3000
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A369"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A787"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABA5"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AFC3"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "MEM+6B4E4"
+type = "u8"
+note = "a scenario: creature 0's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "MEM+6B902"
+type = "u8"
+note = "a scenario: creature 1's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "MEM+6BD20"
+type = "u8"
+note = "a scenario: creature 2's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "MEM+6C13E"
+type = "u8"
+note = "a scenario: creature 3's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "MEM+6C55C"
+type = "u8"
+note = "a scenario: creature 4's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "MEM+6C97A"
+type = "u8"
+note = "a scenario: creature 5's race (its record's +4 in creature_data_segment 6B4Eh), the rat's 1 made 9, the spider's"
+value = 9
+
+[[edit]]
+tick = 2
+at = "player_record.resistance"
+note = "a scenario: the bite's roll always under it"
+value = 100

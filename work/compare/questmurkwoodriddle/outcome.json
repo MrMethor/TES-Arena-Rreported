@@ -1,5 +1,5 @@
 {
-  "recorded": "213c89ef01221b389248c2b198e1624768401efc66112f5d57efe477512476f6",
+  "recorded": "fbdd77943f56dffc07818c90cecabf5571256cffe3154b7f2cfc5248d0c3bcce",
   "from": 1,
   "first": 1,
   "last": 63,
@@ -7,9 +7,13 @@
   "ticks": 63,
   "fed": [],
   "differs": null,
-  "fields_only": false,
-  "drew": true,
-  "unsounded": [],
-  "port": "c28cebe9cb544abc00dc398e644b9f20e7e24011144e52835eef4d6b132e39da",
-  "by": "comparison"
+  "fields_only": true,
+  "drew": false,
+  "unsounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+  "by": "census"
 }

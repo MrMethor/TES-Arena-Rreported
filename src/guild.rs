@@ -683,14 +683,14 @@ impl Arena {
         self.guild_waits(tick, Wait::Spells)
     }
 
-    /// The spells' row chosen (`+17074`'s end, `+1C33C`): DS:13C8 its low byte (FFh none); none, the bar back and the
+    /// The spells' row chosen (`+17074`'s end, `+1C33C`): DS:13C8 its low byte (`row_low`); none, the bar back and the
     /// menu (`+1CC5A`); else the bar back (`+17900`) and the spell's page. True while it runs.
     fn spell_chosen(&mut self, tick: &Tick, row: u16) -> bool {
         self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
-        self.resting.room = row as u8;
+        self.resting.room = crate::listbox::row_low(row, self.guild.as_ref().map_or(0, |g| g.spells.len()));
         self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             return self.guild_menu_again(tick);
@@ -958,19 +958,18 @@ impl Arena {
         row
     }
 
-    /// The potions' row chosen (`+1C9AE`): DS:13C8 its low byte (FFh none), `button_flags` back and the bar back
+    /// The potions' row chosen (`+1C9AE`): DS:13C8 its low byte (`row_low`), `button_flags` back and the bar back
     /// (`+17900`); none, the menu; else how many (`+1CA38`). True while it runs.
     fn potion_chosen(&mut self, tick: &Tick, row: u16) -> bool {
         self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
+        self.resting.room = crate::listbox::row_low(row, usize::from(POTIONS));
         self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
-            self.resting.room = 0xFF;
             return self.guild_menu_again(tick);
         }
-        self.resting.room = row.min(POTIONS - 1) as u8;
         self.potions_asked(tick)
     }
 
@@ -1053,7 +1052,8 @@ impl Arena {
         self.guild_waits(tick, Wait::Identify)
     }
 
-    /// The inventory's row chosen (`+2174E`'s end: DS:13C8, `+17900`): none, back; an item without flags 2 (known),
+    /// The inventory's row chosen (`+2174E`'s end: DS:13C8, `+17900`): none, back (+21793, DS:13C8 not written); an
+    /// item without flags 2 (known),
     /// DS:6F5C in the bar; else its price a tenth of its value (1 at most 10), on the holiday its factor (`+163AB`
     /// with 3): 0, free (DS:7210's message box) and identified; else asked in the bar (DS:6F7B, `+167C8` with DS:13D3
     /// 1: its row). True while it runs.
@@ -1064,7 +1064,6 @@ impl Arena {
         }
         self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
-            self.resting.room = 0xFF;
             return self.guild_menu_again(tick);
         }
         let row = usize::from(row).min(0x27);
@@ -1183,7 +1182,7 @@ impl Arena {
         rows
     }
 
-    /// The magic items' row chosen (`+1CC94`): DS:13C8 its low byte, `button_flags` back and the bar back
+    /// The magic items' row chosen (`+1CC94`): DS:13C8 its low byte (`row_low`), `button_flags` back and the bar back
     /// (`+17900`); none, the menu; else its record (`+1CE1B`: DS:1391 its price), on the holiday its factor, and the
     /// haggle by the guild's margins (`+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
     fn magic_item_chosen(&mut self, tick: &Tick, row: u16) -> bool {
@@ -1192,14 +1191,13 @@ impl Arena {
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
-        self.bar_back_let_go(tick);
         let count = self.guild.as_ref().map_or(0, |g| g.items.len());
+        self.resting.room = crate::listbox::row_low(row, count);
+        self.bar_back_let_go(tick);
         if row == crate::listbox::NONE || count == 0 {
-            self.resting.room = 0xFF;
             return self.guild_menu_again(tick);
         }
         let row = row.min(count as u16 - 1);
-        self.resting.room = row as u8;
         let record = self.guild.as_ref().map_or([0; 11], |g| g.items[usize::from(row)]);
         let price = self.guild_price(u32::from_le_bytes([record[5], record[6], record[7], record[8]]), 4);
         let margin = self.guild_haggle_margins(true)[0];

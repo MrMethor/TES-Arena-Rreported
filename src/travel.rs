@@ -31,6 +31,8 @@ impl Arena {
             None
         };
         let Some(text) = refused else {
+            // +25820 (+0A611): the screen and the palette kept, for `+0A6B5` as the map closes.
+            self.drawn.push(crate::drawn::Drawn::KeepScreen);
             self.world_map(tick);
             return true;
         };

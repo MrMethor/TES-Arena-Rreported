@@ -1,0 +1,22 @@
+description = "A rest in a tavern's room after its drinks were looked at: the health by the list"
+inputs = "roomrestlist.inputs"
+seconds = 717.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "a67b4f7b6950039c07cd5caa82f00a04c0aabee94467cdd2cb73d06cf82c3cd2"
+run = "c385bf353f2aaa383f38396295c2fc102b2d75ac0b5d3c3574f9819a0abab7af"
+ticks = 53
+clockwork = "0.1.0"
+memory = "8435ab032e9e7d2a68118d36209f3c246213a2341ea89de9e90666fcf45ab59a"
+identity = "123a97109d9446abfe8f2f280ec27e46641a2f14dc89171f58af834fa70267b5"
+
+[[edit]]
+tick = 1
+at = "player_record.hp"
+note = "a scenario: hurt, so the bed's healing shows"
+value = 5

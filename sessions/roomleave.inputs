@@ -1,0 +1,11 @@
+# As room: the rooms' list left by Esc (+1D6A9: DS:13C8 its last row).
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:g
+672000:{keydown esc}
+672300:{keyup esc}
+675000:{click 320 90}
+678000:e

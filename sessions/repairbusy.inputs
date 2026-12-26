@@ -1,0 +1,53 @@
+# From store's tick 16, six damaged shortswords by a scenario: the keeper clicked, R, Enter on the list's first line, YES to
+# its terms, a click (the deal), five times over (from the second on R asks which job, newold.img: NEW clicked); the
+# sixth: "Sorry, I already have my hands full..." (+1E16B) in the bar, a click, E.
+658000:{click 320 70}
+661000:{keydown r}
+661300:{keyup r}
+664000:{keydown enter}
+664300:{keyup enter}
+666500:{mouse 224 133 0}
+667000:{click 224 133}
+670000:{click 224 133}
+673000:{keydown r}
+673300:{keyup r}
+675500:{mouse 224 133 0}
+676000:{click 224 133}
+679000:{keydown enter}
+679300:{keyup enter}
+681500:{mouse 224 133 0}
+682000:{click 224 133}
+685000:{click 224 133}
+688000:{keydown r}
+688300:{keyup r}
+690500:{mouse 224 133 0}
+691000:{click 224 133}
+694000:{keydown enter}
+694300:{keyup enter}
+696500:{mouse 224 133 0}
+697000:{click 224 133}
+700000:{click 224 133}
+703000:{keydown r}
+703300:{keyup r}
+705500:{mouse 224 133 0}
+706000:{click 224 133}
+709000:{keydown enter}
+709300:{keyup enter}
+711500:{mouse 224 133 0}
+712000:{click 224 133}
+715000:{click 224 133}
+718000:{keydown r}
+718300:{keyup r}
+720500:{mouse 224 133 0}
+721000:{click 224 133}
+724000:{keydown enter}
+724300:{keyup enter}
+726500:{mouse 224 133 0}
+727000:{click 224 133}
+730000:{click 224 133}
+733000:{keydown r}
+733300:{keyup r}
+735500:{mouse 224 133 0}
+736000:{click 224 133}
+739000:{click 224 133}
+742000:e

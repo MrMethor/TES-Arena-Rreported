@@ -1,0 +1,9 @@
+# As saveguards: the guard called, then Shift M with it near: "You cannot travel when monsters are near..." (+25817).
+632500:p
+633000:{mouse 320 70 0}
+634000:{click 320 70}
+638500:{keydown lshift}
+638600:{keydown m}
+638900:{keyup m}
+639000:{keyup lshift}
+642500:{click 320 80}

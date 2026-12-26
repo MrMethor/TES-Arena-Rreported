@@ -1,0 +1,48 @@
+description = "the mages' guild's magic items left by Esc"
+inputs = "magicleave.inputs"
+seconds = 678.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "de3f25c3669d4a0723f41129701ade6aedc2e8bb1f0c621422d25db9aad4b0bd"
+run = "4df19f3e9601cffd2a27dacd676a057b835ff454a00a44ae9a9243811041015d"
+ticks = 67
+clockwork = "0.1.0"
+memory = "71a7f6ab92fc76fc86f2f52836c515918fb9e968971abb54a0347f6c2096d430"
+identity = "0e1953414e9bcccbc3b49a5b57730d9a340077ecc88e0b8fef9a74ec23b99938"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

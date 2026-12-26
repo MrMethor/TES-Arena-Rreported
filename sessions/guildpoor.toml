@@ -1,0 +1,56 @@
+description = "a spell asked for in the mages' guild with too little gold"
+inputs = "guildpoor.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "9681f3ae1dfc22b3504c062bb3ba95da338a1163e865dc605f102392a4ef7141"
+run = "6bb55186a4de1862f18aa7c55d6f67da8b684fcbf5cd496c474b566dd0e42896"
+ticks = 38
+clockwork = "0.1.0"
+memory = "930f57effcfc22807b363620fe4356094ad9eaa578191d0e90384bacd3e207cc"
+identity = "07ae6dd4b1a53b2d33cae0d34cb68b95c05af34b980b15c9ebcb4e97f4b42d2b"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: too little gold"
+value = 50
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

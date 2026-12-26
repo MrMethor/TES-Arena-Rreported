@@ -33,7 +33,12 @@ target/release/arena.exe play --start .rrc/start/cell-0
   The original's handler (`+071BC`) queues each of those presses (session `heldkey`: a letter and Backspace held in a
   note on the automap, M and Enter). The arrows, Shift, Ctrl and Alt queue no character (0 in the key table, +46344), so
   a walk never fills the key ring. Clockwork's window sends a key once.
-- The joystick isn't read (`unported`: +11B29, +2F501).
+- What the code and older notes call "the joystick" is a **Spaceball**, SpaceWare's six-axis controller, and nothing else: at
+  start-up `+2F26E` looks through the interrupt vectors for a driver that has `SpaceWare (R)` (DS:0170) three bytes past its
+  entry (`+11968`, `+11991`, `+119A7`), and DS:8BEC is 1 only then. The program reads no joystick: it has no access to port
+  201h and no INT 15h/84h. The driver's calls are `+11B29` (function 3, the buttons) and `+11A82` (0Bh, the six axes), scaled
+  by the tables from DS:8C0C on (walk, strafe, turn, pointer, lists, map). Not ported (`unported`), as no play without that
+  driver comes there.
 
 ## Play-testing (Rrecreate D124)
 

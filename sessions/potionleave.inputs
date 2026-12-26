@@ -1,0 +1,14 @@
+# As potion: the potions' list left by Esc (+1C9AE: DS:13C8 its last row), then the inventory's to identify (+1C47C: DS:13C8 as it was).
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown p}
+664300:{keyup p}
+667000:{keydown esc}
+667300:{keyup esc}
+670000:{keydown d}
+670300:{keyup d}
+673000:{keydown esc}
+673300:{keyup esc}
+676000:e

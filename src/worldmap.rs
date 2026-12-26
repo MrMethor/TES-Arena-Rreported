@@ -1124,6 +1124,15 @@ impl Arena {
             self.level.number = self.level.number.wrapping_add(w.level_back);
             return;
         }
+        if !journey {
+            // +2585B (+0A6B5): as from a dungeon's way out, the town's screen back.
+            self.drawn.extend([
+                crate::drawn::Drawn::Black,
+                crate::drawn::Drawn::ScreenBack,
+                crate::drawn::Drawn::Copied,
+                crate::drawn::Drawn::PaletteBack,
+            ]);
+        }
         if journey {
             if let Some(first) = self.town.back.first_mut() {
                 *first = 0;

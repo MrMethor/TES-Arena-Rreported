@@ -1,0 +1,26 @@
+description = "R with the player whole, from the cell session's tick 430: no rest is needed, twice"
+inputs = "restnone.inputs"
+seconds = 413.0
+
+[from]
+session = "cell"
+tick = 430
+cycle = 3152590490
+
+[trace]
+hash = "a4cc9b5fbbed8a50a0bba905613ca102d299b17f7e53f45916ebaa13b2c0a4b0"
+run = "2048f860ba92e1dbc32b739ae8035a9a8767854369d731020fbc737fb8aa8e0a"
+ticks = 45
+clockwork = "0.1.0"
+memory = "74e5a48e51a648766a1453d46c170792ba103ceadc8b243b2970aba35cbab687"
+identity = "d105420bc4cfeda08b29bd698722422ed95b8fa7fe9d09423dda7b4b2604ae20"
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player whole"
+
+[edit.value]
+hp = 25
+max_hp = 25
+stamina = 9000

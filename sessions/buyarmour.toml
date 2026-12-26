@@ -1,0 +1,16 @@
+description = "The first armour bought in the village's equipment store"
+inputs = "buyarmour.inputs"
+seconds = 677.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "13b7c47ff5226932f1297697beb58489417b106a297a5d5a0476550c8de33e9d"
+run = "965ac1266862723451f0205e7bbb43cdf42342385aba573cb66f6e4414e2fbca"
+ticks = 34
+clockwork = "0.1.0"
+memory = "5265d470a712fc9227f4be2522e8b5057855955380cd0085191729d531ac28e3"
+identity = "936599feb02dc532f8f1af7e0d8cad9413393961364fe2643e24ca2c4f909033"

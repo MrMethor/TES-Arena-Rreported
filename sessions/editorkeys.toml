@@ -1,0 +1,16 @@
+description = "A save's name typed with the arrows and ended by the right button, from the cell session's end"
+inputs = "editorkeys.inputs"
+seconds = 484.0
+
+[from]
+session = "cell"
+tick = 750
+cycle = 3717394297
+
+[trace]
+hash = "ee89b7796710424d826f3b9f2862e6b322e3242f6a3b0f77249daa7e82fe26cc"
+run = "79bcc5a4bbfb3bbcc304f2302f2582e80cdee856eaea24f1f54710f22f4f77fe"
+ticks = 66
+clockwork = "0.1.0"
+memory = "f4315e3c7a98a5a88afd5761f533fadd885f81f3e3573642febbf2d8cf9f9b48"
+identity = "42301d045ec35788027f84870ffaf5b118db15203b2f8cbe13183c502509e265"

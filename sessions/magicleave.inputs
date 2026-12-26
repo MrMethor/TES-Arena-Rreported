@@ -1,0 +1,10 @@
+# As magic: the magic items' list left by Esc (+1CC94).
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown m}
+664300:{keyup m}
+667000:{keydown esc}
+667300:{keyup esc}
+670000:e

@@ -1,0 +1,17 @@
+# From the cell session's end: the game menu, SAVE GAME, the third slot, its name typed with the arrows (+0A005,
+# +0A026): "tst", left twice, "e", right, an "x", Backspace; ended by the right button (+0A17E).
+466000:{esc}
+467000:{esc}
+469000:{click 320 132}
+471000:{click 320 34}
+473000:tst
+474000:{keydown left}
+474100:{keyup left}
+474500:{keydown left}
+474600:{keyup left}
+475000:e
+475500:{keydown right}
+475600:{keyup right}
+476000:x
+476500:{bksp}
+478000:{rclick 320 110}

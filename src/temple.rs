@@ -299,7 +299,7 @@ impl Arena {
         (self.temple_price(u32::from(price), 3), price)
     }
 
-    /// The affliction chosen (DS:13C8 its row, FFh none), the buffer put back as `+17074` kept it; none, the menu.
+    /// The affliction chosen (DS:13C8 its row, `row_low`), the buffer put back as `+17074` kept it; none, the menu.
     /// One (`+1DDCD`): its price paid (`+1DEB2`: too little gold, DS:198C in the bar) and cured (its handler's flag,
     /// `+2EBD4`). All: paid the EAX the list left (quirk `cure_all_priced_by_row`: hook `cure_all_price`; fixed, the
     /// total), then its handlers with AX their counter (quirk `cure_all_counter_clobbered`: the first's cure, then a
@@ -309,7 +309,8 @@ impl Arena {
         let Some(t) = &mut self.temple else { return false };
         self.buttons.flags = t.button_flags;
         let (afflictions, total) = (t.afflictions.clone(), t.total);
-        self.resting.room = row as u8;
+        let all_row = usize::from(afflictions.len() >= 2);
+        self.resting.room = crate::listbox::row_low(row, afflictions.len() + all_row);
         if row == crate::listbox::NONE {
             return self.temple_menu_again(tick);
         }

@@ -1,0 +1,8 @@
+# As boat: the boat entered, then Shift M: "You cannot travel from a boat..." (+25804), its box clicked away.
+655000:{mouse 348 105 0}
+656000:{click 348 105}
+660000:{keydown lshift}
+660100:{keydown m}
+660400:{keyup m}
+660500:{keyup lshift}
+664000:{click 320 80}

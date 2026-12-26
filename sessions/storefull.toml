@@ -1,0 +1,250 @@
+description = "the equipment store with the inventory's 40 slots in use: no buying, and the list of 40 paged to sell from"
+inputs = "storefull.inputs"
+seconds = 681.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "e0d28388a062c3ab7b7299b93761c1d4db288ecd3f99eed659038614d718c980"
+run = "2cfeac95115e2643e2d64e5046b9174bb70fdaf2da815650bd660c01cca5def8"
+ticks = 37
+clockwork = "0.1.0"
+memory = "3a1c3051cb1fa2555036a759647d0a70b5ea555c52d05218c41e162520ac9063"
+identity = "05a9051b80e635eabcec33dd9c865cb5f954f141a9e1afea73ed4131d405f183"
+
+[[edit]]
+tick = 1
+at = "player_record.items[1].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[2].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[3].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[4].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[5].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[6].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[7].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[8].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[9].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[10].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[11].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[12].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[13].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[14].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[15].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[16].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[17].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[18].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[19].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[20].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[21].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[22].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[23].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[24].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[25].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[26].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[27].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[28].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[29].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[30].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[31].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[32].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[33].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[34].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[35].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[36].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[37].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[38].flags"
+note = "a scenario: the slot in use"
+value = 64
+
+[[edit]]
+tick = 1
+at = "player_record.items[39].flags"
+note = "a scenario: the slot in use"
+value = 64

@@ -808,7 +808,14 @@ impl Arena {
             if asked.is_none() {
                 self.resting.hours = self.resting.hours.wrapping_add(1);
             }
+            // +160BC (+15CE6): the recovery by DS:13C8, not set first as the other rests set it: the last list's row
+            // (quirk room_rest_bonus_last_list; fixed, the room had, Double's nothing where only its file is known).
+            let row = self.resting.room;
+            if !rrc_runtime::keeps("room_rest_bonus_last_list") {
+                self.resting.room = self.room.bed.filter(|b| b.0 == self.room.end).map_or(1, |b| b.1);
+            }
             self.recover(1);
+            self.resting.room = row;
             if asked.is_some() {
                 self.room.hours = self.room.hours.wrapping_sub(1);
             }

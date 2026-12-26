@@ -17,6 +17,13 @@ use crate::{Arena, unported};
 const DS: u32 = 0x3BA00;
 /// None selected.
 pub const NONE: u16 = 0xFFFF;
+
+/// The low byte `+17074` returns for `row` of `count` (`+172C9`): one at or past the count the last, and so for none
+/// too, whose high byte alone still says it is none.
+pub fn row_low(row: u16, count: usize) -> u8 {
+    let (low, count) = (row as u8, count as u8);
+    if count > low { low } else { count.wrapping_sub(1) }
+}
 /// The rows' places in `ListBox::rows`.
 const SHOWN: usize = 0;
 const SELECTED: usize = 1;

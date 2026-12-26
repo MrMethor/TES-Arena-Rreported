@@ -1,0 +1,8 @@
+# From the cell session's tick 430, as rest, the player whole by a scenario's edit: R refuses, "You don't need to rest."
+# (+15BC3), its box clicked away, and R again, clicked again.
+402000:{keydown r}
+402300:{keyup r}
+405000:{click 320 80}
+407000:{keydown r}
+407300:{keyup r}
+410000:{click 320 80}

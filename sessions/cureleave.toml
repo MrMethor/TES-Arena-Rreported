@@ -1,0 +1,43 @@
+description = "a temple's cures left by Esc"
+inputs = "cureleave.inputs"
+seconds = 578.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "986184dec55fa55274c0b0c661520d91d29ff81255cfee4f82a18276dbef5efe"
+run = "ec18423e6449b63d59cf441f31bbf2bc25c847c211cda74f883fdf1d605a8a1e"
+ticks = 76
+clockwork = "0.1.0"
+memory = "1cf9eb7074308ea879b40a8a64464539076cd463ad57350320acfce9930217d3"
+identity = "97a9e2dcce714bc57fdb486089b64a2cef601a911c843aa9a2f3e90b2021ddc9"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 30
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    60,
+    43,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

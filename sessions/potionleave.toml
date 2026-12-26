@@ -1,0 +1,42 @@
+description = "the mages' guild's potions and identifying left by Esc"
+inputs = "potionleave.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "1ed5291674658af13804e65f02b1fa83c078483c193fdffece5d87afe9ce5c15"
+run = "22dcf110ae4df40bbed3d7bb689186714ae91485b6283279bbd005be16e62ec2"
+ticks = 71
+clockwork = "0.1.0"
+memory = "48e079609c3a5690f8477ef099ebd8b86f35b1ad34ad08e9b00cc259e6bf99fc"
+identity = "e1305c4dbe19ddec7a92e0548483b5934401341d97d1bbd6a57645e235116c59"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

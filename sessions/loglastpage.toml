@@ -1,0 +1,16 @@
+description = "The logbook's pages turned to the last one"
+inputs = "loglastpage.inputs"
+seconds = 2884.0
+
+[from]
+session = "questebongive"
+tick = 81
+cycle = 22845172761
+
+[trace]
+hash = "4cd32268913b1234e8763548b942e4b5bba4602f0170174a74b0f3af1c768444"
+run = "20917c1df32449f4c44c0a0984afff9e2bc8f015978fd1ba80c4b58df8f0e43a"
+ticks = 30
+clockwork = "0.1.0"
+memory = "c7d9af59b1f59cc7102811be2c264b43d5aeeeb4eef4f28173253e6d3a6448c8"
+identity = "7c4d8bea42e20c2ab262160dd75cbb9e032dd0e9b8d187f0f0b63dbcb29e1760"

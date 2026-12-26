@@ -202,6 +202,10 @@ pub struct Room {
     pub days: u8,
     pub hours: u16,
     pub end: u32,
+    /// The port's own, for quirk room_rest_bonus_last_list fixed: the last room taken (DS:2892's), by its end. A
+    /// room's file doesn't say which it is.
+    #[serde(default)]
+    pub bed: Option<(u32, u8)>,
 }
 
 /// The DOS handle `namechnk.dat` opens as (`+06B22`), which `+1214B` leaves in BX: the runs' (2).
@@ -730,6 +734,7 @@ impl Arena {
         self.room.days = 1;
         let end = (u32::from(self.room.days) * 0x5A0 & 0xFFFF).wrapping_add(self.clock.minutes);
         self.room.end = end;
+        self.room.bed = Some((end, room));
         self.room.hours = if rrc_runtime::keeps("sneak_room_hours_from_end") { end as u16 } else { 24 };
         self.room_file_written();
         let name = crate::texts::nth_text(ROOM_NAMES, usize::from(room)).into_bytes();
@@ -778,12 +783,13 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         let Some(t) = &mut self.tavern else { return false };
         self.buttons.flags = t.button_flags;
+        // +1D6A9: DS:13C8 the row's low byte, none's the last's.
+        self.resting.room = crate::listbox::row_low(row, 5);
         self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             return self.tavern_menu_again(tick);
         }
-        let row = row.min(4) as u8;
-        self.resting.room = row;
+        let row = self.resting.room;
         if let Some(t) = &mut self.tavern {
             t.room = row;
         }
@@ -814,6 +820,7 @@ impl Arena {
         self.boxed_message(tick, Arena::ds_text(0x74FB), MESSAGE_LOOK);
         self.player.gold = self.player.gold.wrapping_sub(price);
         self.room.end = u32::from(self.room.days) * 0x5A0 + self.clock.minutes;
+        self.room.bed = self.tavern.as_ref().map(|t| (self.room.end, t.room));
         self.room.rented = true;
         self.room_file_written();
         self.room_file_written();
@@ -895,7 +902,7 @@ impl Arena {
         if v == 0 && factor != 0 { 1 } else { v }
     }
 
-    /// The drink chosen (`+1D4E1`, DS:13C8 its row, FFh none), the buffer put back as `+17074` kept it and the bar back
+    /// The drink chosen (`+1D4E1`, DS:13C8 its row, `row_low`), the buffer put back as `+17074` kept it and the bar back
     /// (`+17900`); none, the menu again. Its price (DS:1391) more than the gold, DS:198C in the bar (`+16671`). Else
     /// paid, "You finish the %s..." (DS:74AF) in a message box (`+1730C`); `minute_timers` 3Ch and one more drink; past
     /// the drinker's tolerance (endurance / 12 for race 0, else / 25), drunk (`+1D8F1`) and the record's numbers again
@@ -905,7 +912,7 @@ impl Arena {
         let Some(t) = &mut self.tavern else { return false };
         self.buttons.flags = t.button_flags;
         let drinks = t.drinks.clone();
-        self.resting.room = row as u8;
+        self.resting.room = crate::listbox::row_low(row, drinks.len());
         self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             return self.tavern_menu_again(tick);
@@ -1171,6 +1178,7 @@ impl Arena {
         }
         self.player.gold -= t.price;
         self.room.end = u32::from(self.room.days) * 0x5A0 + self.clock.minutes;
+        self.room.bed = self.tavern.as_ref().map(|t| (self.room.end, t.room));
         self.room.rented = true;
         self.room_file_written();
         self.room_file_written();

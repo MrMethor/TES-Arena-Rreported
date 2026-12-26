@@ -1,0 +1,23 @@
+# From store's tick 16: the keeper clicked (MENU OPTIONS), B (BUY OPTIONS), Esc (+21294: the bar back), B again, W, Page
+# Down and Page Up in the weapons' list (+31E3A, +31E7E), Esc; the inventory emptied by a scenario, S: nothing to sell
+# (+20FF7); R: nothing to repair; E.
+658000:{click 320 70}
+660000:{keydown b}
+660300:{keyup b}
+662000:{keydown esc}
+662300:{keyup esc}
+664000:{keydown b}
+664300:{keyup b}
+666000:{keydown w}
+666300:{keyup w}
+668000:{keydown pgdn}
+668200:{keyup pgdn}
+669000:{keydown pgup}
+669200:{keyup pgup}
+671000:{keydown esc}
+671300:{keyup esc}
+673000:{keydown s}
+673300:{keyup s}
+676000:{keydown r}
+676300:{keyup r}
+679000:e

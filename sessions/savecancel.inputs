@@ -1,0 +1,8 @@
+# From the cell session's end: the game menu, SAVE GAME, the slot list left by Esc (held: +267D1; +261E2 puts the
+# save's number back), the menu again, CONTINUE.
+466000:{esc}
+467000:{esc}
+469000:{click 320 132}
+472000:{keydown esc}
+472300:{keyup esc}
+475000:{click 580 132}

@@ -1,0 +1,14 @@
+# As wildinnroom into the wilderness's inn, by a scenario a standing person (flat 1Eh, of `town_flat_kinds`) in the keeper's cell
+# (12, 5): a click on it, "I have no idea. Try asking in town." (+1F798), its box clicked away; Shift M inside.
+683000:{mouse 320 70 0}
+684000:{click 320 70}
+687000:{click 320 70}
+690000:{click 320 70}
+702000:{mouse 320 90 0}
+703000:{click 320 90}
+706000:{click 320 90}
+709000:{keydown lshift}
+709100:{keydown m}
+709400:{keyup m}
+709500:{keyup lshift}
+712000:{click 320 80}

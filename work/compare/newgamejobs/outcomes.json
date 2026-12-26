@@ -15,22 +15,22 @@
     "by": "comparison"
   },
   "transplant-fields": {
-    "recorded": "67d3fdfc8b7096e121d99914e9009bd174ce181e0c9c1754061cc7d7a7cae47d",
+    "recorded": "214203c0952491ea8ec38c7fa2edb4fa6266aae133196f5f24d061566084519c",
     "from": 1,
     "first": 1,
-    "last": 20,
-    "matched": 19,
+    "last": 26,
+    "matched": 26,
     "ticks": 26,
     "fed": [],
-    "differs": "state",
+    "differs": null,
     "fields_only": true,
     "drew": false,
     "unsounded": [
+      "mixer",
       "opl",
-      "pcm",
-      "mixer"
+      "pcm"
     ],
-    "port": "1031e0637489d4210e75593307db032ad4e36bd45691d3bfcccb7ea94c6f7d90",
-    "by": "comparison"
+    "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+    "by": "census"
   }
 }

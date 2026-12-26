@@ -17,6 +17,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-26, the places no session had run** (`rrc unrun`: 60 before, 39 after, each of those judged one no play reaches or
+  noted `unported`): 24 sessions, which found six faults of the port's and one bug of the original
+  (`room_rest_bonus_last_list`); `notes/systems.md`'s last two entries. A fault in a carried item (`flat_frames`) is in no
+  field's comparison: it showed only as a person who stood still.
 - **2026-12-26, what no session reached near a load and a new game**: a game loaded from the main menu, from the start dungeon, and
   a new game begun after another (`notes/systems.md`, "How a loaded place ends"). Six bugs of the original found, each with its
   switch shown (`store_name_stack_kept`, `menu_load_place_end_skipped`, `menu_load_game_end_skipped`, `load_place_end_by_caller`,

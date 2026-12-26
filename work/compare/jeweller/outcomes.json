@@ -16,5 +16,22 @@
     "astray": [
       "store_name_stack_kept"
     ]
+  },
+  "transplant-fields": {
+    "recorded": "5a9aab294e84d2b94eeabd1d86aecd58728c8d638b7d949977427db1a8d41782",
+    "from": 1,
+    "first": 1,
+    "last": 48,
+    "matched": 48,
+    "ticks": 48,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "opl"
+    ],
+    "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+    "by": "census"
   }
 }

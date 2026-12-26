@@ -1,0 +1,10 @@
+# From the cell session's end: the game menu, LOAD GAME, a slot with no game: "No game saved here...." (+26283), clicked
+# away, the list again, left by Esc (held), CONTINUE.
+466000:{esc}
+467000:{esc}
+469000:{click 192 132}
+472000:{click 320 92}
+475000:{click 320 80}
+478000:{keydown esc}
+478300:{keyup esc}
+481000:{click 580 132}

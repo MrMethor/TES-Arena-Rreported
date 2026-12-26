@@ -1,0 +1,8 @@
+# From exit's end (the village Neugrad Watch): Shift M opens the world map, Esc (held) leaves it with no journey chosen
+# (+2582A's carry clear, +2585B).
+633000:{keydown lshift}
+633100:{keydown m}
+633400:{keyup m}
+633500:{keyup lshift}
+640000:{keydown esc}
+640300:{keyup esc}
