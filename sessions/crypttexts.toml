@@ -1,0 +1,63 @@
+description = "crypt with a made dungeon whose blocks have texts: they all land on the first block's cells (+02AA2, quirk made_blocks_locks_and_texts_unplaced)"
+inputs = "crypttexts.inputs"
+seconds = 660.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[trace]
+hash = "a2fd3db2c938a19308e1088240bfa74620db95f424d89838043c34475a5ccd53"
+run = "f6661d06aee32e46337824058499ff0f05db1e78c888b7409bad996b92408240"
+ticks = 28
+clockwork = "0.1.0"
+memory = "a3744ceb450e63b77ce2a7dc0485f7520c0b990d48f15c654b7305e65c8a6e5a"
+identity = "ba9028ca7f24b45e783f71beb819723d91cef5a7d496b145eec2bec203c7e2bd"
+
+[[edit]]
+tick = 2
+at = "wild_window"
+note = "a scenario: the window at grid (26, 35), chunk 41h in its east quarter"
+value = [
+    26,
+    35,
+]
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of WILD065's dungeon door"
+
+[edit.value]
+x = 9792
+y = 6464
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of WILD065's dungeon door"
+
+[edit.value]
+x = 9792
+y = 6464
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the door, north"
+value = 256
+
+[[edit]]
+tick = 14
+at = "location_global[2]"
+note = "a scenario: the place's seed one whose made dungeon has blocks with texts away from its corner"
+value = 32
+
+[[edit]]
+tick = 14
+at = "location_global[3]"
+note = "a scenario: the place's seed one whose made dungeon has blocks with texts away from its corner"
+value = 4660

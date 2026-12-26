@@ -1,0 +1,89 @@
+description = "questgrovepiece with the creature's spell on one target and flying another way: it bursts on a wall far off and strikes the player all the same (+2A279, quirk creature_missile_wall_strikes_player)"
+inputs = "spellmissed.inputs"
+seconds = 1076.6
+
+[from]
+session = "questgrove"
+tick = 67
+cycle = 8477445522
+
+[trace]
+hash = "ce67227bf84579f1f8e3a572ac982cf835d0fef3d84576662a6e8e76af444824"
+run = "9c4ffa1627b763733a34b89f8724b85e06b285cce5719274cd9f5f419af75a72"
+ticks = 49
+clockwork = "0.1.0"
+memory = "74221dea12c11351ba929056cf26aee55c8b51c7ab7488d8cd216962c0280968"
+identity = "ad9921708efdd7722e5c7a778d9880358122bc77676efafcbc476d04ca41b3a4"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (texture 0Bh) at (9, 87), from (10, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (texture 0Bh) at (9, 87), from (10, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -x"
+value = 384
+
+[[edit]]
+tick = 22
+at = "player_position"
+note = "a scenario: one cell from the third piece (flat 2Dh) at (80, 19), at (80, 20)"
+
+[edit.value]
+x = 10304
+y = 2624
+z = 60
+
+[[edit]]
+tick = 22
+at = "moved_position"
+note = "a scenario: one cell from the third piece (flat 2Dh) at (80, 19), at (80, 20)"
+
+[edit.value]
+x = 10304
+y = 2624
+z = 60
+
+[[edit]]
+tick = 22
+at = "player_angle"
+note = "a scenario: facing the piece, -y"
+value = 256
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+437C6"
+type = "u16"
+note = "a scenario: the creature's spell turned away from the player (its angle x 2)"
+value = 324
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+32CD4"
+type = "u8"
+note = "a scenario: the creature's spell on one target, not an area"
+value = 1
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+3BBFD"
+type = "u16"
+note = "a scenario: health enough to live through it"
+value = 900

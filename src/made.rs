@@ -378,3 +378,67 @@ impl Arena {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The dungeons a job goes to are the provinces' own, 34 to 47 (`+27CA2`), each level two of random1.mif's blocks
+    /// of one group side by side (`make_dungeon`, not the wilderness's), its last with a way up alone: beside every
+    /// target of theirs at least one of the eight cells is empty, so the search for the one to rescue's place (`+1BACE`,
+    /// `rescue_cell`) never reads past its table. Skipped without the game's files.
+    #[test]
+    fn a_target_of_a_job_s_dungeon_has_a_cell_free_beside_it() {
+        const WIDE: usize = 2 * BLOCK;
+        if rrc_runtime::original::game_dir().is_none() || rrc_runtime::original::try_program().is_err() {
+            return;
+        }
+        let mif = crate::texts::game_file(BLOCKS_MIF).unwrap();
+        let mut blocks = Vec::new();
+        for (_, level) in chunks(&mif).into_iter().filter(|(tag, _)| tag == b"LEVL") {
+            let (mut map, mut targets) = (Vec::new(), Vec::new());
+            for (tag, body) in chunks(&level) {
+                match &tag {
+                    b"MAP1" => {
+                        let size = usize::from(u16::from_le_bytes([body[0], body[1]]));
+                        let words = rrc_runtime::codecs::lzhuf(&body[2..], size);
+                        map = words.as_chunks::<2>().0.iter().map(|&w| u16::from_le_bytes(w)).collect();
+                    }
+                    b"TARG" => targets = body.as_chunks::<2>().0.to_vec(),
+                    _ => {}
+                }
+            }
+            blocks.push((map, targets));
+        }
+        assert_eq!(blocks.len(), 32);
+        let mut least = 8;
+        for pair in 0..4 * 64 {
+            let group = pair / 64 * 8;
+            let pair = [&blocks[group + pair % 64 / 8], &blocks[group + pair % 8]];
+            for up in 0..2 {
+                let cell = |x: usize, y: usize| -> u16 {
+                    if x == 0 || y == 0 || x == WIDE - 1 || y == BLOCK - 1 {
+                        return EDGE;
+                    }
+                    let stairs = program().bytes(STAIRS + 2 * up, 2);
+                    if (x, y) == (usize::from(stairs[0] >> 1), usize::from(stairs[1])) {
+                        return u16::from_le_bytes([UP, UP]);
+                    }
+                    pair[x / BLOCK].0[y * BLOCK + x % BLOCK]
+                };
+                for (side, block) in pair.iter().enumerate() {
+                    for target in &block.1 {
+                        let (x, y) = (usize::from(target[0]) + side * BLOCK, usize::from(target[1]));
+                        if cell(x, y) != 0 {
+                            continue;
+                        }
+                        let around = (y - 1..=y + 1).flat_map(|b| (x - 1..=x + 1).map(move |a| (a, b)));
+                        let free = around.filter(|&at| at != (x, y) && cell(at.0, at.1) == 0).count();
+                        least = least.min(free);
+                    }
+                }
+            }
+        }
+        assert_eq!(least, 1);
+    }
+}

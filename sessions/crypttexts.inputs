@@ -1,0 +1,7 @@
+# From gate's end (tick 85: the wilderness outside Neugrad Watch), a scenario's edits move the window to grid (26, 35)
+# and the player into its chunk 41h (WILD065.RMD, at the window's (27, 35)), a cell south of its dungeon door
+# (wdungdr1, texture 33h: the INF's MENU 8) at (12, 49), facing it: the chunks read again (+21B70), and a click on the
+# door (+008EC: the window kept, player_state | 80h, location_kind 3) makes the wilderness's dungeon (+00DE6, +23814,
+# +028BC, +009FA: blank.mif, random1.mif's blocks, rd1.inf) and enters it. Roadmap phase 9.
+651000:{mouse 320 70 0}
+652000:{click 320 70}

@@ -1,0 +1,5 @@
+# From questebongive's end, the running game's log missing: L opens the logbook ("Your logbook is empty."), Print (50, 188)
+# finds what the screens before left in the frame, prints it and closes; the world goes on. Clicks give x twice the game's.
+2858000:{keydown l}
+2858300:{keyup l}
+2861000:{click 100 188}

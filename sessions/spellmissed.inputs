@@ -1,0 +1,11 @@
+# From questgrove's end (Elden Grove's first level, 40852494.mif), set by edits before its way down (texture 0Bh,
+# elden1.inf's *LEVELDOWN) at (9, 87), from (10, 87) facing it (-x): Up held walks into it (the second level); then by
+# edits one cell from the third piece (flat 2Dh, `*ITEM 13` of elden2.inf) at (80, 19), at (80, 20) facing it (-y):
+# clicked high in the view, its box answered. Roadmap phase 10.
+1062000:{keydown up}
+1063500:{keyup up}
+1066300:{mouse 320 62 0}
+1066500:{mouse 320 62 1}
+1067100:{mouse 320 62 0}
+1070000:{keydown space}
+1070300:{keyup space}

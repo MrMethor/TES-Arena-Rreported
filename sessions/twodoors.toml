@@ -1,0 +1,75 @@
+description = "questgemindown with a second door by the one a creature opens: it opens the other, the last its grid met, and goes through the shut one (+0F6F6, quirk creature_opens_last_door)"
+inputs = "twodoors.inputs"
+seconds = 2423.0
+
+[from]
+session = "questgemin"
+tick = 86
+cycle = 19245054777
+
+[trace]
+hash = "b7292b20323bc6f30f56fa70e5310ff293dec7484945d637e131a20fadbea327"
+run = "1c72386899c1b7c7a74adc49ff6c02e57b9e5eb74559a2e9aa2a53b31f1375b0"
+ticks = 56
+clockwork = "0.1.0"
+memory = "0a601ea8660ec71bf0ceda7e069f85dc57a99c77cb0eb1924d2b515669c017cd"
+identity = "6f9900532cfaf02e592490b9c901cfb2e26d09aa38a239df8639695ffb6e20a4"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (42, 60), at (42, 61)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (42, 60), at (42, 61)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: on the second level at (47, 91), before the riddle's cell (48, 91) and the door (49, 91)"
+
+[edit.value]
+x = 6080
+y = 11712
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: on the second level at (47, 91), before the riddle's cell (48, 91) and the door (49, 91)"
+
+[edit.value]
+x = 6080
+y = 11712
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the door, +x"
+value = 128
+
+[[edit]]
+tick = 25
+at = "MEM+79A56"
+type = "u16"
+note = "a scenario: another door of the same kind, shut, south-east of the creature about to walk into the one west of it (the map's cell 33h, 5Ch)"
+value = 45068

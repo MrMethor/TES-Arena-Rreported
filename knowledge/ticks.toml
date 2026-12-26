@@ -372,3 +372,13 @@ registers = ["dx"]
 provenance = "agent"
 evidence = "+0A6B5 (the level had back after +0A611 let it go: a new level's screen, the world map from a quest dungeon, a rest's vision) and a saved game's read call +0A72E, which allocates the map first (+0533C) and keeps DX at +0A734; questtablet: 73DFh before the level-up's screen, 6D5Eh after"
 note = "the level's map's segment as +0A72E allocates it again"
+
+[[hook]]
+name = "logbook_frame"
+at = "ACD.EXE+280AF"
+part = "the EMS frame (context 1Fh, DS:1030) the logbook's page shares with about twenty screens, which the port doesn't keep"
+registers = ["di"]
+provenance = "agent"
+evidence = "+280A9 loads ES from DS:9030 and DI 0; +09CAC looks for the text's NUL there"
+note = "the first byte Print finds in the frame (quirk logbook_print_reads_stale_frame)"
+memory = "es:di:1"

@@ -1,0 +1,11 @@
+# From questgemin's end (the Vaults of Gemin entered at its first level, LEVL 0, gemin1.inf, at (46, 3)), set by
+# edits before its way down (texture 0Eh) at (42, 60), from (42, 61) facing it (-y): Up held walks into it (LEVL 1,
+# gemin2.inf); by edits at (47, 91) facing +x, Up held walks into (48, 91), the riddle's cell (TRIG text 3, `^255 0`)
+# before the door (49, 91, lock 255) of the vault of the favour's item (`*ITEM 13`, TABLET.IMG, flat 1Dh at (52, 90)):
+# its text and its answer's prompt; "onion" typed, Enter: "The door before you unlocks.", the door opened by itself,
+# a wraith behind it. Roadmap phase 10.
+2408000:{keydown up}
+2409000:{keyup up}
+2413000:{keydown up}
+2416000:{keyup up}
+2420000:onion{enter}

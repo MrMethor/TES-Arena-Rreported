@@ -1166,34 +1166,21 @@ impl Arena {
         if let Some(w) = self.map.as_mut().and_then(|m| m.get_mut(beside)) {
             *w = 0x8000 | u16::from(flat);
         }
-        if beside != cell || rrc_runtime::keeps("rescue_beside_past_table") {
-            self.job_monster_put(cell, monster);
-        }
+        self.job_monster_put(cell, monster);
     }
 
     /// `+1BAC0`: from `cell`, DS:6DF4's word offsets (bytes in the map, a cell 2) in turn, the first whose map word is
-    /// 0. Past its eight (the cells around) the words after them in the program's data (quirk
-    /// `rescue_beside_past_table`; fixed, none: the one to rescue on the target, the monster not put).
+    /// 0. The original has no count of them: with none of the eight cells around empty it would read on past the
+    /// table, the program's text after it. No dungeon a job can go to has such a target (each a pair of random1.mif's
+    /// blocks: `made.rs`'s `a_target_of_a_job_s_dungeon_has_a_cell_free_beside_it`), so it changes nothing.
     fn rescue_cell(&mut self, cell: usize) -> Option<usize> {
-        let program = rrc_runtime::original::program();
-        let at = (cell * 2) as u16;
-        for i in 0..0x400u32 {
-            if i == 8 && !rrc_runtime::keeps("rescue_beside_past_table") {
-                return Some(cell);
-            }
-            let b = program.bytes(BESIDE + 2 * i, 2);
-            let offset = at.wrapping_add(u16::from_le_bytes([b[0], b[1]]));
-            if offset & 1 != 0 || offset >= 0x8000 {
-                unported("the one to rescue past the cells around its target, at an odd place or past the map (ACD.EXE+1BACE)");
-                return None;
-            }
-            let c = usize::from(offset >> 1);
-            if self.map.as_ref().and_then(|m| m.get(c)).is_some_and(|&w| w == 0) {
-                return Some(c);
-            }
-        }
-        unported("the one to rescue with no cell free past its target's (ACD.EXE+1BACE)");
-        None
+        let map = self.map.as_ref()?;
+        let around = rrc_runtime::original::program().u16s(BESIDE, 8);
+        let free = |&offset: &u16| {
+            let c = usize::from(((cell * 2) as u16).wrapping_add(offset) >> 1);
+            (map.get(c) == Some(&0)).then_some(c)
+        };
+        around.iter().find_map(free)
     }
 
     /// `+1BA3C`: a target (DS:C6E5) drawn below their count on `seed` (the game's kept) until it is set (x and y not

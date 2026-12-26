@@ -368,7 +368,7 @@ impl Arena {
             return Polled::Clicked;
         }
         if x <= PRINT_TO {
-            return self.printed();
+            return self.printed(tick);
         }
         if x < CLOSE_FROM {
             return Polled::Clicked;
@@ -382,17 +382,24 @@ impl Arena {
     /// carry. In Clockwork PRN is its NUL device: no write fails, so "Error while printing...." (DS:7908, +280DB)
     /// isn't drawn. The printer's lines are the run's own: the counted lines run over the text's line feeds
     /// made NULs, a page's end not among them (changes nothing: nothing reads them back).
-    fn printed(&self) -> Polled {
+    fn printed(&self, tick: &Tick) -> Polled {
+        // The frame's first byte as the original's run has it here (+280AF), for a missing log's.
+        let frame = tick.inputs.next_call("logbook_frame").and_then(|call| call.memory().first().copied());
         let Some(logbook) = self.logbook.as_ref() else {
             return Polled::Clicked;
         };
-        // A missing log's frame isn't cleared (quirk logbook_print_reads_stale_frame): what the screens sharing EMS
-        // context 1Fh left in it, which the port doesn't keep.
+        // A missing log's frame isn't cleared (quirk logbook_print_reads_stale_frame): it holds what the last of the
+        // screens sharing EMS context 1Fh left in it (a picture's rows, a template's text), which the port doesn't
+        // keep. Played on its own, it takes Print to find nothing.
         if logbook.missing {
             if rrc_runtime::keeps("logbook_print_reads_stale_frame") {
-                unported(
-                    "Print with the log's file missing: DS:9030's frame as the screens before left it (ACD.EXE+280AF)",
-                );
+                match frame {
+                    Some(0) => {}
+                    Some(_) => return Polled::Closed,
+                    None => unported(
+                        "Print with the log's file missing: DS:9030's frame as the screens before left it (ACD.EXE+280AF)",
+                    ),
+                }
             }
             return Polled::Clicked;
         }

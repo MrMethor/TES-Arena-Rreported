@@ -1,0 +1,22 @@
+description = "logpages with the running game's log missing: Print finds what the screens before left in the frame, and closes (+27EF0, quirk logbook_print_reads_stale_frame)"
+inputs = "lognone.inputs"
+seconds = 2864.0
+
+[from]
+session = "questebongive"
+tick = 81
+cycle = 22845172761
+
+[trace]
+hash = "ef4158a545c2b523bc742e9803980d0c337020419a1bf641286218322cf113d3"
+run = "f5d13c4b5293113c772b562cc9755b3de34c4fe36b71a43109ed77b0bfff1b93"
+ticks = 19
+clockwork = "0.1.0"
+memory = "812e0d93b2ff8ddacf5b480f8e8ec3216cca138636cb12389a77c0082ea4074d"
+identity = "27695643583a3238d844d63a015bcdfad0349321a6586e22713bafbc87c721ec"
+
+[[edit]]
+tick = 4
+at = "save_slot"
+note = "a scenario: the running game's log one that isn't there"
+value = 77

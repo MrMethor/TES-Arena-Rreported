@@ -25,18 +25,6 @@ With `rrc compare SESSION --transplant 1 --fields --fix NAME` (`cell` without th
 | `fight_bonus_fifty` | cell | 35 | `player.record.fight_bonus`: 50, 0 |
 | `woken_speed_from_floor` | cell | 477 | `actors[15].speed`: 37, 25 |
 
-## Tried: no difference, so the fix's code isn't shown to work
-
-The kept path matches on these sessions; the fix made no difference on them, so either no session reaches the quirk (`rrc quirk`) or
-what it changes isn't mapped. Each wants a scenario.
-
-| Quirk | Sessions tried |
-|---|---|
-| `flat_back_last_woken` | cell, dungeon |
-| `editor_insert_keeps_zero` | cell, saveload |
-| `template_last_part_unpicked` | cell |
-| `disease_table_overrun` | hit-43, h-20 |
-
 ## Not reached by any session, or not ported
 
 - `cell_text_kind_from_cell` (reproduced 2026-11-12): with no entry for the cell, `+00628` shows the text `+006BE` last placed

@@ -338,7 +338,10 @@ impl Arena {
         }
         if rrc_runtime::keeps("cure_all_counter_clobbered") {
             self.status_cure(crate::spell_effects::Target::Player, 1);
-            unported("cure all's next handler, through a word past DS:7620's three (ACD.EXE+1DDA4)");
+            unported(
+                "cure all's next handler, through a word past DS:7620's three (quirk cure_all_counter_clobbered, \
+                 ACD.EXE+1DDA4)",
+            );
         } else {
             for mask in [1, 2, 4] {
                 self.status_cure(crate::spell_effects::Target::Player, mask);

@@ -1,0 +1,58 @@
+description = "rumors asked in the Imperial Province (8): the rumor's nearest place is province 0's (+2DD64, quirk nearest_place_imperial_as_province_0)"
+inputs = "rumorimperial.inputs"
+seconds = 666.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "e58967bd4561a4ddfc59729a85b5c467436681037269008a21efc625968faa35"
+run = "3ddd745ec1cd4cd12427cb68b126ec76d3f6e9cf2eedf07238bdb3d63f17e7b2"
+ticks = 91
+clockwork = "0.1.0"
+memory = "aab97cb637de0967c009fdb50a8577d39b7da444e06d68cdb3a1bc11073a7425"
+identity = "eab72cda6319b436cdd60fa62bfbe962562ff791d692d4ae81715bff942f0871"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
+
+[[edit]]
+tick = 51
+at = "location_province"
+note = "a scenario: the village in the Imperial Province (8), as the rumor is told"
+value = 8
+
+[[edit]]
+tick = 51
+at = "random_seed"
+note = "a scenario: the talk's seed one that picks the rumor of the nearest place"
+value = 330

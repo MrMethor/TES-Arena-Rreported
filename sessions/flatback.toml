@@ -1,0 +1,36 @@
+description = "from kaelgate's tick 44, a scenario: a creature woken from its flat, then, as if another of another kind had been woken since, put out of range: back into a flat, the last woken's (quirk flat_back_last_woken)"
+inputs = "flatback.inputs"
+seconds = 339.0
+
+[from]
+session = "kaelgate"
+tick = 44
+cycle = 2667686791
+
+[trace]
+hash = "de55c0f10f90b24b2dd0a9cf16280902584383d8c0aad5a36b39540ec1b1075f"
+run = "bccadf4b791964a93a2d716ff104cb6104234c7850762258599c019c88fdf4aa"
+ticks = 29
+clockwork = "0.1.0"
+memory = "28533d0b3a0d67025e1eb8dcad5d4f40e324244070451ff992d11d95efc45bd7"
+identity = "0c723ef2321015b75041d607b76d0b06c4b253c86ed445b281434ceb265dc93f"
+
+[[edit]]
+tick = 10
+at = "woken_flat"
+note = "a scenario: another creature's flat woken since (47h; this one's 30h)"
+value = 71
+
+[[edit]]
+tick = 10
+at = "ACD.EXE+3C657"
+type = "u16"
+note = "a scenario: the woken creature past 320h of the view (x)"
+value = 2112
+
+[[edit]]
+tick = 10
+at = "ACD.EXE+3C65B"
+type = "u16"
+note = "a scenario: its y"
+value = 2240

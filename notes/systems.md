@@ -412,8 +412,8 @@ became, so what is printed isn't the log's lines: changes nothing, nothing reads
 it closes. Clockwork's PRN is its NUL device, so no write fails and "Error while printing...." (DS:7908, +280DB:
 the page read back, the text at (A0h,50h) in 10h) isn't reached. A missing log leaves the frame as the screens that
 share context 1Fh left it, so Print prints what is there and closes if its first byte isn't a NUL (quirk
-`logbook_print_reads_stale_frame`; the port doesn't keep that memory and notes it as not ported where it happens;
-the start dungeon's log is an empty file, not a missing one). Closing: the palette black, the screen back,
+`logbook_print_reads_stale_frame`, shown by `lognone`: the hook `logbook_frame` gives a comparison that byte; the port
+doesn't keep the memory, so played on its own it notes it and Print finds nothing; the start dungeon's log is an empty file, not a missing one). Closing: the palette black, the screen back,
 DS:0D39 | 80h (`interface_state`), so `command_keys` +04C83 runs `interface_redraw` in the same pass: the
 mouse to the view's middle (159, 61), world_flags | 2000h (the port's `interface_redraw`, which the load's
 `level_entered` uses too).
@@ -2977,8 +2977,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 
 - On its dungeon's last level (`+1B9C1`): a target drawn on the job's seed and taken (`+1BA3C`); beside it
-  (`+1BAC0`: DS:6DF4's eight offsets in turn, the first map word 0; past them the words after, quirk
-  `rescue_beside_past_table`) the one to rescue, the INF's flat kind 11 (12 a woman's) as 80xxh; the job's monster on
+  (`+1BAC0`: DS:6DF4's eight offsets in turn, the first map word 0; with none it would read on past the
+  table, but every target of a job's dungeon has one: `made.rs`'s test over all the pairs of blocks) the one to rescue, the INF's flat kind 11 (12 a woman's) as 80xxh; the job's monster on
   the target (`+1BAA0`). A name made into DS:6DD4 after (`+12147`) changes nothing: nothing reads it.
 - A flat clicked outside a town (`+1F569`): of the INF's kind 11 or 12, `+1B844`: the first palace's job of kind 5
   taken whose +14h is the dungeon's number (`+1B89C`, whatever its province: quirk `rescue_found_by_number`), its

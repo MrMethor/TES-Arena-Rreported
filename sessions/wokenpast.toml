@@ -1,0 +1,75 @@
+description = "questitem with a creature woken on a cell past the map's north edge: the floor's layer read as walls (+026DC, quirk free_cell_past_the_map)"
+inputs = "wokenpast.inputs"
+seconds = 745.0
+
+[from]
+session = "questtravel"
+tick = 146
+cycle = 5839587133
+
+[trace]
+hash = "5f4547333277a23126a608cf2ab2265302639b94978424c55e018cb069292ff3"
+run = "3747d424a72161516baaab46ec2bc11c773147da0eed1ad0ca900c0d16973b12"
+ticks = 31
+clockwork = "0.1.0"
+memory = "6151361605fcab3b2e447394f499844d5a5c2cca0deae515ef1eac8f04ff6554"
+identity = "ee9a7e2b4eed37ddea85fe97b62c6046869ebcd278c5c21ffa3d855b9f647e0a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the way down (LEVELDOWN, texture 0Dh) at (7, 24), from (7, 23) facing it"
+
+[edit.value]
+x = 960
+y = 3008
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the way down (LEVELDOWN, texture 0Dh) at (7, 24), from (7, 23) facing it"
+
+[edit.value]
+x = 960
+y = 3008
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 17
+at = "player_position"
+note = "a scenario: in the tablet's room (its door at (44, 4)), at (44, 2) beside an ice golem (44, 3)"
+
+[edit.value]
+x = 5696
+y = 320
+z = 60
+
+[[edit]]
+tick = 17
+at = "moved_position"
+note = "a scenario: in the tablet's room (its door at (44, 4)), at (44, 2) beside an ice golem (44, 3)"
+
+[edit.value]
+x = 5696
+y = 320
+z = 60
+
+[[edit]]
+tick = 17
+at = "player_angle"
+note = "a scenario: facing the tablet at (43, 3), -x and +y"
+value = 448
+
+[[edit]]
+tick = 17
+at = "MEM+83D48"
+type = "u16"
+note = "a scenario: the floor's last row a cell of 0, which the search for a free cell north of the map reads as a cell of no wall"
+value = 0

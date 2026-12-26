@@ -1,0 +1,48 @@
+description = "room with fewer taverns counted than the village has doors: this door isn't found, and the first tavern's place and draws are used (+157F1, quirk door_past_its_list_count)"
+inputs = "roomfewer.inputs"
+seconds = 690.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "0e8d6a67416bccca855101b8b7a9ad315f15e180b9b8381c120832300584ba1e"
+run = "cde597856364a4d421684f5ed50b049c99436dcf995e5566e4ead66ac235f087"
+ticks = 55
+clockwork = "0.1.0"
+memory = "8f2a7a3ea2af0456bba1f4dae2db14a726db52b04de107270fac1f188c79ca5c"
+identity = "c8a1457f1463549d69e4cb2dcd3ba74cde8b1d55ce188e94554daf030118352f"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "tavern_count"
+note = "a scenario: the town's blocks count fewer taverns than it has doors, this door past them"
+value = 3

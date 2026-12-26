@@ -17,11 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-26, the switches no session had shown** (31 at the start, 14 left), by scenarios: a session like one there is, a
+- **2026-12-26, the switches no session had shown** (31 at the start, 2 left), by scenarios: a session like one there is, a
   few values edited, compared with the bug kept, then `--fix`. New in the register: `load_citizens_over_guards` (a save
-  loaded by day with an enemy awake: the citizens' pictures read over its own; `notes/systems.md`). Three kept paths were
+  loaded by day with an enemy awake: the citizens' pictures read over its own; `notes/systems.md`). Out of it:
+  `rescue_beside_past_table`, which no dungeon of the game reaches (a test in `made.rs` tries all 512). The three that send
+  the original astray are shown by the port's note after their session's last tick (Rrecreate D296). Four kept paths were
   ported for them (the zero attribute's loop in the data segment, a citizen's release clearing another record's byte, a
-  monster drawn as a citizen); faults of the port's found: a load cleared neither DS:12AC nor DS:1299 (+263C6 clears
+  monster drawn as a citizen, Print on a missing log); faults of the port's found: a load cleared neither DS:12AC nor DS:1299 (+263C6 clears
   DS:1294 to 12BBh), the compass drawn before a closing screen's copy of the whole buffer.
 - **2026-12-25, the port as it is played** (the person's: every session matched, and the port played wasn't the original:
   too fast, texts gone at once, the status screen shut). What a comparison proves is the logic fed the original's inputs;
@@ -845,7 +847,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   job's from, is kept (`jobs.record`, mapped and saved; notes/systems.md, "The codes' job"), with the hour's message's
   quirk `hour_job_message_last_record`. A rescue (kind 5): its crypt (`rescuelair`), its last level with the one to
   rescue beside the job's monster (`rescuelast`), and the one found by a click (`rescued`, the player's health 500:
-  the Vampire kills a 29) match whole (quirks `rescue_beside_past_table`, `rescue_found_by_number`; a woken
+  the Vampire kills a 29) match whole (quirk `rescue_found_by_number`; a woken
   creature's loot item `+2522F` with `loot_item_mark_astray`). A capture (kind 4): its fortress
   (`capturelair`), its last level (`capturelast`) and its person beaten into the party (`capture`, from
   `capturelast`'s tick 13: `+2B1ED`'s box over the weapon's picture in DS:9288's colour, the presentation's
