@@ -161,6 +161,10 @@ impl crate::Arena {
         self.music_driver.start_song(&crate::music::name_at(crate::INTRO_SONG), self.settings.music_volume);
         if !crate::story::recorded(tick) {
             self.live_story = Some(crate::story::Live::new(crate::story::Show::Intro));
+            // The place was left, its screen faded to black: a world pass's view isn't copied over it at its end.
+            if tick.sync == "play" {
+                self.drawn.push(crate::drawn::Drawn::Stops);
+            }
             return;
         }
         let shown = self.show(crate::story::Show::Intro, tick);

@@ -164,10 +164,8 @@ impl Calendar<'_> {
             && (self.flags.world2 & 0x200 != 0 || self.level.peaceful != 0)
     }
 
-    /// The minute's event (ACD.EXE+01644); at its end, which random encounters it rolls: the quests' (`+1A032`)
-    /// and, where the location allows, `+1A1BA`.
-    /// `+26B38`: a kill's flag off, and the level the experience makes (`+26B93`): above the record's, a new one (not
-    /// ported: its health rolls and its screen, +12974).
+    /// `+26B38`: a kill's flag off, and the level the experience makes (`+26B93`): above the record's, a new one
+    /// (`Arena::level_gained`: its health rolls and its screen, +12974).
     fn level_check(&mut self) {
         if self.player.state & 0x20 != 0 {
             return;

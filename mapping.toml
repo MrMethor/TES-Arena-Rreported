@@ -118,6 +118,7 @@ note = "the segment DOS gave the level's map: load_level's allocation (+0E8A1) a
 [[map]]
 field = "random.seed"
 at = "random_seed"
+chance = true
 
 [[map]]
 field = "random.pool_left"

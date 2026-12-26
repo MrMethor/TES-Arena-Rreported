@@ -1,6 +1,7 @@
 description = "From tavern's end, the clock the taverns' second holiday by an edit: a room chosen is free for 24 hours (+1D6BE, +1D756; ranked item 14)"
 inputs = "roomholiday.inputs"
 seconds = 681.0
+elsewhere = "The day's jobs are drawn from the PC's clock: read some seconds sooner, a stranger offers one before the tavern's menu"
 
 [from]
 session = "tavern"

@@ -327,9 +327,8 @@ impl Arena {
             return false;
         }
         let acts = live.show.acts();
-        let key = |tick: &Tick| {
-            tick.inputs.bytes("key_queue").get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0])
-        };
+        // As `+065CD` finds the queue: one this very step emptied (`Act::Release`) is empty.
+        let key = |tick: &Tick| queued(tick, "ACD.EXE+065CD");
         let esc_down = |tick: &Tick| tick.inputs.bytes("key_down").get(ESC).is_some_and(|&k| k != 0);
         let ended = loop {
             let Some(&act) = acts.get(live.act) else {

@@ -1,6 +1,7 @@
 description = """The agent's free play, from kaelgate's end in Thorstad Place: camping refused, a citizen's rumor, through the streets to the Order of the Red Rose, healed at its keeper for 30 gold (notes/play.md, "The agent's own play")."""
 inputs = "kaeltemple.inputs"
 seconds = 1059.827
+elsewhere = "A fight's clicks go on into a citizen's talk (tick 817): its boxes are there sooner, so the clicks answer other ones"
 
 [from]
 session = "kaelgate"

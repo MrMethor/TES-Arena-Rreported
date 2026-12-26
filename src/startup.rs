@@ -184,7 +184,7 @@ impl Arena {
         if named(&o.music_driver) {
             // +2FBAF: the music driver loaded, detected (65h), initialized (66h) and given its timbre cache: the
             // port's is SBP2FM.ADV's.
-            if o.music_driver.starts_with(b"SBP2FM.ADV ") {
+            if o.music_driver.starts_with(b"SBP2FM.ADV\0") {
                 self.music_driver.init();
             } else {
                 unported("a music driver other than SBP2FM.ADV (ACD.EXE+2FBAF)");

@@ -733,62 +733,35 @@ impl Walker<'_> {
     }
 }
 
-/// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then (unless
-/// `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go again
-/// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and dissolved in and
-/// out around these waits by `Boxes::message` (`Arena::boxed_message`).
+/// The message box a message waits in (ACD.EXE+1730C) without its drawing (`Boxes::message` has both): until the mouse
+/// buttons are let go, then (unless `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let
+/// go again (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112).
 pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
-    message_box_waited(mouse, movement, tick).0
-}
-
-/// `message_box`, and whether a poll of its waits didn't end the one it was in: the box showed while waited on.
-pub fn message_box_waited(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> (bool, bool) {
-    let site = "ACD.EXE+09017";
-    let mut waited = false;
-    // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.
-    let read_mouse = |mouse: &mut Mouse, movement: &mut Movement| {
-        mouse.update(&mut movement.buttons, tick);
-        movement.buttons
-    };
-    while read_mouse(mouse, movement) != 0 {
-        waited = true;
-        if tick.inputs.read_out(site) {
-            unported(
-                "a message box's wait for the buttons' release read out (live: taken as let go)",
-            );
-            mouse.let_go(&mut movement.buttons, 0xFF);
-        }
-    }
+    box_buttons_up(mouse, movement, tick);
     empty_key_queue(tick);
     if movement.input_flags & 0x800 != 0 {
-        return (true, waited);
+        return true;
     }
-    empty_key_queue(tick);
+    if !key_or_click(mouse, movement, tick) {
+        return false;
+    }
+    box_buttons_up(mouse, movement, tick);
+    true
+}
+
+/// A message box's wait for the buttons to be let go (ACD.EXE+17325, before it is drawn; ACD.EXE+17761, once it is
+/// taken off): `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here) while one is down.
+pub fn box_buttons_up(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     loop {
-        let buttons = read_mouse(mouse, movement);
-        let keys = tick
-            .inputs
-            .at_site("ACD.EXE+16E85")
-            .u16_at("key_queue", KEY_COUNT);
-        if keys != 0 || buttons != 0 {
-            break;
+        mouse.update(&mut movement.buttons, tick);
+        if movement.buttons == 0 {
+            return;
         }
-        waited = true;
-        if tick.inputs.read_out(site) && tick.inputs.read_out("ACD.EXE+16E85") {
-            unported("a message box unanswered in the pass (live: it waits)");
-            return (false, waited);
-        }
-    }
-    while read_mouse(mouse, movement) != 0 {
-        waited = true;
-        if tick.inputs.read_out(site) {
-            unported(
-                "a message box's wait for the buttons' release read out (live: taken as let go)",
-            );
+        if tick.inputs.read_out("ACD.EXE+09017") {
+            unported("a message box's wait for the buttons' release read out (live: taken as let go)");
             mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
-    (true, waited)
 }
 
 /// `message_wait` (ACD.EXE+16E76) alone: the keyboard's queue emptied, then until a key or a button. True when
@@ -820,7 +793,7 @@ const KEY_COUNT: usize = 53;
 
 /// ACD.EXE+07112: the keyboard's queue emptied, the program's own write to an input (Rrecreate D97):
 /// nothing waiting, its head and tail at its start (ACD.EXE+46646 + 6, DS:AC4C).
-fn empty_key_queue(tick: &Tick) {
+pub(crate) fn empty_key_queue(tick: &Tick) {
     tick.inputs.write("key_queue", 0, &[0, 0]);
     tick.inputs.write("key_queue", 2 * KEY_COUNT, &[0, 0]);
     tick.inputs.write("key_queue", 2, &0xAC4Cu16.to_le_bytes());

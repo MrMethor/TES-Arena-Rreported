@@ -467,6 +467,13 @@ struct Arena {
     /// MAP2 as the pass's view walked it, when the wilderness's chunks read after it changed it (`Seen::map2`).
     #[serde(skip)] // not fed: set at input_frame's end and taken at the same pass's end
     map2_drawn: Option<Option<Vec<u16>>>,
+    /// The level's map and floor as the pass's view started, for a pass played live that stops in its middle
+    /// (`cells_seen`).
+    #[serde(skip)] // not fed: set as a pass's view starts, read where that pass stops
+    view_cells: Option<Box<[Option<Vec<u16>>; 2]>>,
+    /// Where in `drawn` the pass's actors' and missiles' steps began, while they are made (`boxed_before_view`).
+    #[serde(skip)] // not fed: set and taken in one pass
+    steps_from: Option<usize>,
     /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
     #[serde(default)]
     flats_woken: [u8; 8],
@@ -2307,6 +2314,8 @@ impl Arena {
         self.status_boxed = None;
         self.status_held = false;
         self.level_drawn = None;
+        self.view_cells = None;
+        self.steps_from = None;
         // The flakes drawn are this pass's (`+0A8FB`), over its own view: a level entered in the tick leaves the last
         // view's behind.
         self.flakes.clear();
@@ -2323,7 +2332,7 @@ impl Arena {
         let view = (self.moved.x, self.moved.y);
         let mut listed = Vec::new();
         let mut played = Vec::new();
-        let drawn_from = self.drawn.len();
+        self.steps_from = Some(self.drawn.len());
         self.creatures_seen(view, &mut listed, &mut played).update_actors();
         if let Some(at) = self.broken_item.take() {
             self.item_breaks(tick, at, false);
@@ -2333,10 +2342,7 @@ impl Arena {
         self.step_sounds(std::mem::take(&mut played), tick);
         let played = self.missiles_step(&mut listed, tick);
         self.step_sounds(played, tick);
-        // A message box their steps showed came before the view (`Drawn::ViewNext`).
-        if self.drawn[drawn_from.min(self.drawn.len())..].iter().any(|d| matches!(d, drawn::Drawn::TextBox { .. })) {
-            self.drawn.push(drawn::Drawn::ViewNext);
-        }
+        self.boxed_before_view();
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
         // A place left in the last pass: its lists still there, by the records as they are now.
         let mut stale = std::mem::take(&mut self.stale_shown);
@@ -2434,6 +2440,7 @@ impl Arena {
         // The cells as the view starts: what the pass changes from here on (the view's own door steps too,
         // which the presentation takes again as it draws) is kept for the scene.
         let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
+        self.view_cells = Some(Box::new([self.map.clone(), self.floor.clone()]));
         // The view's walks, for what they do to the game.
         // +0A303, before the view. The moving lights as it draws with them: a spell thrown later in the pass adds one.
         self.near_lights_step();
@@ -4087,6 +4094,29 @@ struct Seen {
     moving_lights: Vec<u16>,
 }
 
+impl Arena {
+    /// A message box the actors' or the missiles' steps showed, over or (played live) waiting in them, came before the view
+    /// (`Drawn::ViewNext`).
+    pub(crate) fn boxed_before_view(&mut self) {
+        let Some(from) = self.steps_from.take() else { return };
+        if self.drawn[from.min(self.drawn.len())..].iter().any(|d| matches!(d, drawn::Drawn::TextBox { .. })) {
+            self.drawn.push(drawn::Drawn::ViewNext);
+        }
+    }
+
+    /// Played live, a pass stopped in its middle (a message box's wait): `seen` its own view's, as its end keeps them,
+    /// and not the pass's before, which may have been another level's (the stairs taken in it).
+    pub(crate) fn cells_seen(&mut self) {
+        let Some(began) = self.view_cells.take() else { return };
+        // The level written away while a screen is over it (+0A611).
+        let level_up = self.level_up.as_ref().filter(|_| self.map.is_none());
+        let map2 = self.map2_drawn.take();
+        self.seen.map = changed(&began[0], level_up.map_or(&self.map, |l| &l.map));
+        self.seen.floor = changed(&began[1], level_up.map_or(&self.floor, |l| &l.floor));
+        self.seen.map2 = map2.map_or_else(Vec::new, |drawn| changed(&drawn, level_up.map_or(&self.map2, |l| &l.map2)));
+    }
+}
+
 /// The cells of `after` that differ from `before`, with `before`'s values.
 fn changed(before: &Option<Vec<u16>>, after: &Option<Vec<u16>>) -> Vec<(u16, u16)> {
     let (Some(before), Some(after)) = (before, after) else {
@@ -4229,6 +4259,8 @@ struct Scene<'a> {
     menu_pointer: Option<(u16, u16)>,
     /// The weapon's picture the pass drew: its kind and frame.
     weapon: Option<(u8, u16)>,
+    /// A rest's vision, played live, begun in the pass: it comes before the weapon and the view's copy.
+    for_vision: bool,
     /// The weapon's page holds the boat's prow.
     prow: bool,
     /// A spell's hands this pass drew: its file and frame.
@@ -4650,6 +4682,8 @@ impl rrc_runtime::present::Shows for Arena {
             y: self.moved.y as i16,
             angle: self.player.angle,
         };
+        let for_vision =
+            self.live_cinematic.as_ref().is_some_and(|live| matches!(live.after, cinematic::After::Vision { .. }));
         Scene {
             map2: as_seen(
                 match (&self.level_drawn, &self.sheet, &self.level_up, &self.world_map) {
@@ -4740,6 +4774,7 @@ impl rrc_runtime::present::Shows for Arena {
             menu_pointer: self.menu_pointer,
             weapon: self.weapon.drawn,
             prow: self.weapon.prow,
+            for_vision,
             hand: self
                 .weapon
                 .hand_drawn
@@ -5392,6 +5427,7 @@ impl Screen {
             return;
         }
         if !self.shown_in_pass
+            && !(scene.for_vision && pass == "play")
             && let Some(at) = show_at(scene.drawn)
         {
             // The player's death in a world pass: the pass ran on to its end before the loop over places' cinematic,
@@ -5710,12 +5746,18 @@ impl Screen {
         };
         // A message box the actors' or the missiles' step showed and took off (`+1730C`: an artifact a creature's blow
         // broke, a job's person an arrow captured), before the view: over the buffer and the screen as the last pass
-        // left them.
+        // left them. Played live, a pass that waits in one hasn't drawn its view.
         let view_next = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::ViewNext));
-        if let Some(at) = view_next
-            && let Some(r) = message_box(&scene.drawn[..at])
-        {
-            self.records(&scene.drawn[r], frame);
+        if let Some(at) = view_next {
+            let mut from = 0;
+            while let Some(r) = message_box(&scene.drawn[from..=at]) {
+                self.records(&scene.drawn[from + r.start..from + r.end], frame);
+                from += r.end;
+            }
+            if let Some(stops @ drawn::Drawn::Stops) = scene.drawn.get(at + 1) {
+                self.drawn(stops, frame);
+                return;
+            }
         }
         let camera = scene.view_camera.unwrap_or(kept);
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
@@ -6161,6 +6203,14 @@ impl Screen {
                 .entry(choice::FONT)
                 .or_insert_with(|| interface::Font::named(choice::FONT));
             font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
+        }
+        // Played live, the vision begun there: its pass has drawn into the buffer alone, which the vision keeps; the
+        // screen stays the last pass's, which it fades.
+        if scene.for_vision
+            && let Some(kept) = scene.drawn.iter().rposition(|d| matches!(d, drawn::Drawn::KeepScreen))
+        {
+            self.records(&scene.drawn[..=kept], frame);
+            return;
         }
         // The vision (`+1ECEF`) after the rest's text: the screen kept as its last cinematic began, read back and
         // copied as the level is had back (`+0A6B5`), and the place's palette; its cinematics' pictures are `shows`'.
@@ -6724,13 +6774,15 @@ impl Screen {
                     // less up to a tick, which the port doesn't time: with a delay of one, less than a refresh. The
                     // last isn't waited for either (+06678): its time is what follows, as the questions' colour set
                     // before the next refresh (+22409).
+                    // Any other stays the timer's ticks its delay is (54.9 ms each), whatever the file's speed says past them.
                     let delay = p.flc.speed.max(0x37) / 0x37;
+                    let by = |frame: u64| frame * u64::from(delay) * 54_925 * 70 / 1_000_000;
                     let refreshes = if fleeting || usize::from(*frame) + 1 == p.flc.frames {
                         0
                     } else if *frame == 0 {
                         ((delay - 1) * 55 * 70) / 1000
                     } else {
-                        (p.flc.speed * 70).div_ceil(1000).max(1)
+                        (by(u64::from(*frame) + 1) - by(u64::from(*frame))).max(1) as u32
                     };
                     shown.push(rrc_runtime::present::Shown::held(picture.clone(), refreshes));
                 }
@@ -7599,13 +7651,14 @@ fn stops_in_screen(modal: Modal) -> bool {
 }
 
 /// A message box drawn and taken off in a pass (`+1730C`'s records, `Arena::boxed_message`): from its box to the
-/// dissolves and copies after its end, or to the stop of a pass that waits in it (`Drawn::Stops`).
+/// dissolves and copies after its end, or to the stop of a pass that waits in it (`Drawn::Stops`, before the view after
+/// `Drawn::ViewNext`).
 fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
     let boxed = drawn.iter().position(|d| matches!(d, drawn::Drawn::TextBox { .. }))?;
     // A room's rest's screen copied before its box (`Drawn::RestShown`) is the box's.
     let start = boxed - usize::from(boxed > 0 && matches!(drawn[boxed - 1], drawn::Drawn::RestShown));
-    let end =
-        start + drawn[start..].iter().position(|d| matches!(d, drawn::Drawn::TextBoxEnd | drawn::Drawn::Stops))?;
+    let ends = |d: &drawn::Drawn| matches!(d, drawn::Drawn::TextBoxEnd | drawn::Drawn::Stops | drawn::Drawn::ViewNext);
+    let end = start + drawn[start..].iter().position(ends)?;
     let after =
         drawn[end + 1..].iter().take_while(|d| matches!(d, drawn::Drawn::Dissolve | drawn::Drawn::Copied)).count();
     Some(start..end + 1 + after)
@@ -7632,10 +7685,11 @@ pub(crate) struct Boxes<'a> {
 }
 
 impl Boxes<'_> {
-    /// `+1730C`: drawn into the buffer (`text_box`, flags 4007h, padding 5) over what it keeps, centred on the clip;
-    /// the dissolve (`+16937`, unless `player_flags` & 2: F4's pixelation off) and the copy; its waits
-    /// (`clicks::message_box`: unanswered in the pass, as a live play's are, it waits there, `Drawn::Wait`, for a
-    /// `message` tick); taken off, the dissolve, the copies.
+    /// `+1730C`: once the mouse buttons are up (+17325), drawn into the buffer (`text_box`, flags 4007h, padding 5) over
+    /// what it keeps, centred on the clip; the dissolve (`+16937`, unless `player_flags` & 2: F4's pixelation off) and
+    /// the copy; there it stays with `input_flags` & 800h (+173AC); else until a key or a button (`message_wait`,
+    /// +16E76: unanswered in the pass it waits there, `Drawn::Wait`, for a `message` tick); taken off as soon as one is
+    /// down, the dissolve, the copies; then the buttons up again (+1738A).
     pub(crate) fn message(
         &mut self,
         player_flags: u16,
@@ -7649,6 +7703,8 @@ impl Boxes<'_> {
                 drawn.push(drawn::Drawn::Dissolve);
             }
         };
+        clicks::box_buttons_up(mouse, movement, tick);
+        clicks::empty_key_queue(tick);
         self.drawn.push(drawn::Drawn::TextBox {
             text,
             flags: 0x4007,
@@ -7661,7 +7717,12 @@ impl Boxes<'_> {
         });
         dissolve(self.drawn);
         self.drawn.push(drawn::Drawn::Copied);
-        let (answered, waited) = clicks::message_box_waited(mouse, movement, tick);
+        if movement.input_flags & 0x800 != 0 {
+            return;
+        }
+        // Played live, the keys pressed as it dissolved in are none of the wait's, which empties their queue.
+        tick.inputs.worked();
+        let (answered, waited) = clicks::key_or_click_waited(mouse, movement, tick);
         if !answered {
             self.drawn.push(drawn::Drawn::Wait);
             *self.waits = self.waits.saturating_add(1);
@@ -7676,6 +7737,7 @@ impl Boxes<'_> {
         // Played live, what the pass reads after it is after the box has dissolved: the Esc that closed it is let go by
         // then (roomvision: else the hotkeys after it open the game menu).
         tick.inputs.worked();
+        clicks::box_buttons_up(mouse, movement, tick);
     }
 }
 

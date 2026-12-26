@@ -49,8 +49,9 @@ pub struct Devices {
     /// The key states and the mouse at each gated wait's last tick, by its sync point (Rrecreate D48: each gate keeps
     /// its own): a screen's poll is a tick when they changed since that wait's, the first at a wait always.
     polled: std::collections::BTreeMap<String, ([u8; 128], [u8; 46])>,
-    /// The key queue as the last poll of a gated wait found it.
+    /// The key queue as the last poll of a gated wait found it, and the sync point the last tick was at.
     queued: [u8; 111],
+    at: String,
     /// The retraces the last pass waited (`Arena::waited`), the host's time (µs) the pass came at, and the time the
     /// next tick waits for: the retraces counted from the pass, where the original's waited them.
     retraces: u16,
@@ -83,6 +84,7 @@ impl Default for Devices {
             rebase: None,
             polled: Default::default(),
             queued: [0; 111],
+            at: String::new(),
             retraces: 0,
             passed: 0,
             until: 0,
@@ -179,16 +181,22 @@ impl Live for Arena {
             }
             devices.texts(host);
         } else {
-            // A poll when the keys or the mouse changed, a key came into the queue (one pressed and let go since the
-            // last), or while a button is held: the original's loop polls on, and a held button's handler acts each time (the
-            // attributes' arrows); and after a poll that changed something (`Host::again`, Rrecreate D274).
+            // A poll as the loop comes to the wait from another (a menu back after a message, drawn by it), when the keys or
+            // the mouse changed, a key came into the queue (one pressed and let go since the last), or while a button is held:
+            // the original's loop polls on, and a held button's handler acts each time (the attributes' arrows); and after a
+            // poll that changed something (`Host::again`, Rrecreate D274).
+            let came = devices.at != sync;
             let now = (devices.keyboard.keys, devices.mouse.state());
             let queued = devices.keyboard.word(COUNT) != 0 && devices.queued != devices.keyboard.queue;
-            if devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 && !queued && !host.again {
+            let same = devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 && !queued;
+            if same && !came && !host.again {
                 return Next::Wait;
             }
             devices.queued = devices.keyboard.queue;
             devices.polled.insert(sync.to_owned(), now);
+        }
+        if devices.at != sync {
+            devices.at = sync.to_owned();
         }
         let inputs = devices.found(count, host);
         (devices.retraced, devices.asked) = (0, None);
@@ -213,6 +221,8 @@ impl Live for Arena {
     /// there.
     fn stopped(&mut self) {
         self.music_driver.finish();
+        self.cells_seen();
+        self.boxed_before_view();
         self.drawn.push(crate::drawn::Drawn::Stops);
     }
 
