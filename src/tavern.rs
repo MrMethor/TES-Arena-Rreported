@@ -299,6 +299,7 @@ impl Arena {
         // +1A85E: DS:0AB0 0; unless player_state & 4000h, the jobs offered at this door (+1A890), the taken ones done
         // here (+1A8D9), then +1A9F9; +1D952 runs +1A9F9 once more.
         let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
+        self.jobs_queued(0);
         let mut queue = Vec::new();
         let mut runs = 1;
         if self.player.state & 0x4000 == 0 {
@@ -312,6 +313,7 @@ impl Arena {
                 }
             }
             self.jobs_done_here(&mut queue);
+            self.jobs_queued(queue.len());
             runs = 2;
         }
         if let Some(t) = &mut self.tavern {
@@ -331,6 +333,8 @@ impl Arena {
                 break;
             }
             t.runs_left -= 1;
+            self.jobs_unqueued();
+            let Some(t) = &mut self.tavern else { return false };
             // +1A9F9: DS:8A56 kept and 0 while it runs.
             t.kept_done = std::mem::replace(&mut self.jobs.done_kept, 0);
             let Some(q) = t.queue.pop() else {

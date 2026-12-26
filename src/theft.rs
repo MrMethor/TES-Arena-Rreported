@@ -279,7 +279,7 @@ impl Arena {
             view,
             carried: &mut self.saved.enemies,
             party,
-            creature_table: &self.spells.creature_table,
+            levels_read: &self.spells.levels_read,
             blend: &mut blend,
             inputs: tick.inputs,
             spell_records: (&self.spells.general, &self.spells.own),

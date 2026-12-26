@@ -17,6 +17,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-26, the carried memory compared** (Rrecreate D301): what `mapping.toml` only carries is now compared as a session ends.
+  It showed the creatures' records' segment never set by the port's own start (`creatures_allocated`) and four things a game saved
+  kept as they came: the walk's direction (DS:05DE), the level's name (DS:C294), its texts' numbers (DS:C8A7) and the view's
+  middle (DS:C3D6). Nothing in the game reads the four (`notes/saves.md`), so no bug: the port's faults, mended.
+  Then a creature made in a record another had: what the port only carries of it (its effects' counts too) wasn't cleared, nor
+  its +8 written (`+1A65D`, `+1A77D`; `wake.rs`); the jobs' texts' count (DS:0AB0, `+1AA3A`); the clip while the world map is
+  open (`+26F7A`, put back at `+2585B`; session `mapbackcamp`).
+  All 499 sessions were compared so. The rest it showed: the clip after the logbook (`+256E8`, `+25762`), a captured man's
+  gender in the record (`+1A586`), a flat with no file in the level's list (`knight`), and one that matters in play: the
+  player's chances against fire, cold and shock, read from the data segment's variables at some levels (quirk
+  `player_levels_from_variables`; the port had the program file's bytes there). The creatures' own are read from the draw
+  buffer as each is made: the hook `creature_levels_read` gives them, in place of the tick's input.
 - **2026-12-26, the places no session had run** (`rrc unrun`: 60 before, 39 after, each of those judged one no play reaches or
   noted `unported`): 24 sessions, which found six faults of the port's and one bug of the original
   (`room_rest_bonus_last_list`); `notes/systems.md`'s last two entries. A fault in a carried item (`flat_frames`) is in no

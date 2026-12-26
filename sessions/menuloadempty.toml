@@ -3,7 +3,7 @@ inputs = "menuloadempty.inputs"
 seconds = 82.0
 
 [trace]
-hash = "62a9197ad7043d1406b86bdc924b5d4ff490513e7cfe2747f48d791680783689"
+hash = "c570f390451e432a6fbb6023a4e4a6320f5eb50e3f29211d58ec992e8c38a9db"
 run = "38d8f4baf5344e4e6acb099d27ac5686f3414073dd3a19b686807c3aa6885770"
 ticks = 36
 clockwork = "0.1.0"

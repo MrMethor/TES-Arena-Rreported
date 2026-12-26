@@ -1165,6 +1165,16 @@ plain = "Stealing isn't switched off when it should be"
 provenance = "agent"
 
 [[quirk]]
+name = "player_levels_from_variables"
+at = "ACD.EXE+26C5D"
+what = "+26C29 reads the player's chances against fire, cold and shock (+60h, +61h, +63h), and the two others, at 47D2h on in the data segment, where the tables aren't: at the levels' rows 0 to 10 nothing, at 11 to 15 the place on the world's map its last climate was found for (DS:47DD) and the province shown (DS:47E1), then other data"
+fix = "the program's tables at 3276:47D2"
+shown = "weaponcritical tick 40: player.record.magic_defence_low"
+plain = "Your spell resistances are read from the wrong place"
+provenance = "agent"
+evidence = "weaponcritical tick 40: 3Fh, the y of the start dungeon on the world's map"
+
+[[quirk]]
 name = "poison_period_element"
 at = "ACD.EXE+2CE53"
 what = "BX popped before status_add: a poison's first period is the spell's element"

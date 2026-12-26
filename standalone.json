@@ -2591,6 +2591,12 @@
       "type": "u16"
     },
     {
+      "field": "movement.direction",
+      "offset": 245726,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "liquid_pages.read",
       "offset": 296704,
       "size": 2,
@@ -2613,12 +2619,6 @@
       "offset": 244644,
       "size": 3663,
       "type": "u8[3663]"
-    },
-    {
-      "field": "saved.enemies",
-      "offset": 435040,
-      "size": 8432,
-      "type": "u8[8432]"
     },
     {
       "field": "saved.below",
@@ -2649,6 +2649,12 @@
       "offset": 308458,
       "size": 8,
       "type": "u16[4]"
+    },
+    {
+      "field": "climate_place",
+      "offset": 262621,
+      "size": 4,
+      "type": "u16[2]"
     }
   ],
   "inputs": [

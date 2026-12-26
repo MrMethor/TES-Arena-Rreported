@@ -55,6 +55,9 @@ pub struct Movement {
     pub input_flags: u16,
     /// `jump_state`: nonzero while jumping.
     pub jump: u8,
+    /// `walk_direction`: the way `move_forward` or `move_back` last walked the player (nothing reads it; a save holds it).
+    #[serde(default)]
+    pub direction: u16,
     /// `walk_speed`: the last mover's speed, before `accel`.
     pub speed: u16,
     pub max_speed: u16,
@@ -865,6 +868,7 @@ impl Walker<'_> {
         let share = (u32::from(below << 8) / u32::from(height)) as u16;
         let full = self.swimming(self.movement.max_speed, 2);
         self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
+        self.movement.direction = self.player.angle;
         self.walk(self.movement.speed, self.player.angle);
     }
 
@@ -875,10 +879,8 @@ impl Walker<'_> {
         let share = (u32::from(self.mouse.y.wrapping_sub(zone.y0) << 8) / u32::from(height)) as u16;
         let full = self.swimming(self.movement.max_speed >> 1, 2);
         self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
-        self.walk(
-            self.movement.speed,
-            self.player.angle.wrapping_add(0x100) & 0x1FF,
-        );
+        self.movement.direction = self.player.angle.wrapping_add(0x100) & 0x1FF;
+        self.walk(self.movement.speed, self.movement.direction);
     }
 
     /// The top left zone's mover (ACD.EXE+289B0): `turn_left` by how far left the mouse is in it,

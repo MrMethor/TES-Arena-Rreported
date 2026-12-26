@@ -157,7 +157,8 @@ impl Arena {
     pub(crate) fn dungeon_location(&mut self, id: u8, province: u8, (x, y): (u16, u16), name: &[u8]) {
         let slot = self.games.slot;
         let climate = climate(slot, x, y, province);
-        let (_, gy) = world_place(slot, x, y, province);
+        let (gx, gy) = world_place(slot, x, y, province);
+        self.climate_place = vec![gx, gy];
         // +14AC3 read the province's record last (DS:191E).
         self.province_loaded = province;
         let l = &mut self.location;
@@ -231,6 +232,7 @@ impl Arena {
         let slot = self.games.slot;
         let climate = climate(slot, x, y, province_number);
         let (gx, gy) = world_place(slot, x, y, province_number);
+        self.climate_place = vec![gx, gy];
         // +14AC3 read the province's record last (DS:191E).
         self.province_loaded = province_number;
         let l = &mut self.location;

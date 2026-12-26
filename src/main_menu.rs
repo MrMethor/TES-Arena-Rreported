@@ -43,7 +43,7 @@ impl Arena {
         // +0111A's fade to black first (+16EF2), from the screen the polls left.
         self.drawn.push(crate::drawn::Drawn::Darkened);
         self.music_driver.stop_song(tick);
-        self.first_game();
+        self.first_game(tick);
         // +01188: the buffer cleared and copied to the screen; `pal.col` (DS:1304) read and given to the DAC.
         self.drawn.extend([
             crate::drawn::Drawn::Cleared,

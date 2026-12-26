@@ -1,0 +1,12 @@
+# From kaelgate's end (Thorstad Place, outside the start dungeon's gate): Shift M opens the world map, Esc (held) leaves
+# it with no journey chosen; then R in the street: "You can't camp here.", its box centred on the screen's clip the
+# world map left (+26F7A), not on the view.
+678000:{keydown lshift}
+678100:{keydown m}
+678400:{keyup m}
+678500:{keyup lshift}
+685000:{keydown esc}
+685300:{keyup esc}
+689000:{keydown r}
+689300:{keyup r}
+692000:{click 320 100}

@@ -72,7 +72,7 @@ impl Arena {
         // +01162: the palette black (+16EF2).
         self.drawn.push(crate::drawn::Drawn::Darkened);
         self.player.state &= !4;
-        self.first_game();
+        self.first_game(tick);
         // +261E9: the running game's files the new game's, its slot the game's number.
         self.new_game_files();
         self.player.flags &= 0x7FFF;
@@ -317,7 +317,7 @@ impl Arena {
     /// table at DS:1B94 (unmapped), the clock (`+013FC`), the weapon's kind (`+03C4C`), the weather (`+148F3`), the
     /// spells' files (`+2A381`: not ported), `player_state` | 2000h, the start-up's flats (`+22014`: not ported),
     /// DS:CD00 FFFFh.
-    pub(crate) fn first_game(&mut self) {
+    pub(crate) fn first_game(&mut self, tick: &Tick) {
         if self.first_game_done & 1 != 0 {
             return;
         }
@@ -328,6 +328,7 @@ impl Arena {
             ..Default::default()
         };
         self.creatures = Some(vec![record; 8]);
+        self.saved.enemies = vec![0; 8 * usize::from(crate::creatures::RECORD)];
         self.clock.minutes = START_MINUTES;
         self.clock.date = START_DATE.to_vec();
         self.clock.week = START_WEEK;
@@ -340,9 +341,12 @@ impl Arena {
         // its first, `+0BED8`), the level's after them.
         let start = crate::textures::start_flats();
         self.level.flat_base = start as u16;
+        // +22084: the creatures' records' 20F0h bytes allocated, their segment kept; live, where DOS gives it.
+        let segment = tick.inputs.next_call("creatures_allocated").map_or(0x6B4E, |c| c.get("dx") as u16);
+        self.spells.creature_segment = segment;
         for n in 0..start.min(crate::FLAT_FRAMES) {
             let name = crate::textures::start_flat(n as u8).unwrap_or_default();
-            self.level.flat_frames.0[n] = crate::flat_file_frames(&name);
+            self.level.flat_loaded(n, &name);
         }
     }
 
@@ -706,11 +710,16 @@ impl Arena {
                 }
                 self.level.target_count = (body.len() >> 1) as u8;
             }
+            // +0EA67: the level's name, which nothing reads but a save.
+            b"NAME" => self.saved.set_game_bytes(LEVEL_NAME, body),
             b"TEXT" => unported("a MIF's TEXT chunk"),
             _ => {}
         }
     }
 }
+
+/// DS:C294, the level's name as its MIF's NAME chunk has it.
+const LEVEL_NAME: usize = 0xC294;
 
 /// A MIF's chunks: a tag of 4 bytes, a u16 length, the body.
 pub(crate) fn chunks(bytes: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {

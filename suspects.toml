@@ -705,6 +705,10 @@ session = "mainload"
 run = "3c7caf4f03b0e50bbeffe0d9821dc8c02c401b7aa91bf06aa211c91c45f50e1c"
 
 [[ran]]
+session = "mapbackcamp"
+run = "6e3da464df368e45832a117b9af7005d812837a31887642ee0dfc17bddbb4e76"
+
+[[ran]]
 session = "mapboat"
 run = "6dda510c45828c15300b647b850a06af286a2718f3c65884e6c2c06d7aaab06c"
 
@@ -3337,6 +3341,7 @@ sessions = [
     "wildask",
     "loglastpage",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5131,6 +5136,7 @@ sessions = [
     "loglastpage",
     "potionleave",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15935,6 +15941,7 @@ sessions = [
     "wildask",
     "loglastpage",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16158,6 +16165,7 @@ sessions = [
     "wildask",
     "loglastpage",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16381,6 +16389,7 @@ sessions = [
     "wildask",
     "loglastpage",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17819,6 +17828,7 @@ sessions = [
     "vision2",
     "menuloadleave",
     "worldmapback",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -18757,6 +18767,7 @@ sessions = [
     "potionleave",
     "roomleave",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21300,6 +21311,7 @@ sessions = [
     "potionleave",
     "roomleave",
     "roomrestlist",
+    "mapbackcamp",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -25691,6 +25703,7 @@ sessions = [
     "wildstart",
     "menuloadnew",
     "worldmapback",
+    "mapbackcamp",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"

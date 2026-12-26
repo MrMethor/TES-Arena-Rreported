@@ -297,6 +297,10 @@ struct Arena {
     destination_place: Vec<u16>,
     #[serde(default)]
     province_shown: u8,
+    /// DS:47DD, 47DF: the place on the world's map `+156D1` found a climate at last, x and y (`location.rs`): what
+    /// `+26C29` reads the player's chances from, at some levels (`status_effects.rs`).
+    #[serde(default)]
+    climate_place: Vec<u16>,
     /// DS:191E: the province whose record (DS:1429, CITYDATA's 4CCh bytes) `+14758` read last. What reads DS:1429
     /// without reading it first (`%rcn`'s city, `+2E6E7`; `%cn2`'s nearest place, `+12388`) reads that province's.
     #[serde(default)]
@@ -1302,6 +1306,10 @@ struct Level {
     /// `flat_frames` (DS:CA97, 158): each flat's frames by its number, as `+0BED8` read them for the flats it loaded.
     #[serde(default)]
     flat_frames: FlatFrames,
+    /// The port's own: the flats of `flat_frames` whose file isn't there (a creature's), where the original keeps what
+    /// the heap held (`flat_file_frames`) and the port 0; `mapping.toml` leaves them out of the comparison.
+    #[serde(default)]
+    flats_without_file: std::collections::BTreeSet<u8>,
     /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
     flats: Vec<u8>,
     /// `gone_state`: an actor whose state is this plus `flat_base` is gone.
@@ -1967,7 +1975,7 @@ impl Arena {
                 view,
                 carried: &mut self.saved.enemies,
                 party,
-                creature_table: &self.spells.creature_table,
+                levels_read: &self.spells.levels_read,
                 blend: &mut blend,
                 inputs: tick.inputs,
                 spell_records: (&self.spells.general, &self.spells.own),
@@ -2271,7 +2279,7 @@ impl Arena {
 
     /// The tick's pass, from its sync point to the next one.
     fn pass(&mut self, tick: &Tick) {
-        self.spells.creature_table = tick.inputs.given("creature_levels_memory").unwrap_or_default().to_vec();
+        self.spells.levels_read = crate::status_effects::LevelsRead::of(tick.inputs);
         // A gated sync point's tick: its sources now are its gate's (D129).
         let sources = gate_sources(tick.sync);
         if !sources.is_empty() {
@@ -3731,6 +3739,9 @@ impl Arena {
         self.clip = screen_clip();
         let layout = rrc_runtime::original::program().u16s(INTERFACE_LAYOUT, 5);
         self.level.view_rect = layout[..4].to_vec();
+        // +0A5F2, as the view is next drawn: its middle (`combat.rs` works it out), which a save holds.
+        let middle = layout[0].wrapping_add(layout[2]) >> 1;
+        self.saved.set_game_bytes(0xC3D6, &middle.to_le_bytes());
         self.mouse.set_bounds(tick, (0, 0), (0x135, 0xC8));
         self.mouse.x = layout[0].wrapping_add(layout[2]) >> 1;
         self.mouse.y = layout[4];
@@ -4735,6 +4746,21 @@ fn link_same(shown: &[Shown], listed: &mut [view::Listed]) {
 #[serde(transparent)]
 pub(crate) struct FlatFrames(pub Vec<u8>);
 
+impl Level {
+    /// A flat's file loaded (`+0BF7D`): its frames into `flat_frames` at `at`. False past them.
+    pub(crate) fn flat_loaded(&mut self, at: usize, name: &str) -> bool {
+        self.flat_frames.0.resize(FLAT_FRAMES, 0);
+        let Some(f) = self.flat_frames.0.get_mut(at) else { return false };
+        let frames = flat_file_frames(name);
+        *f = frames.unwrap_or(0);
+        match frames {
+            Some(_) => self.flats_without_file.remove(&(at as u8)),
+            None => self.flats_without_file.insert(at as u8),
+        };
+        true
+    }
+}
+
 impl Default for FlatFrames {
     fn default() -> Self {
         FlatFrames(vec![0; FLAT_FRAMES])
@@ -4746,21 +4772,23 @@ pub(crate) const FLAT_FRAMES: usize = 0x9E;
 
 /// `+0BED8`'s frames of a flat's file: a DFA's first byte, a CFA's +0Bh | 80h, anything else 0 (by the extension's
 /// first letter after the `.`).
-pub(crate) fn flat_file_frames(name: &str) -> u8 {
+fn flat_file_frames(name: &str) -> Option<u8> {
     let kind = name.rsplit_once('.').and_then(|(_, ext)| ext.as_bytes().first()).map(|b| b & 0xDF);
-    if !matches!(kind, Some(b'D' | b'C')) {
-        return 0;
+    // With no `.` in the name (`knight`, a person's flat) the kind is read past it, of what the name's buffer had before,
+    // and the file isn't there: as a creature's, below.
+    if kind.is_some() && !matches!(kind, Some(b'D' | b'C')) {
+        return Some(0);
     }
     match crate::texts::game_file(name) {
-        Ok(bytes) if kind == Some(b'D') => bytes.first().copied().unwrap_or(0),
-        Ok(bytes) => bytes.get(0x0B).copied().unwrap_or(0) | 0x80,
+        Ok(bytes) if kind == Some(b'D') => Some(bytes.first().copied().unwrap_or(0)),
+        Ok(bytes) => Some(bytes.get(0x0B).copied().unwrap_or(0) | 0x80),
         // A creature's flat (`rat.dfa`) names no file there is: the original takes its allocation's first byte, the
         // heap as an earlier load left it (crypt: A7h). Changes nothing: those flats' cells take the wake hook and
-        // aren't drawn as flats, so nothing reads it (`flat_frames` is carried, not compared). Its only readers are
+        // aren't drawn as flats, so nothing reads it (`flats_without_file`, left out of the comparison). Its only readers are
         // view_flat_look's (`+0D1E1`, `+0D1E8`) for a flat drawn, never a creature's entry, the save included
         // (`rrc watch` of flat_frames with --reads in mainload, crypt and saveload: mainload's creatures are entries 80
         // to 87, its reads 28 to 76).
-        Err(_) => 0,
+        Err(_) => None,
     }
 }
 

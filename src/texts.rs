@@ -490,6 +490,24 @@ fn info_of_level(mif: &[u8], level: usize) -> Option<String> {
         .map(|(_, body)| name(&body))
 }
 
+/// The numbers of an INF's texts (`*TEXT n`), in their order in its `@TEXT` section (`+0EE4B`).
+pub fn numbers(inf: &[u8]) -> Vec<u8> {
+    let mut numbers = Vec::new();
+    let mut section = false;
+    for line in inf.split(|&b| b == b'\n').map(<[u8]>::trim_ascii_end) {
+        match line.first() {
+            Some(b'@') => section = line.eq_ignore_ascii_case(b"@TEXT"),
+            Some(b'*') if section => {
+                let word = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
+                let digits = line[word..].trim_ascii_start().iter().take_while(|b| b.is_ascii_digit());
+                numbers.push(digits.fold(0u8, |n, b| n.wrapping_mul(10).wrapping_add(b - b'0')));
+            }
+            _ => {}
+        }
+    }
+    numbers
+}
+
 /// An INF's texts: each `*TEXT`'s lines in its `@TEXT` section, to the next `*` or `@` line, in their
 /// order there.
 fn texts(inf: &[u8]) -> Vec<Vec<u8>> {
@@ -590,6 +608,7 @@ mod tests {
     #[test]
     fn the_texts_are_kept_as_the_loader_keeps_them() {
         let inf = b"@TEXT\r\n*TEXT 0\r\n+10\r\n*TEXT 1\r\n~One\r\nTwo\r\n\r\n*TEXT 2\r\n*TEXT 3\r\n`more\r\n@SOUND";
+        assert_eq!(numbers(inf), [0, 1, 2, 3]);
         let m = memory_of(inf);
         assert_eq!(m, b"+10\0~One\rTwo\0\0`more\r\0".to_vec());
         assert_eq!((place(&m, 1), place(&m, 2)), (4, 13));

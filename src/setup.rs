@@ -56,6 +56,8 @@ impl Arena {
         self.level.door_moving_sounds = DOOR_MOVING_SOUNDS.to_vec();
         self.level.door_sounds = DOOR_SOUNDS.to_vec();
         self.steps.sound = 0;
+        // +22A40, a byte nothing reads but a save.
+        self.saved.set_game_bytes(0xC3C5, &[1]);
         self.sight.distance = self.settings.detail;
         // +22A9F.
         self.sight.light_reach = 0x800;

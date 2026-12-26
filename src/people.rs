@@ -154,7 +154,7 @@ impl Waking<'_> {
         c.base_attributes = c.attributes;
         c.attributes[1] = seed[8];
         // +150DF.
-        crate::status_effects::creature_levels(self.carried, self.creature_table, slot, &c);
+        crate::status_effects::creature_levels(self.carried, self.levels_read, slot, &c);
         let (most, points) = crate::items::spell_points(c.class, crate::items::percent(i16::from(c.attributes[1])));
         (c.magic, c.max_magic) = (points, most);
         crate::items::derive(&mut c);
@@ -434,6 +434,9 @@ impl Waking<'_> {
         }
         crate::items::derive(&mut c);
         let gender = if self.player.flags & 0x40 != 0 { 0 } else { seed[7] };
+        if let Some(b) = self.carried.get_mut(first * RECORD + 7) {
+            *b = gender;
+        }
         if c.class == 0x23 {
             c.magic = c.max_magic >> 1;
         }

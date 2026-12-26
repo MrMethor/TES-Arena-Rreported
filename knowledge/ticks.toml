@@ -347,6 +347,15 @@ evidence = "+1DD99 calls +1DEB2 (cmp [5C2h],eax) with the EAX +1DE28 left, its l
 note = "cure all's price (quirk cure_all_priced_by_row)"
 
 [[hook]]
+name = "creatures_allocated"
+at = "ACD.EXE+22084"
+part = "DOS's allocator (int 21h AH=48h through +05338): the segment it gives the creatures' records, which the port doesn't model"
+registers = ["dx"]
+provenance = "agent"
+evidence = "+2207C allocates 20F0h bytes (+05338) and +22084 keeps DX in creature_data_segment (mainload: 6B4Eh, carried spells.creature_segment 0 in the port before)"
+note = "the creatures' records' segment as a game's start allocates it, which a status record on a creature holds (+2Ah)"
+
+[[hook]]
 name = "map_allocated"
 at = "ACD.EXE+0E8A1"
 part = "DOS's allocator (int 21h AH=48h through +0533C): the segment it gives the level's map, which the port doesn't model"
@@ -400,3 +409,13 @@ registers = ["dx"]
 provenance = "agent"
 evidence = "+175A1's text_box leaves the kept block's segment in DX; +175A6 puts it in DS:1044"
 note = "text_buffer_first after the question (quirk single_spell_stale_row)"
+
+[[hook]]
+name = "creature_levels_read"
+at = "ACD.EXE+26C29"
+part = "the draw buffer's pixels, which the presentation has, where a creature's levels are looked for"
+registers = ["si"]
+provenance = "agent"
+evidence = "+26C5D, +26C6A and +26C71 read tables at 47D2h, 47EAh and 4802h in DS as they find it; with a creature's record that is the draw buffer after the records (questcorinthnight tick 40: 26h, drawn since the sync point, where the tick's start had 0)"
+note = "what +26C29 finds at DS:47D2 as it runs (quirk creature_levels_from_memory); SI the record, the player's DS:01A4"
+memory = "ds:47D2:48"

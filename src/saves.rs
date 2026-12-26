@@ -21,7 +21,7 @@ pub struct Carried {
     /// records (8432), memory in the EMS page frame (EA000h, 5600), memory below the data segment (288).
     #[serde(default)]
     pub engine: Vec<u8>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "or_none")]
     pub enemies: Vec<u8>,
     #[serde(default)]
     pub expanded: Vec<u8>,
@@ -30,6 +30,11 @@ pub struct Carried {
     /// `SAVEGAME`'s: the level's and the world's state (DS:BB08, 3559 bytes).
     #[serde(default)]
     pub game: Vec<u8>,
+}
+
+/// Bytes behind a pointer that may be null (the enemies' records before the first game): none then.
+fn or_none<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<u8>, D::Error> {
+    Ok(Option::<Vec<u8>>::deserialize(from)?.unwrap_or_default())
 }
 
 /// `SAVEENGN.0N`'s size, and its blocks: where each is in the file and how long. The first is encrypted
@@ -96,6 +101,7 @@ const FIELDS: &[Field] = &[
     engine("clock.minutes", 0x0428, "u32"),
     engine("clock.date", 0x042C, "u16[5]"),
     engine("automap_file.next", 0x0436, "u8"),
+    engine("movement.direction", 0x043A, "u16"),
     engine("movement.input_flags", 0x043C, "u16"),
     engine("woken_flat", 0x043E, "u8"),
     engine("movement.jump", 0x043F, "u8"),
@@ -242,6 +248,14 @@ impl Carried {
             .and_then(|at| self.engine.get(at))
             .copied()
             .unwrap_or(0)
+    }
+
+    /// The original's write of bytes of the game's block (DS:BB08 on) the port doesn't model, at `ds`.
+    pub fn set_game_bytes(&mut self, ds: usize, bytes: &[u8]) {
+        let at = ds - usize::from(GAME_BLOCK_AT);
+        for (to, &byte) in self.game.iter_mut().skip(at).zip(bytes) {
+            *to = byte;
+        }
     }
 
     /// The original's write of a byte of the player's block the port doesn't model (where it is carried).

@@ -3,7 +3,7 @@ inputs = "questionscroll.inputs"
 seconds = 120.0
 
 [trace]
-hash = "9b557e50ea4de74dba0323fe669c04faf799960b73d80f57e3d842cf50ce6da0"
+hash = "e68821d4b046b702ca5860059c1c67eeb4681170828edbd2610c5715d0b21a98"
 run = "c43fe1172364c1121cacdc8993a7678fae5b0cd963215859a0de494703ff15b8"
 ticks = 32
 clockwork = "0.1.0"

@@ -421,7 +421,7 @@ impl Arena {
         } else {
             let at = usize::from(on / CREATURE);
             if let Some(c) = self.creatures.as_mut().and_then(|c| c.get_mut(at)) {
-                creature_levels_after(&mut self.saved.enemies, &self.spells.creature_table, at, c);
+                creature_levels_after(&mut self.saved.enemies, &self.spells.levels_read, at, c);
             }
         }
         let Some(r) = self.status_record(at) else {
@@ -732,8 +732,17 @@ impl Arena {
     /// +60h, +61h and +63h carried with the record, +62h `resistance`, +64h `magic_defence_low`.
     pub(crate) fn player_levels(&mut self) {
         let row = levels_row(&self.player.record);
-        let table = |at: u32| rrc_runtime::original::program().bytes(DS + at + row as u32, 1)[0];
-        let (a, b, c) = (table(0x47D2), table(0x47EA), table(0x4802));
+        // The data segment has variables there: rows 11 to 14 the climate's place (DS:47DD), 15 the province shown.
+        let kept = rrc_runtime::keeps("player_levels_from_variables");
+        let segment = if kept { DS } else { TEXT_SEGMENT };
+        let table = |at: u32| rrc_runtime::original::program().bytes(segment + at + row as u32, 1)[0];
+        let place = |i: usize| self.climate_place.get(i / 2).map_or(0, |v| v.to_le_bytes()[i % 2]);
+        let a = match row {
+            0xB..=0xE if kept => place(row - 0xB),
+            0xF if kept => self.province_shown,
+            _ => table(0x47D2),
+        };
+        let (b, c) = (table(0x47EA), table(0x4802));
         for (at, value) in [(0x60, a), (0x61, a), (0x63, a)] {
             self.saved.set_engine_byte(0x01A4 + at, value);
         }
@@ -781,8 +790,9 @@ impl Arena {
 /// `+26C29` on a creature after `record_derive` (+14F5D), as `status_apply` has them: all five from what memory holds
 /// after the creatures' records (+62h the table at 24 on, +64h at 48 on; +62h 0 for class 0Fh): +62h `resistance`,
 /// +64h `magic_defence_low`, the rest carried.
-fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mut Creature) {
+fn creature_levels_after(carried: &mut [u8], read: &LevelsRead, record: usize, c: &mut Creature) {
     let row = levels_row(c);
+    let table = read.table(record);
     let (a, b, third) = (
         level_byte(table, row),
         level_byte(table, row + 24),
@@ -798,9 +808,36 @@ fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mu
     c.resistance = if c.class == 0x0F { 0 } else { b };
 }
 
-/// A byte of what `+26C29` finds in a creature's segment: `creature_levels_memory` (an input: the pictures the program
-/// has cached there, as they are this tick, which the port doesn't model). A port playing on its own has no such input,
-/// and takes the tables the code means, the program's at 3276:47D2.
+/// What `+26C29` found at DS:47D2 (72 bytes), at each of its runs in a pass: hook `creature_levels_read`'s memory, with the
+/// record (SI) it ran on.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelsRead {
+    reads: Vec<(u16, Vec<u8>)>,
+    next: std::cell::Cell<usize>,
+}
+
+impl LevelsRead {
+    pub fn of(inputs: &rrc_runtime::Inputs) -> LevelsRead {
+        let calls = inputs.calls("creature_levels_read");
+        LevelsRead {
+            reads: calls.iter().map(|c| (c.get("si") as u16, c.memory().to_vec())).collect(),
+            next: std::cell::Cell::default(),
+        }
+    }
+
+    /// The next run's on a creature's record; none given, nothing.
+    fn table(&self, record: usize) -> &[u8] {
+        let from = self.next.get();
+        let of = |r: &(u16, Vec<u8>)| usize::from(r.0) == record * usize::from(CREATURE);
+        let Some(i) = self.reads.iter().skip(from).position(of) else { return &[] };
+        self.next.set(from + i + 1);
+        &self.reads[from + i].1
+    }
+}
+
+/// A byte of what `+26C29` finds in a creature's segment: the draw buffer's pixels, which the port's logic doesn't have
+/// (hook `creature_levels_read`). A port playing on its own has none given, and takes the tables the code means, the
+/// program's at 3276:47D2.
 fn level_byte(table: &[u8], at: usize) -> u8 {
     let memory = if rrc_runtime::keeps("creature_levels_from_memory") {
         table.get(at).copied()
@@ -815,8 +852,8 @@ fn level_byte(table: &[u8], at: usize) -> u8 {
 /// `+150DF`'s `+26C29` on a creature made: +60h, +61h, +63h from what memory holds after the creatures' records
 /// ([`level_byte`]); `record_derive` then overwrites +62h and +64h (`magic_defence_low`, +43h's low byte: the third
 /// attribute's).
-pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c: &Creature) {
-    let a = level_byte(table, levels_row(c));
+pub(crate) fn creature_levels(carried: &mut [u8], read: &LevelsRead, record: usize, c: &Creature) {
+    let a = level_byte(read.table(record), levels_row(c));
     let at = record * 1054;
     if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x64) {
         bytes[0] = a;

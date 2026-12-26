@@ -79,6 +79,7 @@ fn yes_no(title: Vec<u8>, letters: u16, options: u16, in_texts: bool) -> ChoiceB
 impl Arena {
     /// `+1A85E` at a palace, its ruler's flat clicked. True while a box waits.
     pub(crate) fn ruler_jobs(&mut self, tick: &Tick) -> bool {
+        self.jobs_queued(0);
         if self.player.state & 0x4000 != 0 {
             return false;
         }
@@ -88,6 +89,7 @@ impl Arena {
             queue.push(Queued { key: (OFFER + kind) as u8, palace: true, job: i });
         }
         self.jobs_done_here(&mut queue);
+        self.jobs_queued(queue.len());
         // +1A9F9: DS:8A56 kept and 0 while it runs, put back at its end (`+1AC95`).
         let kept_done = std::mem::replace(&mut self.jobs.done_kept, 0);
         // (DS:0D48 1): a palace's job of this place ended (`+1B466`, any kind) first: DS:0F72 it, the
@@ -103,6 +105,7 @@ impl Arena {
             self.jobs.done_kept = kept_done;
             return false;
         }
+        self.jobs_unqueued();
         let Some(q) = queue.pop() else {
             self.ruler_text(tick, NONE, None);
             self.jobs.done_kept = kept_done;

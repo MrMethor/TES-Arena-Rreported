@@ -431,14 +431,30 @@ impl Arena {
         self.boxed_message_in(tick, text, look, clip);
     }
 
+    /// DS:0AB0, how many wait in DS:6CA2's queue (each `+1A85E` sets it 0 first; a save holds it).
+    pub(crate) fn jobs_queued(&mut self, count: usize) {
+        let [low, high] = (count as u16).to_le_bytes();
+        self.saved.set_engine_byte(0x0AB0, low);
+        self.saved.set_engine_byte(0x0AB1, high);
+    }
+
+    /// +1AA3A: DS:0AB0 one less, below 0 too.
+    pub(crate) fn jobs_unqueued(&mut self) {
+        let count = u16::from_le_bytes([self.saved.engine_byte(0x0AB0), self.saved.engine_byte(0x0AB1)]);
+        self.jobs_queued(usize::from(count.wrapping_sub(1)));
+    }
+
     /// `+1A85E` at a temple's, a mages' guild's or an equipment store's set-up: DS:0AB0 0; unless `player_state` & 4000h, the jobs done
     /// here (`+1A8D9`), then `+1A9F9` once: the last queued, a job done's text (its key negated back, `+1B5D6`).
     pub(crate) fn jobs_at_set_up(&mut self, tick: &Tick) {
+        self.jobs_queued(0);
         if self.player.state & 0x4000 != 0 {
             return;
         }
         let mut queue = Vec::new();
         self.jobs_done_here(&mut queue);
+        self.jobs_queued(queue.len());
+        self.jobs_unqueued();
         if let Some(q) = queue.pop() {
             // +1AA66: DS:0F72 the record taken off the queue.
             self.jobs.record = record_of(q.palace, q.job);

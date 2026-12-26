@@ -104,6 +104,8 @@ impl Arena {
     /// update_mouse (+25707) and the pointer drawn where it is (+077EC), then `logbook_show`'s log read. True when
     /// it closed in this pass.
     pub(crate) fn open_logbook(&mut self, tick: &Tick) -> bool {
+        // +256E8: the clip the screen, again as it closes (+25762).
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         // The screen and the palette kept (+06E38, +0A69E), the palette black (+16EF2), the pointer off (+0541E),
         // `logbook.img` with its palette (+056C8 with 4) and the buffer copied (+09466).
         self.drawn.extend([

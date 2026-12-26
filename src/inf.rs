@@ -279,6 +279,10 @@ impl Arena {
         self.level.keeper_flat = kinds[FLAT_KINDS + 1];
         // Kinds 16 to 31 (DS:C944..): a town's snow clears 17 to 20 and 29 (`+11EE9`).
         self.level.town_flat_kinds = kinds[FLAT_KINDS + 2..CREATURE_KINDS].to_vec();
+        // +0EE6E: each text's place among them at its number (nothing reads it but a save).
+        for (place, number) in crate::texts::numbers(inf).into_iter().enumerate().filter(|(_, n)| *n < 64) {
+            self.saved.set_game_bytes(TEXT_NUMBERS + usize::from(number), &[place as u8]);
+        }
         // DS:CD2E's task (+04531), then DS:CB84 0 (the INF read).
         self.creature_flats_marked();
     }
@@ -418,10 +422,7 @@ fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], mut marks:
                 if loaded {
                     let name = crate::texts::name(if dashed { &word[1..] } else { word });
                     let at = usize::from(flat).wrapping_add(usize::from(level.flat_base)) & 0xFF;
-                    level.flat_frames.0.resize(crate::FLAT_FRAMES, 0);
-                    if let Some(f) = level.flat_frames.0.get_mut(at) {
-                        *f = crate::flat_file_frames(&name);
-                    } else {
+                    if !level.flat_loaded(at, &name) {
                         crate::unported("a flat past flat_frames' 158 (+0BF7D writes on into DS:CB35)");
                     }
                 }
@@ -494,6 +495,9 @@ fn flats_marked(world: u16, world2: u16, level: &crate::Level, map: Option<&[u16
 
 /// The `@SOUND` and `@TEXT` sections, to the next `@` (the presentation's and `texts.rs`'s). False at the text's
 /// end.
+/// DS:C8A7: each text's place by its number.
+const TEXT_NUMBERS: usize = 0xC8A7;
+
 /// `inf_sound_numbers`' size (DS:C867, `+0EC91`'s 16 dwords).
 const SOUND_NUMBERS: usize = 64;
 

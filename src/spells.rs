@@ -68,10 +68,9 @@ pub struct Spells {
     /// `creature_data_segment` as it runs: a status record on a creature holds it: carried.
     #[serde(default)]
     pub creature_segment: u16,
-    /// `creature_levels_memory`: what memory holds after the creatures' records, where `+26C29` looks, this tick
-    /// (`status_effects.rs`).
-    #[serde(skip)] // not fed: an input, set at each pass's start
-    pub creature_table: Vec<u8>,
+    /// What memory held where `+26C29` looks, at each of its runs in this tick's pass (`status_effects.rs`).
+    #[serde(skip)] // not fed: a hook's, set at each pass's start
+    pub levels_read: crate::status_effects::LevelsRead,
     /// `known_spells`: the player's spells (the record's +871 on, `spells` their count).
     #[serde(default)]
     pub known: Vec<u8>,

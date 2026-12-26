@@ -53,7 +53,7 @@ pub struct Waking<'a> {
     pub scratch_level: &'a mut u8,
     /// DS:1044's first byte (`Arena::texts_first`): the pictures' names' (`+1A452`, `+26C91`).
     pub texts_first: &'a mut u8,
-    pub creature_table: &'a [u8],
+    pub levels_read: &'a crate::status_effects::LevelsRead,
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
     /// The pass's inputs: what `+026DC` read past the level's map (hooks `past_map_wall`, `past_map_floor`).
@@ -330,6 +330,11 @@ impl Waking<'_> {
             items: vec![Item::default(); 40],
             ..Creature::default()
         };
+        // +1A65D: the record cleared, what the port only carries of it too.
+        let at = record * usize::from(RECORD);
+        if let Some(bytes) = self.carried.get_mut(at..at + usize::from(RECORD)) {
+            bytes.fill(0);
+        }
         let mut b = u32::from(creature);
         if creature == 0x2A {
             boss_made(self.spell_timers, &mut c, record);
@@ -349,7 +354,7 @@ impl Waking<'_> {
         c.attributes.copy_from_slice(attributes);
         c.base_attributes.copy_from_slice(attributes);
         self.stats(&mut c);
-        crate::status_effects::creature_levels(self.carried, self.creature_table, record, &c);
+        crate::status_effects::creature_levels(self.carried, self.levels_read, record, &c);
         c.damage_low = byte(DS, 0x2D8A + 2 * b);
         c.damage_high = byte(DS, 0x2D8B + 2 * b);
         let low = word(0x2CB2 + 4 * b);
@@ -392,8 +397,16 @@ impl Waking<'_> {
                 }
             }
             // +1A766: its spells' count (+366h) and first (+367h), and its class (+5): the race's own, or from DS:2DBA's,
-            // DS:2DC4's and DS:2DD3's tables from race 0Fh on (+8, DS:2DDD's, unmapped).
+            // DS:2DC4's and DS:2DD3's tables from race 0Fh on. Its +8 (FFh, or DS:2DDD's) the port reads nowhere: a save holds it.
             c.spells = 0;
+            let eighth = match b {
+                4 | 0xA | 0xB => Some(0xFF),
+                0xE.. => Some(byte(DS, 0x2DDD + b - 0xE)),
+                _ => None,
+            };
+            if let (Some(v), Some(b)) = (eighth, self.carried.get_mut(at + 8)) {
+                *b = v;
+            }
             let first = match b {
                 4 => {
                     (c.spells, c.class) = (1, 6);

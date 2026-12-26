@@ -45,7 +45,7 @@ own state in `*.64` files: saving copies them to `*.0N` (`+2653F`/`+26575`, a fi
   |---|---|---|
   | +0 | 3,663 | `player_record` (DS:01A4) on: the record and the world's state after it, 24 mapped fields |
   | +E4F | 8,432 | ACD.EXE+6A360: the 8 enemies' records (`creature_data_segment`) |
-  | +2F3F | 5,600 | linear EA000 (the EMS page frame): not known yet |
+  | +2F3F | 5,600 | linear EA000 (the EMS page frame): the piles of gold and items (`pile_table`, EMS#1+6A000), 200 of 28 bytes |
   | +451F | 288 | ACD.EXE+3AAC0, below the data segment: not known yet |
 
 - Copied between `*.64` and `*.0N`: `AUTOMAP` (131,136; the game menu writes `AUTOMAP.64` each time it opens,
@@ -67,6 +67,10 @@ location loop (+00CAD), which builds the level again from the game's files and t
 - The bytes of the saved blocks the port doesn't model are carried as they were (from the save it loaded), so a
   save of the original loads and saves again with those bytes unchanged; those the original doesn't read back
   (the screen's buffer, the null pointer's block) are written as well as the port can.
+- What of those blocks nothing in the game reads is still written as the original writes it (2026-12-26): DS:05DE (`walk_direction`,
+  the way `move_forward` and `move_back` last walked, +28801, +28856), DS:C294 (the level's name, its MIF's NAME chunk, +0EA67),
+  DS:C8A7[n] (the place of `*TEXT n` among the INF's texts, +0EE6E), DS:C3C5 (1, `world_setup` +22A40) and DS:C3D6 (the view's
+  middle, +0A5F2). Two lists there are scratch, ignored: `moving_lights_packed` (DS:BBCC) and `spell_targets` (DS:0D5A).
 - Every field `mapping.toml` maps into the saved blocks is written over the carried bytes and read back from them
   (`saves::FIELDS`; the test `every_mapped_field_in_the_saved_blocks_is_saved` refuses one left out). Found by
   `hagglesave` (the store left, then a save): ten mapped fields were left out (the song playing, the INF's name, the

@@ -141,7 +141,8 @@ impl Arena {
     /// as it was kept, DS:A8AE and DS:A8BC 0, the colours and the blinking pictures (the presentation's), then
     /// `button_flags` | 2, the pointer off and its screen of regions (DS:6C56).
     pub(crate) fn world_map(&mut self, tick: &Tick) {
-        // +26F7A: the clip the screen (the presentation's); +08FC4: the buttons let go.
+        // +26F7A: the clip the screen; +08FC4: the buttons let go.
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         let _ = self.release_buttons(tick, 0xFF);
         self.destination_cleared();
         self.world_map = Some(WorldMap {
@@ -1097,11 +1098,11 @@ impl Arena {
         let journey = w.journey;
         self.movement.accel = 0;
         self.liquid_forgotten();
+        // +0457C, +045A4 (a dungeon's way out), +25837, +2585B (the key): view_clip, the view's rectangle the clip again.
+        self.view_clip();
         // +04575 (from a dungeon's way out): with a journey the screen and the palette (`+09426`, `+09466`,
         // `+25866`), the piles let go (`+244C9`) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {
-            // +0457C, +045A4: view_clip, the view's rectangle the clip again (the one kept before).
-            self.view_clip();
             let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
             // +045A9 (+0A6B5), no journey: the palette black, the screen kept back and copied, the palette faded back.
             // (With a journey, +04586's: the screen cleared after it, its pictures left out here.)

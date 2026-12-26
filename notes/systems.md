@@ -823,11 +823,15 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
   when flags2 isn't 0: with the player's 0, enemies' timers are read one record lower than `+2D7B0` set them, so a creature's
   Silence ends at the next minute. `+2F259`: a status record is freed if its record's +38h has none of bits CCh, after an
   `int3`. A status kill writes BP through the FS `+02858` left: `floor[5139]`.
-- **A creature's elements come from picture data.** `+26C29` (level and class to +60h..+64h) reads its tables at 47D2h, 47EAh
-  and 4802h in DS as it finds it: with a creature's record, what follows the creatures' records: the program's cache of
-  pictures (RLE, seen changing tick by tick). It runs when a creature's made, and on every status step on one. The port has
-  it as an input, `creature_levels_memory` (72 bytes at ACD.EXE+6EB32); playing on its own (no input), the tables the code
-  means (3276:47D2). It isn't modelled: the allocator of that cache would be.
+- **A creature's elements come from picture data** (quirk `creature_levels_from_memory`). `+26C29` (level and class to +60h..+64h)
+  reads its tables at 47D2h, 47EAh and 4802h in DS as it finds it: with a creature's record, what follows the creatures'
+  records: the draw buffer, seen changing within a pass. It runs when a creature's made, and on every status step on one. The
+  port is given it at each run (hook `creature_levels_read`: 72 bytes, with the record in SI); playing on its own (none
+  given), the tables the code means (3276:47D2). It isn't modelled: the logic doesn't have the pixels.
+- **The player's come from other variables** (quirk `player_levels_from_variables`). For the player DS is the data segment, where
+  47D2h on is no table either: 0 at rows 0 to 10, at 11 to 14 the place on the world's map a climate was last found for
+  (DS:47DD, `climate_place`: `+156D1`), at 15 the province shown (DS:47E1). So from some levels on, the chances against
+  fire, cold and shock follow where the player last was.
 - A disease (`disease_on`, +2F143): 3 (DS:8BE8) last 3 to 17 x 5A0h minutes, the rest go on (mode FFFBh); the record's kind is
   its number; its steps at the places of 3276:78B0's list. From a spell on the player: below 14, of a table of 13 (the 14th
   the byte after it, 4Fh: quirk disease_table_overrun). From a bite (`+2AE0C`): the race's list (DS:82BB, DS:82BF); `+18D89`'s category 4 never
