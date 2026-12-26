@@ -1,0 +1,192 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell taking 50 spell points from the rat ahead (effect 0Dh, +2D3D4): past the most he can have (quirk spell_drain_no_clamp)"
+inputs = "spelltransfer.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "7fe64e9ddfe2b2b2bcc2d57109d3d9edff34cf04d9f0bab768a0fa380159526a"
+run = "477d17bd20c2d857ee8061d0c59090efeb5918378a8c2c32e85d653d868cbf74"
+ticks = 60
+clockwork = "0.1.0"
+memory = "2689ea8e3193aab63c5254450b1d4f521cbff15d6780b4d8a5cb15c0452dfb79"
+identity = "fa0be4fd8fda71c6fb5333e2fd919e80385b8144b9e72f40751ece9cb6f968d7"
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster, 10 spell points short of the most he can have"
+
+[edit.value]
+class = 35
+magic = 190
+max_magic = 200
+spells = 2
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, a transfer (effect 0Dh, 0) of 50 spell points (+2Fh 0Ch) from a target"
+value = [
+    50,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    3,
+    0,
+    0,
+    13,
+    255,
+    255,
+    0,
+    0,
+    0,
+    12,
+    0,
+    0,
+    10,
+    0,
+    76,
+    101,
+    101,
+    99,
+    104,
+    32,
+    112,
+    111,
+    105,
+    110,
+    116,
+    115,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 25
+at = "ACD.EXE+6A76D"
+type = "u16"
+note = "a scenario: rat 0's record, not a creature's (1000h off), as the points of one are not taken"
+value = 0
+
+[[edit]]
+tick = 25
+at = "ACD.EXE+6AB8B"
+type = "u16"
+note = "a scenario: rat 1's record, not a creature's (1000h off), as the points of one are not taken"
+value = 0
+
+[[edit]]
+tick = 25
+at = "ACD.EXE+6AFA9"
+type = "u16"
+note = "a scenario: rat 2's record, not a creature's (1000h off), as the points of one are not taken"
+value = 0
+
+[[edit]]
+tick = 25
+at = "ACD.EXE+6B3C7"
+type = "u16"
+note = "a scenario: rat 3's record, not a creature's (1000h off), as the points of one are not taken"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A3C6"
+type = "u16"
+note = "a scenario: rat 0's spell points, 100"
+value = 100
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A7E4"
+type = "u16"
+note = "a scenario: rat 1's spell points, 100"
+value = 100
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AC02"
+type = "u16"
+note = "a scenario: rat 2's spell points, 100"
+value = 100
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6B020"
+type = "u16"
+note = "a scenario: rat 3's spell points, 100"
+value = 100

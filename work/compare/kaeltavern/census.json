@@ -1,27 +1,15 @@
 {
-  "counts": 4,
-  "recorded": "95abea4624be6ba553e18ae66db8013f0e34d685cd8c4ce83e6d5fbcc10a90ae",
-  "port": "732ab46c88308dbcf0d6f9fe64a788f2e5076c50cc3d774b9614985cbd92787e",
-  "commit": "d226d662d095c791b0fb88444796a1e9cf2f4701",
+  "counts": 5,
+  "recorded": "c64a539a73d834ed89c61aefb947ce928c5d35086486816565fa1b050888cbe8",
+  "port": "1031e0637489d4210e75593307db032ad4e36bd45691d3bfcccb7ea94c6f7d90",
+  "commit": "64c27c573944a7b7d4b988855cee6a93d20d0cc5",
   "passes": 677,
   "fields": {},
   "unset": {},
   "screen": null,
-  "pictures": {
-    "ticks": 1,
-    "session": "kaeltavern",
-    "tick": 672,
-    "what": "none given; the original's 64th of 126, held 149 refreshes, is neither tick's screen (6078 pixels)"
-  },
   "sound": null,
   "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
-  "notes": {
-    "the tavern's \"You must first rent a room.\" box, in the tiles current then (DS:B038)": {
-      "ticks": 1,
-      "session": "kaeltavern",
-      "tick": 672
-    }
-  },
+  "notes": {},
   "from": 1,
   "ticks": 678,
   "last": 678,

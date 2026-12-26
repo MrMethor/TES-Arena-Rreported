@@ -253,6 +253,7 @@ impl Arena {
             &mut self.random,
             number,
             &mut self.effect,
+            &self.spells.general,
         )
         .is_some()
         {
@@ -435,9 +436,10 @@ impl Arena {
             moved += 1;
             reached += u16::from(at_limit);
         }
-        if stamina_by != 0 {
-            let wide = i32::from(stamina_by) << 6;
-            let limit = if stamina_by < 0 {
+        // +2EF81: its sign and its nothing by the low word of 64 times it (a step of 512 on, a disease's past the table).
+        let wide = i32::from(stamina_by) << 6;
+        if wide as i16 != 0 {
+            let limit = if (wide as i16) < 0 {
                 0
             } else {
                 (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6
@@ -652,7 +654,8 @@ fn release(status: &mut [u8], on: impl Fn(u16, u16) -> bool) -> bool {
 /// `+2F143` on the player: a disease: `+2F167`'s numbers: for the 3 at DS:8BE8, 3 to 17 turns of 5A0h minutes and no
 /// second part; the rest go on (FFFBh) a step each 5A0h minutes. Its number is the record's kind; `+2F1B7`: its steps,
 /// at the places its list holds (3276:78B0, by the number less 0Ah, FFh-ended), each a roll between the numbers at
-/// DS:8BBC, negated.
+/// DS:8BBC, negated. The number past the diseases' (4Fh, quirk `disease_table_overrun`) has its list at 3276:0, in the
+/// `general` spells' records (SPELLSG's).
 pub(crate) fn disease_on(
     status: &mut Vec<u8>,
     saved: &mut Carried,
@@ -660,6 +663,7 @@ pub(crate) fn disease_on(
     random: &mut Random,
     number: u8,
     effect: &mut crate::Effect,
+    general: &[u8],
 ) -> Option<usize> {
     let program = rrc_runtime::original::program();
     let (lasting, mode) = if program.bytes(DS + 0x8BE8, 3).contains(&number) {
@@ -681,7 +685,8 @@ pub(crate) fn disease_on(
     let mut list = TEXT_SEGMENT + u32::from(u16::from_le_bytes([list[0], list[1]]));
     let numbers = program.bytes(DS + 0x8BBC + row, 2);
     loop {
-        let place = program.bytes(list, 1)[0];
+        let spells = general.get((list - TEXT_SEGMENT) as usize).copied();
+        let place = spells.unwrap_or_else(|| program.bytes(list, 1)[0]);
         if place == 0xFF {
             return Some(at);
         }

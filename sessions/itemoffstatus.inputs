@@ -1,0 +1,23 @@
+# From the dungeon session's tick 180, items 1 to 4 edited in (magic, category 2) and the luck raised: the character
+# sheet (F1), Next Page (264, 185) to the equipment; rows 1 to 4 clicked twice each to wear them (the Ring on the
+# strength, the Belt on the agility, the Amulet of C1h, the Torc on the luck), then twice each again to take them off.
+# The sheet stays open: the walk's button let go in it would click the portrait.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 68}
+510000:{click 120 68}
+511500:{click 120 79}
+513000:{click 120 79}
+514500:{click 120 90}
+516000:{click 120 90}
+517500:{click 120 101}
+519000:{click 120 101}
+520500:{click 120 68}
+522000:{click 120 68}
+523500:{click 120 79}
+525000:{click 120 79}
+526500:{click 120 90}
+528000:{click 120 90}
+529500:{click 120 101}
+531000:{click 120 101}

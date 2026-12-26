@@ -1,0 +1,9 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the player a caster whose own spell 0 is
+# Disintegrate (effect 07h, its chance 50, aimed): C, Enter on the first row, a click on the view's middle throws it
+# at the rat (+2D191: a percent roll at or over the chance sets the rat's health FFFFh and ends it).
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 70}

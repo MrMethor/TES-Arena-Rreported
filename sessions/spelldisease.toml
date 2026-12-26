@@ -1,0 +1,141 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of Cause Disease on the caster, its disease's roll the 14th of a table of 13: the byte after it (4Fh, quirk disease_table_overrun)"
+inputs = "spelldisease.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "2216e039141e1b1cddb46f915c9cfbc4f8e37c680dd91b0af124999d0eefe2d6"
+run = "b11a8ad149a3808d8cd32dc80162d46da70afece4c8b3026abfd19831de37d09"
+ticks = 11
+clockwork = "0.1.0"
+memory = "6be3dc7cbd9d7bb6ada20caa04e2c6b0d56559cf7070fb77b0ffdc3380c13378"
+identity = "c5f3bc9be0be47a17532d03f5f4eaf76aa57dc25de714798a389eae7f1a7f6d0"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Cause Disease (effect 00h, 0) on the caster, chance 100"
+value = [
+    100,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    255,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    67,
+    97,
+    117,
+    115,
+    101,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 10
+at = "random_seed"
+note = "a scenario: the generator's seed before the cast, by which the disease's row (the pass's second roll, below 14) is 13"
+value = 65883

@@ -308,6 +308,12 @@ impl Arena {
         self.jobs.day = 0;
         self.town.back = vec![0; 2];
         self.town.door = 0;
+        // DS:0F74..0F88 and the cells pilfered (DS:0F88, 32 words), within it too, left by the game before.
+        self.level.kind_colours = [0; 2];
+        (self.town.fog, self.town.fog2) = (0, 0);
+        self.level.corpses_vanish = 0;
+        self.spells.cost_paid = 0;
+        self.pilfered.fill(0);
         if !rrc_runtime::keeps("new_game_tavern_jobs_kept") {
             self.jobs.tavern.fill(0);
         }

@@ -1,0 +1,245 @@
+description = "from dungeon's tick 440, a scenario: a spell of cost 100 at a rat with Spell Absorption: its points by the last spell's level, not this one's (+2D8A9, quirk resist_last_spell_level)"
+inputs = "spellabsorb.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "136b88f3bb005eae7d7c5ee69444c22ad0fd0d442245f8118584f8dfae091be0"
+run = "01581dc6d6ed6fdbdc9f6916398c27fffedf248178cf153ce0ea3e300c18ea45"
+ticks = 60
+clockwork = "0.1.0"
+memory = "f21ce53dc62c4916f9faf11b68824a34b64354de3712e964c04012d4d4602a35"
+identity = "45fbe5cb106bf1875d8f85aba0b42eaad16db45854e772fcbcc9ac84ec077a83"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Disintegrate at a target (effect 07h), its cost 100"
+value = [
+    50,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    3,
+    0,
+    0,
+    7,
+    255,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    100,
+    0,
+    68,
+    105,
+    115,
+    105,
+    110,
+    116,
+    101,
+    103,
+    114,
+    97,
+    116,
+    101,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 25
+at = "spell_level"
+note = "a scenario: the last spell's level 5 (DS:1292) before the missile hits, as a creature's spell cast meanwhile leaves it"
+value = 5
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A77A"
+type = "u16"
+note = "a scenario: rat 0's Spell Absorption (record +41Ah, 400h)"
+value = 1024
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AB98"
+type = "u16"
+note = "a scenario: rat 1's Spell Absorption (record +41Ah, 400h)"
+value = 1024
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AFB6"
+type = "u16"
+note = "a scenario: rat 2's Spell Absorption (record +41Ah, 400h)"
+value = 1024
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6B3D4"
+type = "u16"
+note = "a scenario: rat 3's Spell Absorption (record +41Ah, 400h)"
+value = 1024
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A3C8"
+type = "u16"
+note = "a scenario: rat 0's most spell points, 500"
+value = 500
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A7E6"
+type = "u16"
+note = "a scenario: rat 1's most spell points, 500"
+value = 500
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AC04"
+type = "u16"
+note = "a scenario: rat 2's most spell points, 500"
+value = 500
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6B022"
+type = "u16"
+note = "a scenario: rat 3's most spell points, 500"
+value = 500
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3AB28"
+type = "u8[4]"
+note = "a scenario: rat 0's absorption in spell_timers: 100 minutes, its number 200 (always)"
+value = [
+    100,
+    0,
+    200,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3AB68"
+type = "u8[4]"
+note = "a scenario: rat 1's absorption in spell_timers: 100 minutes, its number 200 (always)"
+value = [
+    100,
+    0,
+    200,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3ABA8"
+type = "u8[4]"
+note = "a scenario: rat 2's absorption in spell_timers: 100 minutes, its number 200 (always)"
+value = [
+    100,
+    0,
+    200,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3ABE8"
+type = "u8[4]"
+note = "a scenario: rat 3's absorption in spell_timers: 100 minutes, its number 200 (always)"
+value = [
+    100,
+    0,
+    200,
+    0,
+]

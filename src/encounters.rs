@@ -204,7 +204,7 @@ impl Arena {
         let variant = self.template_variant(key);
         let codes = self.job_codes(true, job);
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
-        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, crate::choice::WORLD_COLOUR);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
     }
 

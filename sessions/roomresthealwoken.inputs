@@ -1,0 +1,7 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day): R held, U (until healed, +15CBF), an enemy
+# active by an edit as the hours begin: the first hour ends the rest (+15D64) and the room's file is not written.
+692000:{keydown r}
+692400:{keyup r}
+694000:u
+698000:{space}
+701000:{space}

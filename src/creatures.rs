@@ -1004,7 +1004,8 @@ impl Creatures<'_> {
             let pick = u32::from(self.random.below(count));
             let number = program.bytes(list + pick, 1)[0];
             let p = &mut self.player.record;
-            if disease_on(&mut self.spells.status, self.saved, p, self.random, number, self.effect).is_some() {
+            let (status, general) = (&mut self.spells.status, &self.spells.general);
+            if disease_on(status, self.saved, p, self.random, number, self.effect, general).is_some() {
                 *self.interface_stale = true;
             }
         }

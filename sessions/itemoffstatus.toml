@@ -1,0 +1,188 @@
+description = "magicworn with the player under a kind-4 status effect and a free status record of that kind left with a step on the strength: the Ring taken off lowers what it kept (+2F1E7, quirk item_off_status_any_record)"
+inputs = "itemoffstatus.inputs"
+seconds = 533.0
+
+[from]
+session = "dungeon"
+tick = 180
+cycle = 4023339007
+
+[trace]
+hash = "2665a756a51e0389e1b11b60b901bddf1c645a64b1f6f3d04952072c874d9430"
+run = "10a21f4e7420d65fef995127ec10be40e2253da3b666772deae854e8f2c95389"
+ticks = 49
+clockwork = "0.1.0"
+memory = "7c79d70cf96431a6af44c695bb904cccf05a902432c05f332f0cd563ae163506"
+identity = "1623b895e298f8a3e0ab97a72c41639e26ad9f98977781d45001d1ddde2e0c85"
+
+[[edit]]
+tick = 20
+at = "ACD.EXE+3BBCD"
+type = "u8[1]"
+note = "a scenario: the strength (DS:01CD) drained to 10, 4 as 0-100, while the Ring's 10 is on it: taken off, the byte wraps (quirk item_off_attribute_wraps)"
+value = [10]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC25"
+type = "u8[76]"
+note = "a scenario: the record's items 1 to 4 (DS:0225, 19 bytes each), category 2 and magic: a Ring (kind 3, hand 0) on the strength (+12h 0), a Belt (kind 1, hand 1) on the agility (3), an Amulet (kind 3, hand 2) of no attribute and the amount C1h, a Torc (kind 2, hand 1) on the luck (7)"
+value = [
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    100,
+    0,
+    100,
+    0,
+    50,
+    0,
+    0,
+    0,
+    73,
+    5,
+    255,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    100,
+    0,
+    100,
+    0,
+    50,
+    0,
+    0,
+    0,
+    89,
+    3,
+    255,
+    0,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    100,
+    0,
+    100,
+    0,
+    50,
+    0,
+    0,
+    0,
+    105,
+    2,
+    255,
+    193,
+    255,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    100,
+    0,
+    100,
+    0,
+    50,
+    0,
+    0,
+    0,
+    89,
+    4,
+    255,
+    0,
+    7,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD4"
+type = "u8[1]"
+note = "a scenario: the luck (DS:01D4, the record's eighth attribute) 230, 90 as 0-100, for the Torc's 20 to pass 100"
+value = [230]
+
+[[edit]]
+tick = 2
+at = "player_record.flags"
+note = "a scenario: the player with a kind-4 status effect on (10h)"
+value = 16400
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C09C"
+type = "u8[60]"
+note = "a scenario: status_records' second, a free one (+3Bh FFh) of kind 4 (+3Ah) with a step on the strength (+6) that kept 200 of it (+2Ch)"
+value = [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    253,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    200,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    255,
+]

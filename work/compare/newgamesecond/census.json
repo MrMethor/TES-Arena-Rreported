@@ -1,0 +1,34 @@
+{
+  "counts": 5,
+  "recorded": "934c94a5b9db60229ce882018f35c46afdd7238dca85e26b4e2b7d52e8016372",
+  "port": "1031e0637489d4210e75593307db032ad4e36bd45691d3bfcccb7ea94c6f7d90",
+  "commit": "64c27c573944a7b7d4b988855cee6a93d20d0cc5",
+  "passes": 316,
+  "fields": {
+    "pilfered": {
+      "ticks": 1,
+      "session": "newgamesecond",
+      "tick": 20,
+      "what": "pilfered[0]: original 0, port 65535"
+    }
+  },
+  "unset": {},
+  "screen": null,
+  "sound": null,
+  "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
+  "notes": {},
+  "from": 1,
+  "ticks": 317,
+  "last": 317,
+  "drew": true,
+  "sounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "made": [
+    "pcm",
+    "opl",
+    "mixer"
+  ]
+}

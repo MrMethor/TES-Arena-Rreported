@@ -647,6 +647,16 @@ impl Arena {
             }
             // %mt: a job's monster's kind, its +30h-th of 3276:465D's names (`+25FC3`: Rat, Goblin, ...).
             0x2E202 => nth(SEG + 0x465D, usize::from(byte(job?, 0x30))),
+            // %opp: the first creature's name (`+2E513`, the record at the creatures' segment's start): a monster's its
+            // race's, a person's their class's.
+            0x2E513 => {
+                let first = self.creatures.as_deref()?.first()?;
+                if first.flags & 0x1000 != 0 {
+                    nth(SEG + 0x465D, usize::from(first.race))
+                } else {
+                    nth(DS + 0x2A62, usize::from(first.class & 0x1F))
+                }
+            }
             // %qmn: the name of the creature whose flat the view drew last (DS:5E38 among DS:C954's 64 creature flats,
             // its place + 1 the creature's: 3276:465D's names).
             0x2E640 => {

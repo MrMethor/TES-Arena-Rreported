@@ -1,0 +1,16 @@
+description = "A second game in the same run: from the first dungeon NEW GAME, another character made as cell's, Ria's film skipped, the first dungeon again: what the first game leaves behind"
+inputs = "newgamesecond.inputs"
+seconds = 884.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "934c94a5b9db60229ce882018f35c46afdd7238dca85e26b4e2b7d52e8016372"
+run = "4b7a71b8d29f4c0a7c6d456c3e9a9d100d97cb3635689e5e007655435e34a533"
+ticks = 317
+clockwork = "0.1.0"
+memory = "bbdf316cd4fa75cc0c7041a213725bd2421e67ce93298876f2ed31d0d50aed1c"
+identity = "5c26fdd3d4ad2005ba142423333b91057fac3a88b81f0a70b28be378499480ec"

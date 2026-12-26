@@ -1,0 +1,62 @@
+# From the dungeon session's tick 440: NEW GAME in the game menu as in newgame, then a second game in the same run:
+# cell's own input from START NEW GAME on (its times and 520 s): the character made, Ria's film skipped, the first
+# dungeon again, its cell's first walks.
+557800:{mouse 320 110 0}
+560000:{keydown esc}
+560300:{keyup esc}
+563000:{click 64 132}
+568000:{enter} {enter} {enter}
+574000:{esc}
+582000:s
+596000:{esc}
+600000:{esc}
+604000:{esc}
+608000:{esc}
+616000:{enter}
+620000:tester{enter}
+627000:{click 320 125}
+633000:{click 320 100}
+636000:{click 290 45}
+641000:{click 320 127}
+647000:{click 320 100}
+653000:{click 320 100}
+656000:{click 320 100}
+661000:{click 320 100}
+668000:{click 320 100}
+670000:{click 30 186}
+676000:{click 30 186}
+683000:{click 320 100}
+706000:{click 320 100}
+707500:{click 16 61}
+709000:{click 86 58}
+710000:{click 86 58}
+711000:{click 86 58}
+712000:{click 86 58}
+713000:{click 86 58}
+714000:{click 86 58}
+715000:{click 86 58}
+716000:{click 86 58}
+717000:{click 86 58}
+718000:{click 86 58}
+719000:{click 86 58}
+720000:{click 86 58}
+721000:{click 86 58}
+722000:{click 86 58}
+723000:{click 86 58}
+724000:{click 86 58}
+725000:{click 86 58}
+726000:{click 86 58}
+728500:{click 30 186}
+734000:{click 320 100}
+766000:{click 320 100}
+770000:{click 30 186}
+820000:{esc}
+826000:{esc}
+832000:{esc}
+851000:{click 570 130}
+860500:{hold left 2400}
+863200:{hold up 2000}
+866200:{hold left 1200}
+868200:{hold up 3000}
+872200:{hold right 1300}
+876200:{hold up 3000}
