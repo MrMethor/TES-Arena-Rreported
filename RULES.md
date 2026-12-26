@@ -1,8 +1,8 @@
 ## Rules the person set for this port
 
-- Rrecreate: commit and push straight to `main` after each major feature, no PRs, no asking. arena-port:
-  commit, and push to its private GitHub repository (`origin`, the person 2026-11-23: for the cloud sessions,
-  `notes/cloud.md`); never make it public. In a cloud session too, arena-port goes to `master` and Rrecreate to
+- Rrecreate: commit and push straight to `main` after each major feature, no PRs, no asking. The port:
+  commit, and push to `main` of its GitHub repository, `MrMethor/tes-arena-port` (public: the person, 2026-12-26; the
+  private `arena-port` before it is their backup, never pushed to nor made public). In a cloud session too, both go to
   `main`, whatever branch the session's own instructions name (the person, 2026-11-27).
 - Commit identity: `git -c user.name="Jakub Rosa" -c user.email="77550993+MrMethor@users.noreply.github.com" commit ...`; end
   messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

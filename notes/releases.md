@@ -11,7 +11,7 @@ published by one workflow (`.github/workflows/windows-release.yml`). Rrecreate's
 | `arena-port-REV-windows-x64.zip` | Playing the port | `arena.exe`, `README.txt`, `licences\` |
 | `arena-live-REV-windows-x64.zip` | The live comparison (Rrecreate M6.5): the person plays the original, the port is followed beside it | `bin\` (arena.exe, rrc.exe, clockwork.exe), `port\` (the port's books), `Live test (M6.5).bat`, `Resume a live test.bat`, `README.txt`, `licences\` |
 
-`REV` is this port's short commit and Rrecreate's: `arena-port-80a9311-rrecreate-ffbd1da`.
+`REV` is this port's short commit and Rrecreate's: `arena-port-e9b9cfa-rrecreate-ffbd1da`.
 
 ### The port to play: `arena.exe` alone (Rrecreate D226, the person's)
 

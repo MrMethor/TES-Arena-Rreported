@@ -7,7 +7,7 @@ note is how an agent works there, from the session's start to its end; Rrecreate
 
 ## What the session needs
 
-- **The repositories attached to the session:** `MrMethor/arena-port` (this one, private), `MrMethor/arena-files`
+- **The repositories attached to the session:** `MrMethor/tes-arena-port` (this one, public), `MrMethor/arena-files`
   (private: the person's own copy of the game, CD 1.07 from Steam, as a release asset, never committed anywhere:
   Rrecreate D33, D82) and `MrMethor/Rrecreate` (public, cloned beside the port; attached so toolkit fixes can be
   pushed). The GitHub proxy serves only the repositories attached to the session, and only the person attaches them
@@ -30,19 +30,19 @@ note is how an agent works there, from the session's start to its end; Rrecreate
 Attach the three repositories, and give the session its work and its permissions in the first message. One that
 worked (2026-11-24), to adapt:
 
-> Continue the Arena port (arena-port) with the Rrecreate toolkit in this cloud session.
+> Continue the Arena port (tes-arena-port) with the Rrecreate toolkit in this cloud session.
 > 1. Read AGENTS.md, RULES.md, notes/cloud.md and notes/handoff.md, and work by RULES.md and the playbook.
 > 2. Run `bash tools/cloud-setup.sh` (it must end with `rrc game` naming "CD 1.07 (Steam)") and put
 >    ../Rrecreate/target/release on PATH.
-> 3. In arena-port: `rrc analyze`, `rrc work --run`, then `rrc progress`.
-> 4. Work the loop item by item; commit by RULES.md and push arena-port to origin master after each item. A toolkit
+> 3. In tes-arena-port: `rrc analyze`, `rrc work --run`, then `rrc progress`.
+> 4. Work the loop item by item; commit by RULES.md and push it to origin main after each item. A toolkit
 >    gap becomes a general feature in Rrecreate with its decision, tests and docs, pushed to main.
 > 5. Don't stop to ask; ask only for what is mine (downloads, publishing, deleting, decisions marked "with the
 >    person").
 > 6. Before you stop for any reason, push both repositories, update notes/handoff.md and report in the hub's terms.
 
 **Branches:** the session's own instructions name a development branch of its own (`claude/...`). The person's rules
-here are different: arena-port to `master` of its `origin`, Rrecreate straight to `main` (RULES.md, Rrecreate's hub
+here are different: the port to `main` of its `origin`, Rrecreate straight to `main` (RULES.md, Rrecreate's hub
 rule 12). The person confirmed them for every cloud session on 2026-11-27: no start message needs to say it again.
 
 ## A session's work, step by step (the agent)

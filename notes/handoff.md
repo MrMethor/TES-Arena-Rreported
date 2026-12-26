@@ -25,7 +25,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   as `play-live.cmd` plays the original, `arena play --ips N` for another PC. Where the original worked or waited within a
   pass the port says it: `tick.inputs.worked()` past a load or a closed screen (`devices_again`, `level_entered`),
   `worked_for` a level's stairs and a cinematic's beginning and end, `waited_for(70)` a song faded out (`stop_song`).
-- **2026-12-25, what the person found in the release b5cdf3be**, each measured in the program's window with its sound: the
+- **2026-12-25, what the person found in the release 7e682827**, each measured in the program's window with its sound: the
   level-up's page black (the port's fault: DS:1299, `notes/systems.md`); the intro's song a beat late (the music foretold
   by a copy of the driver, `Live::ahead`; `SONG_LEADS`; the play begun once the sound output runs: Rrecreate D282); the
   clicks and gaps in a speech (its parts joined, quirk `speech_gaps`, fixed where the port plays on its own; a part had
@@ -55,7 +55,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   writes its first step after its wait; the cinematic of the Imperial palace, played live, ends its pass in the place's own
   leaving (`level_left`), its black screen kept as it begins (`live_in_order`). `After::Taunt` (a taunt's, `new_game.rs`)
   still has the pass's rest unported when played live.
-  The census of `5f1bd25`: 429 sessions, every field matching; pictures at `kaeltemple` (a message answered in less than a
+  The census of `c9efe21`: 429 sessions, every field matching; pictures at `kaeltemple` (a message answered in less than a
   refresh was given one) and `questfiregem` (the game's last screen, the house and "You have proven yourself a worthy
   champion of the Empire...", never shown while read), both right since; and `questtharnsecond`'s known screen. GLOBAL.BSA and
   the music driver's file are read once: 538 readings of 16 MB and 5259 openings in `cell`, played.
@@ -77,9 +77,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   reaches it). Then Rrecreate D269's held pictures: a button's release wait, the status box, a journey's arrival box,
   and a list's or a screen of regions' rounds held with the pointer put after the screen just opened
   (`round_pointer`: `repair*`, `spellmk*`, `questagamout`, `questheartgive`), each compared whole on its sessions
-  (notes/systems.md, the last bullets of "The pictures between ticks"). The census of `86a9222` (all 429 recorded again for the
+  (notes/systems.md, the last bullets of "The pictures between ticks"). The census of `3f3e369` (all 429 recorded again for the
   mapping): every field matching, the pictures differing at 8 ticks of 8 sessions, those now given; the census of
-  `03a9c2f`: every field and every picture between ticks matching in all 429, the one item `questtharnsecond`'s
+  `2f3be5f`: every field and every picture between ticks matching in all 429, the one item `questtharnsecond`'s
   known screen. Left: `questtharnsecond`'s known screen; the agent's free play (notes/play.md).
 - **2026-12-23, later**: the agent's play cut into sessions (`kaelkey`, `kaelgate`, `kaeltemple`; notes/play.md),
   which showed the automap's button drawing the bar's pointer again (fixed) and the port waiting in message boxes it
@@ -88,21 +88,21 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   sky's colours before a vision's box). Left undrawn, said by `unported`: the tavern's "You must first rent a room."
   and the store's "Your inventory is full.", in the tiles current then (DS:B038; notes/systems.md, Rest, says how it
   would be kept). Rrecreate D268: `rrc unrun --at ID` names the sessions whose runs executed a place, so a change is
-  compared on those before its census. The census of `c9a82ba`: 429 sessions, one item, `questtharnsecond`'s known
+  compared on those before its census. The census of `0738784`: 429 sessions, one item, `questtharnsecond`'s known
   screen. `rrc suspects --unlooked` then looked through the 393 sessions never looked through (about three hours),
   so later censuses spare what a change doesn't reach.
 - **2026-12-23**: the remote's 16 commits of 12-22 taken in (fast-forward). The "few plays" group's first paths: a
   chest's lock (`+299E6`, `clicks::Lock::chest`, with `+0414E`'s mode shared with a building's as `opened_by_mode`),
   quirks `chest_lock_roll_dropped` and `chest_pilfered_check_player_record`, both shown by `chestpick`; a key with no
   text, "You see a worthless key..." (`+29BDC`); sessions `chestpick`, `chestopen`, `worthlesskey`, each matching
-  whole (notes/systems.md, "Loot"). The census of `0c56949` was stopped in its recording phase (one emulator at a
+  whole (notes/systems.md, "Loot"). The census of `f5e8d3d` was stopped in its recording phase (one emulator at a
   time, hours for the 413 sessions the hook `pool_word` made stale; its 27 recordings stay in the cache): a census at
   the commit after it counts both. A key on the floor is clickable only 180 to 230 away (the reach, and the view's
   middle zone ending at y 115). Then the arrow's blow's paths (`+2A258`): the bow broken (`bowbreak`) and a job's person captured
   (`arrowcapture`), a box before the view drawn over the last pass's picture (`Drawn::ViewNext`). Rrecreate D265: a
-  census records the stale sessions side by side, each after its base (the census of e8e7f3c was stopped for it).
-  The census of `e6b7a47` (412 sessions recorded side by side in about 41 minutes, counted in 57): every field
-  matching, frames differing in 24 sessions, 23 of them new: `98ecd63` drew a darkening for any `Darkened` before
+  census records the stale sessions side by side, each after its base (the census of d940f97 was stopped for it).
+  The census of `5c29e3a` (412 sessions recorded side by side in about 41 minutes, counted in 57): every field
+  matching, frames differing in 24 sessions, 23 of them new: `e94fc4b` drew a darkening for any `Darkened` before
   the compass, so a pass opening a screen (the sheet, the logbook, a store, a vision) kept a black screen; the bash's
   darkening is now tied to `Drawn::Weapon` (pushed before `wall_bashed_open`), the 23 checked on six. The census
   named each new difference to 20 or 26 commits: those since this checkout's last census (the two between ran in
@@ -112,7 +112,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `zero_attribute_loop_in_data_segment` registered), Disintegrate on the player (`disintegrateself`, quirk
   `disintegrate_player_as_creature` shown), a dungeon's boat (`groveboat`: the port had looked kind 14 up in the
   first 14 kinds; `water_flat` now). The `%` in a level's message changes nothing (no INF has one).
-  The census of `9ffa6d8` (423 sessions): every field matching, frames only `questtharnsecond`'s known 61 ticks;
+  The census of `e7b322a` (423 sessions): every field matching, frames only `questtharnsecond`'s known 61 ticks;
   Windows packages built at it and given. Then a price past 65000 haggled at its half (`+1998E`, DS:65A5; quirks
   `haggle_halved_price_paid_half`, `haggle_price_past_word`, both shown) and a list box cancelled (`+31F05`); sessions
   `sellhalved`, `sellwrapped` (scenarios: the shortsword's price 100001 and 200001). `rrc scope NAMES` sets the
@@ -126,10 +126,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   turn's left button and a swing's right one) and match whole; the person's 11 plays differ only by the records
   changed since 11-23 (two followed again with `--other-build`, proved by their hashes). Stage 3's last named data
   settled: five ignored, each with a `rrc watch` of `logpages`; `text_line_count` was the frame's 0FF5h (Print
-  sets DS to `[9030h]` first), not the data segment's, and was taken out. The census of `1ce67ca`: every field
+  sets DS to `[9030h]` first), not the data segment's, and was taken out. The census of `5677520`: every field
   matching in all 425, frames only `questtharnsecond`'s 61 ticks; stage 4 now (`rrc status` says what its gate
   lacks). The play goes on from the name prompt (64 s).
-- **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
+- **2026-12-22**: the person's release (Windows packages at `bfed2c0`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's
   portrait read through the pool by hook `pool_word` (`+06EB6`: the map's far pointer, in DOS's memory or EMS's page
@@ -138,20 +138,20 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `spelltownlevel` match whole). Presentation given at a transplant: the light block's 15th table
   (`light_block_blend`, a blended creature's pixels of value 14), made again at each `+0AAA2`; what the planes'
   tables were built at, found from their given rows (`held_build`). `deathspell` matches whole from its tick 1,
-  `questgrovepiece` from every tick tried (21, 22, 23). The censuses of `25937c8` (397 sessions, every field
-  matching) and of `5a901f8` (all re-recorded for the hook).
-- **2026-12-19**: a session started on a checkout of `e47784c` (12-12) did item 14 again and found on pushing that
+  `questgrovepiece` from every tick tried (21, 22, 23). The censuses of `f7e42d6` (397 sessions, every field
+  matching) and of `9956c11` (all re-recorded for the hook).
+- **2026-12-19**: a session started on a checkout of `d741ce5` (12-12) did item 14 again and found on pushing that
   the parallel session's items 14 to 18 were there; its commit is kept on that machine's local branch only, and
   three changes the line here lacked were carried over: a service's screen kept or put back (`+16DD6`, `+16DF3`)
   leaves the screen's clip (`jobexpiredmenu`: a job's end as the tavern's menu closes, its box centred on the
   screen); `+25D0A` ends with `+050B9`, the house emptied (in `wake::place`, theft's own call taken out;
   `roomrestwoken`: an hour's encounter in a room's rest, its creatures not active); the lists' segment written
-  outside the map is no longer noted unported (the census of `e47784c`, 382 sessions, noted it in 28 store sessions:
+  outside the map is no longer noted unported (the census of `d741ce5`, 382 sessions, noted it in 28 store sessions:
   nothing reads that memory). **Before work, `git fetch origin master` and compare: another session may have gone on.**
   To read a picture between ticks that differs: the original's are in the trace (`frames`, cache objects of deflated
   FRM1), the port's in `.rrc/compare/SESSION/frames/TICK-N.frm`.
 - **2026-12-13, item 14's first part**: parallel sessions' 36 commits taken in (ranked items 1 to 13, the census of
-  `810910b`), their journal lines merged by time (`a29c798`); Windows packages built at `a29c798`
+  `c0ccfb1`), their journal lines merged by time (`bfed2c0`); Windows packages built at `bfed2c0`
   (`tools/package-windows.sh`). Item 14 (notes/systems.md, "Rest" and "The days' events"): a room's hours asked and the
   question past them (`+1DB23`), the enemy's checks in a room's rests (quirk `room_rest_woken_unsaved`, unshown), the
   day's check of the taverns' jobs (`+1B338`, quirk `day_job_message_last_record`, shown by `jobexpired`); `rest` sets
@@ -169,25 +169,25 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   town and its AUTOMAP.64 differed there, so it runs to 680 s). A level gained in a rest of several minutes: the
   check needs `peaceful` 0 and no `player_state` & 20h, so a camp's passes and journeys never show it; only a tavern
   room's rest until healed right after a kill can (noted in `advance_minutes`). Item 16 closed. Windows packages
-  given at `a29c798` (its census was still counting, clean so far). Item 18 (notes/systems.md, "The command keys'
+  given at `bfed2c0` (its census was still counting, clean so far). Item 18 (notes/systems.md, "The command keys'
   others"): F3's roll modes (`rollmode`), Alt F5's errand cleared and B Q X's map over the view (`cheatkeys`), both
   matching whole; N held changes nothing. A held key's press shorter than a pass is missed: `cheatkeys` holds B Q X
   250 ms at 684 s, where its passes are short. Next: item 17, the renderer's other flats.
-- **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
+- **2026-12-12, item 13**: the census of `c0ccfb1` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the
   store, guild, tavern and temple), and %en's write of the store's cell into the lists' segment (quirk
   `store_name_cell_written_far`). The store's haggle now reads `haggle_margins` (mapped) rather than a copy of its
   own. A session's first key at the transplant's tick (658.0 s before tick 1 at 658.2 s) is taken in the pass before
   it: begin a session's inputs a second or more after its start.
-- **2026-12-12, last**: the census of `c476c17` (370 sessions) kept the three known items alone. Item 12 closed
+- **2026-12-12, last**: the census of `65aedcd` (370 sessions) kept the three known items alone. Item 12 closed
   (notes/systems.md, "Theft and the crime" and "A citizen's talk's lists and boxes"): a citizen or a town's flat
   robbed (`+200B7`: quirk `citizen_theft_five_gold_never`), a flat talked to (`+1F790`, its Who are you? from
   DS:84E4), Where is... a store and the nearest places with their automap notes (the names buffer DS:A23E, the
   port's `where_names`, unmapped), a spell seen in a town (`+03F50`: quirk `spell_seen_chance_wraps`) and the
   crime's second call (`+03F3B`). A P tap between two sync points is missed: a session presses it with `{keydown p}`
   and `{keyup p}` 300 ms apart. The spells' sessions stop at tick 60 on the guard's portrait (item 10's note).
-- **2026-12-12, later**: the census of `a0f44f9` (368 sessions) kept the three known items alone. Item 11 closed:
+- **2026-12-12, later**: the census of `4dcfb22` (368 sessions) kept the three known items alone. Item 11 closed:
   an aimed spell of element 5 (the Spellmaker gives it to a spell whose effects DS:5458 doesn't mark: Heal at a
   target) flies after DX less one passes, DX the pointer's height the mouse zones left (+28667: 12 in the view),
   read with a hook of DX at missile_launch (taken out after) and `rrc trace --tick N --hook NAME` (D264): quirk
@@ -195,7 +195,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   before the command keys pick an enemy (`spellnoelementnear`), so creature_picked sees a non-touch spell only
   under a click mode (unported note kept). The spell at what is kept (+29D18) is never taken: +14h's only writers
   are spell_begin's FFFFh and a creature's cast's FFFEh.
-- **2026-12-12**: the census of `e4a0c1c` (362 sessions) found 34 sessions differing at record +64h and +5Fh
+- **2026-12-12**: the census of `e43226c` (362 sessions) found 34 sessions differing at record +64h and +5Fh
   once item 10 mapped them: +64h is element 4's chance, which `+26C29` sets after `record_derive` from its third
   table and the attributes' screen (`+12D48`) to the percent of +43h, with +5Fh and +6Ah over C8h and 190h there;
   and a locked door's text keeps the status line's segment 3276h (338Eh as it runs). Each writer now sets the
@@ -236,7 +236,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   match whole. Item 9, the rain (`snow.rs` `rain_fall`, +0E1A2, the drops drawn in 67h by 16-bit offsets): session
   `rain` (exit's end; it needs streets' edit of the experience to 0, or the level's screen waits for a click)
   matches whole; a drop past the left edge is kept and drawn at the row above's right end (quirk
-  `rain_drop_past_left_kept`, shown). The census at f0f3987 counted all 356 sessions: every field matches, the
+  `rain_drop_past_left_kept`, shown). The census at 929ade2 counted all 356 sessions: every field matches, the
   frames but the two known (`deathspell`'s pixel, `questtharnsecond`'s transplant). 359 in scope, 160 quirks. Item
   7a, the boat: flat 2Eh (`water_flat`) is in wild chunks 30, 48 to 51, 54, 61 and 70 (GLOBAL.BSA: a u16 count, the
   files from offset 2, an index of 18 bytes each at the end, a 14-byte name and a u32 size; a chunk is three maps
@@ -277,12 +277,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`spell_delete_first_skips`, `spell_delete_last_page_kept`), and a door's key message boxed by whatever DS:12BC was
   left holding (`key_message_boxed_by_leftover`, its switch changing `cell` at tick 440). `sheetspells` retimed (its
   clicks had come before a main-menu load's sheet was ready, so it never showed the list); `sheetspellpage` and
-  `sheetspelldelete` match whole. The census at b6b5ace found only the known two items. Then the name edited on the
+  `sheetspelldelete` match whole. The census at 0ba9945 found only the known two items. Then the name edited on the
   page (+17F39: the editor on the page's copy, the record's name and the spells' files written): `sheetspellname`
   matches whole. Then "Drop what?" (+1320A, +13C65: the page's first five buttons as a screen of their own, a
   `Screen::DropWhat`), whose Exit, not let go, closes the equipment page too (quirk `drop_what_exit_closes_page`,
   shown): `sheetdropwhat` matches whole, 342 in scope. Next in item 3: an artifact's description (+19784), a
-  potion's by the text engine (+1963E), the magic pieces' colours (+139FF), the helm's race extras (+13960). The new sync point and hook made every recording stale: the census at b89caed, on
+  potion's by the text engine (+1963E), the magic pieces' colours (+139FF), the helm's race extras (+13960). The new sync point and hook made every recording stale: the census at 50adbe0, on
   a copy, re-records all.
 - **2026-12-10, last**: Spellbook on the equipment page (`sheet.rs` `spellbook_clicked`, `spell_list`, +13CA5,
   +1369C): the spells' list, its arrows and rows, the switch back; a class that can't cast gets "You are not a
@@ -299,7 +299,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   to complete your quest...", "You currently have %d piece(s)..."). Sessions `sheetquest` (from `questtablet`'s tick
   69), `sheetcapture` (`capture` 32), `sheetescort` (`palaceescort` 74), `sheetdeliver` (`palacedeliver` 75) match
   whole, 336 in scope. Next in item 3: an artifact's description (+19784), a potion's by the text engine (+1963E),
-  the spellbook button (+13CA5), the other list (+1369C), "Drop what?" (+13C65). The census at b6b5ace (every
+  the spellbook button (+13CA5), the other list (+1369C), "Drop what?" (+13C65). The census at 0ba9945 (every
   session recorded again for `artifact_kind`) runs beside the work: its log in the scratchpad.
 - **2026-12-10, newer**: a two-handed weapon taking off the shield and a shield the shield or the two-handed weapon
   (`items.rs` `shield_out_of_the_way`, +18FDF, +18E88), and the armour worn on the sheet's figure (`sheet.rs` `piece`,
@@ -311,7 +311,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`artifact_kind`: a worn artifact's whole kind, so every session's recording is stale until the next census),
   session `magicworn`, 332 in scope; quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`.
   Next in item 3: the entries after the items (+13896), an artifact's and a potion's description by the text engine.
-  The census at 3df2d9d runs beside the work (task output in the scratchpad log); the next census, at this commit,
+  The census at 4b291b0 runs beside the work (task output in the scratchpad log); the next census, at this commit,
   records every session again.
 - **2026-12-10, latest**: ranked item 3's arrows and Drop (`sheet.rs`; `notes/systems.md`, the screens of buttons):
   sessions `sheetscroll` (from `cell`'s tick 695) and `sheetdrop` (from `dungeon`'s tick 180), each with eight more
@@ -325,10 +325,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `sheetequip` (from `dungeon`'s tick 180), 329 in scope; a message answered in its pass is a picture between ticks
   (`Drawn::Held`). Then the description on a right click (+132C8, +195FA) of a weapon, armour, a magic item and a potion,
   session `sheetdesc`, 330 in scope; a potion's row with its count (+13870). Next in item 3: an artifact's description
-  (+19784, the text engine and a message box), a potion's by the text engine, the entries after the items (+13896). The census at 3bb362f was stopped at the background limit about
+  (+19784, the text engine and a message box), a potion's by the text engine, the entries after the items (+13896). The census at 92dc524 was stopped at the background limit about
   halfway, clean but `deathspell`'s known pixel: run the next with the longest timeout. Next: that census, then
   ranked item 3's rest (the description on a right click, the class's messages, two-handed weapons, magic items).
-- **2026-12-10, later still**: the census of 2b28e2b (324 sessions, counts 3) found one field: `questfiregem`'s
+- **2026-12-10, later still**: the census of afe99d4 (324 sessions, counts 3) found one field: `questfiregem`'s
   `flc_over` at tick 18, newly mapped since its last census. The ending clears `pointer_drawn`'s 400h at its last
   instruction (`+1F429`, after the key); the port had it before staff.flc and king.flc, which play with it set. The
   death by a creature's spell and by a status effect: sessions `deathspell` (from `questgrovepiece`'s tick 23) and
@@ -361,7 +361,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   Next: ranked item 2's `deathspell`, `deathpoison`, `collapse`;
   Rrecreate: compare the original's files at the session's end when the port plays the trailing pass (an earlier
   recording of `death` had AUTOMAP.64 differ at byte 4612 for it; the one kept doesn't show it).
-- **2026-12-10**: the census of `643439d` (311 sessions, every recording taken again for `pilfered_cells`): each
+- **2026-12-10**: the census of `593dc0d` (311 sessions, every recording taken again for `pilfered_cells`): each
   clean in every mapped field. The plan the person asked for is written: `notes/status-2026-12-09.md` (a state per
   roadmap phase) and `notes/roadmap.md`, "The rest, ranked" (the 449 `unported` places by kind, the 208 game paths
   in 18 items, first fighting with a weapon, the player's death, the equipment list's buttons). `lootpotion`'s item
@@ -398,7 +398,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   or more past the last time it reached a sync point (a tick, or a menu's poll its gate passed over): Clockwork keeps
   that time as a record (protocol revision 25). `guildsoldout` says it (in `read_inf`, 4.0 s); a session that ends
   at a menu doesn't.
-- **2026-12-09, last**: the census of `fa4b054` (303 sessions): two items, both open: `lootpotion` tick 59 takes the
+- **2026-12-09, last**: the census of `c9466e1` (303 sessions): two items, both open: `lootpotion` tick 59 takes the
   body's items' names in its list (`+24E5E`: `+18CC4`, `+24F14`, the presentation's, not ported), and
   `questtharnsecond`'s frame differs at 61 ticks from tick 4 (1414 pixels in 126,53-193,112). Pilfering is ported
   (`notes/systems.md`, "Theft and the crime": DS:0F88 `pilfered_cells` mapped and saved, a building's lock `+040A2`
@@ -425,7 +425,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   nothing the port has. `lootstale` also found Rrecreate D261: a sample cut off and another started at once are two
   sounds (the level's fanfare while the orc's sound played), so Clockwork's source changed and every recording is
   stale.
-- **Where it stands:** `master` pushed to origin (private). 294 sessions in scope. The census of e9cdca0 found all
+- **Where it stands:** `master` pushed to origin (private). 294 sessions in scope. The census of 3883b8a found all
   280 then in scope matching whole; its one work item is a narration's EMS page past its chunks copied into the draw
   buffer (`+2F858`, cell tick 95, questimperial tick 73: frames match, the path is noted as not ported). The last
   commit maps a new field (`formatted`, DS:7979), so every session's recording is stale: the census of HEAD on a copy
@@ -435,7 +435,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `hagglesave`: the store left after a counter, then a save); every mapped field in the saved blocks is now saved and
   read back, a test refusing one left out, and two places the save holds are modeled and mapped (`camera_light`,
   `inf_sound_numbers`; `notes/saves.md`). `status_formatted` is 48 bytes, not 49: its 49th is `bar_pointer_shown`
-  (the census of 6eebf7a found 70 sessions differing in `formatted` from it). Shown: `store_counter_marks_contact`
+  (the census of 6c173a8 found 70 sessions differing in `formatted` from it). Shown: `store_counter_marks_contact`
   (`hagglesave`, the save's DS:0FE6), `hour_job_message_last_record` (`escortleavesother`, the codes' record by
   an edit), `job_endings_never_freed` (`palaceoldending`, an ending over 100 days old by an edit) and
   `rescue_found_by_number` (`rescuedelsewhere`, the job's palace in another province by an edit). The level's ambient
@@ -518,10 +518,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   newly differing (`new`), and when it ends takes back its censuses and the session files it recorded (`taken`). The
   whole scope (196 sessions) takes about 22 minutes, plus the recording when the knowledge changed; `rrc work --run
   --all` (comparing too) at a day's end and before a gate. Never record by hand-written loops.
-- **The last census** (2026-12-02, on a copy at f6f99df): 209 sessions counted; the work list held the armour
+- **The last census** (2026-12-02, on a copy at e5673d7): 209 sessions counted; the work list held the armour
   material's note (the person's, below) and `questgroveout`'s frames in lockstep: `Arena::noon_before` was left out
   of the state's serialization, which lockstep's feed goes through (fixed: serialized; `questgroveout` and
-  `questgrove` match in lockstep). The census at 6ec39d4 stopped at `questback`: Rrecreate's runtime (a path
+  `questgrove` match in lockstep). The census at 35e4f0a stopped at `questback`: Rrecreate's runtime (a path
   dependency, D234) changed while it ran, and a copy (D247) builds against the live Rrecreate checkout, not a copy of
   it: don't change Rrecreate while a census on a copy runs (a gap of D247's, for the toolkit).
 - **Done in this session**, every one matching in every field, frame, sound and saved file:
@@ -576,7 +576,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   04h the volume `+23C88` gave, its high nibble twice, then 0Eh 0 at the start), and `questriddle --fix
   riddle_door_sound_cell_counter` shows that quirk (tick 23: 04=FF for the original's 22). The start-up's writes
   (the driver's detection and set-up) are the census's to say.
-- **Done since (2026-12-03):** the census at b382de4 (218 sessions) said the mixer's writes differed in 37 sessions'
+- **Done since (2026-12-03):** the census at 1081617 (218 sessions) said the mixer's writes differed in 37 sessions'
   sound and `encounter_taunted` in 2. Three causes: the ambient sound (+02837) plays at the last active enemy's cell
   (DS:6206, set at +018C2), not the player's (23 sessions' volume; `creatures.rs`); the driver sets the output (0Eh)
   again at each DMA block of a sample, a 64 KB page of physical memory each (14 sessions, 0Eh alone): Rrecreate D251

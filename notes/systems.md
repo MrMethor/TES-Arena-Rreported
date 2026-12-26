@@ -467,7 +467,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   (`+26FD1`), the logbook's (`+27EDB`). The presentation follows every record of a pass in order for it (not only
   those a world's pass draws). Checked against `rrc watch SESSION box_tiles` on 16 sessions, one or more for each of
   those sites: the port's tiles after each tick are the original's (the template's and the pile's were found so).
-- Drawn, the rest's boxes met two orders the census of d4112d0 showed in 13 sessions' pictures: a room's rest's
+- Drawn, the rest's boxes met two orders the census of 0bedc6d showed in 13 sessions' pictures: a room's rest's
   third pass draws its hours (`+15E6F`) and copies the buffer to the screen (`+09466`) before its box, so the box
   dissolves over the pass's view and text, not over the last pass's screen (`Drawn::RestShown`, the box's own
   record); and after a vision the sky's colours (`+15F50`'s `+22C81`) are set before the box, which dissolves in
@@ -660,7 +660,7 @@ the game's main clears it (`+010B0`) and runs the main menu with its intro, as a
 - `pointer_drawn` 400h: set by `+23086` as each cinematic plays (and by `+223E5`, the class's questions, with 40h: their CELs' palettes not set),
   cleared by `+1EE24` just before, and at the quest's end by `+1F2D2` (before walk.flc and aflc2.flc, over a cleared
   buffer) and by `+1F429`, its last instruction, after the key; staff.flc and king.flc play with it as the first
-  cinematic left it (the census of 2b28e2b found the port clearing it before them, by `questfiregem`'s tick 18). With it, `+0618F` (AX 2) draws
+  cinematic left it (the census of afe99d4 found the port clearing it before them, by `questfiregem`'s tick 18). With it, `+0618F` (AX 2) draws
   an FLC's frames over the buffer within the clip, colour 0 left out (`+05A6A`); without it the buffer is cleared
   first (`+0942A`, `+059D8`). So the intro after a death draws SCROLL.FLC over the quote (QUOTE.IMG) its story
   showed, where from power-on it clears it: a drawing the game goes on the same through, reproduced, not a bug
