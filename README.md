@@ -36,7 +36,7 @@ Compared to the DOS version it is surprisingly smooth and, most importantly, con
 
 ## Why this exists
 
-The majority of the work was done by Claude (mostly Opus 5.5) using a custom toolkit for porting DOS games to Rust. Really, the reason for this port was just to test the toolkit, and I like Arena, so.
+The majority of the work was done by Claude (mostly Opus 5.5) using a custom [toolkit](https://github.com/MrMethor/Rrecreate) for porting DOS games to Rust. Really, the reason for this port was just to test the toolkit, and I like Arena, so.
 
 The final stage of the toolkit will be Redguard and Battlespire, if it ever comes to it. We shall see.
 
