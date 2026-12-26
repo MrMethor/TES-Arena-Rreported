@@ -22921,3 +22921,11 @@
 {"t":1798244624,"cmd":"compare","args":["mainload","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798244640,"cmd":"compare","args":["hit-63","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798244649,"cmd":"compare","args":["pot-a","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244654,"cmd":"compare","args":["pit","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244658,"cmd":"compare","args":["pot-b","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244659,"cmd":"compare","args":["pass","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244663,"cmd":"compare","args":["lock","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244663,"cmd":"compare","args":["pot-c","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244664,"cmd":"compare","args":["sheet","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798244665,"cmd":"compare","args":["status","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798244669,"cmd":"compare","args":["saveload","--transplant","1","--played","--fast"],"ok":true}
