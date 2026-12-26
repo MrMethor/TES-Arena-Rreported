@@ -1,0 +1,3 @@
+# From the dungeon session's tick 440 (four rats in use, the one ahead its actor 15), a scenario: the player's and the
+# last rat's personality 0; no input: the next minute's check (+26864) kills the player, then the rat (+268B8).
+557800:{mouse 320 110 0}

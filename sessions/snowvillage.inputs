@@ -1,0 +1,4 @@
+# From dungeon's tick 774 (622 s), set at (46, 47) facing south (angle 0) by a scenario's edit, the start dungeon's
+# exit wall (LEVELUP, texture 0Fh) at (46, 48) ahead: walk into it, then wait as the dungeon is left and the next
+# place is made and entered (roadmap phase 1).
+623500:{hold up 1500}

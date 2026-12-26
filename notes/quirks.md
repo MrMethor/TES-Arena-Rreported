@@ -32,12 +32,9 @@ what it changes isn't mapped. Each wants a scenario.
 
 | Quirk | Sessions tried |
 |---|---|
-| `collision_stale_registers` | cell, dungeon |
 | `flat_back_last_woken` | cell, dungeon |
 | `editor_insert_keeps_zero` | cell, saveload |
 | `template_last_part_unpicked` | cell |
-| `checks_read_record_0` | bitten, strike, hit-42, dungeon, cell |
-| `status_check_bits` | hit-30, heal, cure, cell |
 | `disease_table_overrun` | hit-43, h-20 |
 
 ## Not reached by any session, or not ported
@@ -67,8 +64,9 @@ what it changes isn't mapped. Each wants a scenario.
   `status_release` +2EC54) whatever it is; a citizen's data is a seed, so the low byte cleared at the creature
   segment (4E6Bh, ACD.EXE+4D530) + data + 40Dh lands elsewhere: below 20F0h in another creature record's bytes, to
   2E10h in what follows the records, then in the draw buffer (514C:0000). update_actors runs before the view is
-  drawn, so a byte of the view's rows changes nothing; the interface's rows (data from E083h) and the records' other
-  bytes are notes. No session showed a field it changed.
+  drawn, so a byte of the view's rows changes nothing; the interface's rows (data from E083h) and what follows the
+  records are notes, a record's other bytes ported (`record_byte_clear`). A citizen is let go so only once killed (its
+  state the body's) and past 0C00h of the view: `bodygone`.
 - `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it. Shown by a port test
   (`a_press_past_a_full_queue_both_ways`), from the ring's middle: from its start the overflow never comes, the full
   test comparing the pointer before it wraps (`key_ring_full_unwrapped`, found 2026-12-25 writing that test, shown by

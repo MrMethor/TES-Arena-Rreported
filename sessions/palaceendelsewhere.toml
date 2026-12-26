@@ -1,0 +1,28 @@
+description = "A palace's job ended at the hour, its palace in another province than the player's: that province's record stays the one read (+1B3A5, quirk job_ended_province_record_left)"
+inputs = "palaceendelsewhere.inputs"
+seconds = 928.0
+
+[from]
+session = "palaceoffer"
+tick = 74
+cycle = 7236074821
+
+[trace]
+hash = "272300528d266b52e1721e2350dfb8c131b39d13953af01dfe32709df546b7a4"
+run = "5c2e3ef653c81bb59af72e42e6fcbf4027008a306d1081b526840859223666f6"
+ticks = 66
+clockwork = "0.1.0"
+memory = "99c18c619cd0250d6879e6f76825035384a47a183c162ef9611234213dfa5ef1"
+identity = "2b1f8bfaba3600e7e8eb3085943a84c0482ffefead23dad224b890a0c107dbdb"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the clock a minute before the slay job's last minute (484560), 28 days on"
+value = 484559
+
+[[edit]]
+tick = 2
+at = "palace_jobs[37]"
+note = "a scenario: the job's palace one of province 3 (60h), another than the player's"
+value = 96

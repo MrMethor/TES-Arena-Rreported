@@ -1,0 +1,34 @@
+description = "saveguards with the player turned to the guard after the load: it walks as a citizen, whose pictures the load read over the guards' (+04A7A, +017F9, quirk load_citizens_over_guards), until its attack sends the original astray"
+inputs = "saveguardsseen.inputs"
+seconds = 668.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "5f9e9347bcab2b85a73f3e6afeb45f16726e59a68167048a486307fc28011eaa"
+run = "594b6940ad1844bbe101edf27381849460cb85a7703d9545a8bfb7f9ca7d246a"
+ticks = 95
+clockwork = "0.1.0"
+memory = "e47c473c5bb3941980f1ebcfe4e6ab6c38e0060b6b2c6c4ab00a42f0cd91c727"
+identity = "5f9b04e66e451fbb2b2c9367d07a43c90489688bdb0424e5801d4e016f4b8b16"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623
+
+[[edit]]
+tick = 88
+at = "player_angle"
+note = "a scenario: the player turned to the guard"
+value = 425

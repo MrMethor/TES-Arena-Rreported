@@ -1,0 +1,60 @@
+description = "hitcitizen with the killed citizen's body far from the view: it is let go as an enemy (+0269E, +2EC54), its data taken as a record's place: a byte of the second creature record cleared (quirk citizen_release_clears_memory)"
+inputs = "bodygone.inputs"
+seconds = 641.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "b554a94a1c26976030c18d2d42eb16929afbde94adae24987547621ce99748ed"
+run = "3327e3d5a5f5e82b35d655aade4eae10e373dbb328fc42ec9499e266db57ed0b"
+ticks = 55
+clockwork = "0.1.0"
+memory = "91502730793e06a5ea9cb157d80d246ca7c1809318a9e9edd31098d58ea30093"
+identity = "c8b5ead4d0f7bead6ac319fd7df206779eb7b508f5f5c0c12a5b63915fe304df"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen 48 units in front at (6, 2), on the view's axis"
+value = 880
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen 48 units in front at (6, 2), on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x, away"
+value = 128
+
+[[edit]]
+tick = 12
+at = "ACD.EXE+3C4B3"
+type = "u16"
+note = "a scenario: the killed citizen's body (actor 0's x) past 0C00h from the view: gone, and let go (+0269E)"
+value = 5632
+
+[[edit]]
+tick = 12
+at = "ACD.EXE+3C4C5"
+type = "u16"
+note = "a scenario: its data 006Ah, so the byte cleared (+40Dh) is the second creature record's health's low one"
+value = 106

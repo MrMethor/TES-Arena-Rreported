@@ -1824,6 +1824,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `pshld`, else `shield`, only with the class below 4); the first `0` made `1` for a woman of a class but plate's. The
   guards (four pieces of their material, its cuirass among them) are plt, chn or ltr. The port keeps the names in the
   level (`people_pictures`, the presentation's, unmapped: cleared where the citizens' or a monster's pictures are read).
+- A game loaded in a town or the peopled wilderness by day with an enemy awake (quirk `load_citizens_over_guards`,
+  2026-12-26): `enemies_in_use` is 0 until the next pass counts, so `+04A7A` makes the citizens again and `+017F9` reads
+  their files (page 34h, 39h) over the enemies'. The port's `citizens_over` says so to the view. A guard walks as a
+  citizen, a monster by the men's sides 1, 3, 5 and the women's 2, 4; the attack to come sends the original astray (a
+  picture's head read from what is left behind the citizen's file; a frame past its six).
 - In the renderer's lists (`+01B7F`): a person below frame 6 as any actor (its picture 34h + side: the walk); from 6
   (its attack) copies instead in DS:627C's list (`+01CB0`), listed after all the actors unless peaceful: the attack's
   picture (the next file in the side's half page), then with flags 400h the weapon's (the one after), each with its

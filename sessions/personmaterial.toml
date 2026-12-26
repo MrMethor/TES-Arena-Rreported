@@ -1,0 +1,101 @@
+description = "An encounter's Spellsword in the Labyrinth of Skous: its armour's chance of a better material goes by a byte of the level's map, not its level (+1955D; quirk person_material_level_from_list)"
+inputs = "personmaterial.inputs"
+seconds = 846.5
+
+[from]
+session = "artifactjourney"
+tick = 22
+cycle = 6636978786
+
+[trace]
+hash = "7d2b8cd64d6b4dc252d1492a45eedc55cc72d497d707c167e13cbc0dda6f6beb"
+run = "784f3fcc7dcf40be9205390db6090457ce4b8f1df65318a03f71c682517e4247"
+ticks = 60
+clockwork = "0.1.0"
+memory = "9580c2f81376cf811853cc588380c8dbc93d3196945ded047183bb7467cf8fdd"
+identity = "796b420b89eadd05ce9f44503cea4d9eb74441097e12a6a1664669a0ca241597"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 11
+at = "player_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "moved_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 18
+at = "player_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "moved_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 44
+at = "MEM+7125F"
+type = "u8"
+note = "a scenario: the map's byte of the cell (63, 60) that is read as the Spellsword's level (+1958D) 10, so its armour is always of the better material"
+value = 10

@@ -2708,6 +2708,14 @@ impl<'a, 'b> Walk<'a, 'b> {
         // Its picture's EMS context mapped (`+0C2CE`, `+0C539`): the page frame holds a flat's, not a texture page.
         self.painter.mapped = None;
         let data = usize::from(word(0x0C + 2 * usize::from(l.frame)));
+        if data == 0 {
+            // A frame its file doesn't have: a monster's attack in the citizens' pictures (quirk
+            // load_citizens_over_guards), whose sixth is their last.
+            crate::unported(
+                "a picture's frame past its file's (quirk load_citizens_over_guards): the original unpacks the \
+                 file's head over the memory after its buffer (+05B65 ends only at a count of 0) and goes astray",
+            );
+        }
         let total = word(4).wrapping_mul(word(2));
         let pixels = unpack(picture.get(data..).unwrap_or(&[]), total);
         let bits = picture.get(0x0A).copied().unwrap_or(8);

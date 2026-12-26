@@ -1,0 +1,15 @@
+{
+  "recorded": "67858aab4c22eafd0b94981f7aa26d5d577e66acfe62a9b4928f55f601fcd7cd",
+  "from": 1,
+  "first": 1,
+  "last": 18,
+  "matched": 18,
+  "ticks": 18,
+  "fed": [],
+  "differs": null,
+  "fields_only": false,
+  "drew": true,
+  "unsounded": [],
+  "port": "f5af5cbaec3683bf8ad40e96fa77282fb245d0e7eb1bab2b95337b618bd441bf",
+  "by": "comparison"
+}

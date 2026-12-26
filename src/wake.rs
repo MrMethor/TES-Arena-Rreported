@@ -277,6 +277,7 @@ impl Waking<'_> {
             // actors as monsters'. Its pictures over the people's from page 34h.
             self.level.people_pictures.clear();
             self.level.creature_kind = Some(creature);
+            self.level.citizens_over = false;
             for actor in &mut self.actors[ENEMIES..] {
                 actor.flags |= 0x8000;
             }

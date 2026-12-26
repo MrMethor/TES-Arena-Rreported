@@ -1376,6 +1376,11 @@ struct Level {
     /// presentation's, unmapped. None after a transplant, until a pass with a monster in use takes the first's.
     #[serde(default)]
     creature_kind: Option<u8>,
+    /// Whether the citizens' pictures were read (`+017F9`) over a monster's awake (quirk
+    /// `load_citizens_over_guards`: a game loaded): the pages' (the presentation's, unmapped), until a monster's are
+    /// read again. None known after a transplant.
+    #[serde(default)]
+    citizens_over: bool,
     /// The riddle `+0073A` parsed last (`riddle_text` to `riddle_wrong_lock`, DS:7C5E to DS:7C6A).
     #[serde(default)]
     riddle: texts::Riddle,
@@ -4432,7 +4437,15 @@ fn listed_picture(
 ) -> Option<String> {
     if let Some((which, side, _)) = shown.layer {
         let name = people.get(usize::from(which));
-        if name.is_none() {
+        if name.is_none() && level.people_own {
+            // The citizens' pictures over the people's (quirk load_citizens_over_guards): +01B7F takes the files
+            // after the walk's from what is left behind the citizen's, a picture whose colours' count (+07988) runs
+            // over the row builder's pointer (CS:789E): the original calls its own start and hangs.
+            unported(
+                "a person's attack's layer over the citizens' pictures (quirk load_citizens_over_guards): the \
+                 original draws what is left of the people's files and goes astray",
+            );
+        } else if name.is_none() {
             unported("a person's attack's layer without the people's pictures' names (a transplant after +01AF9)");
         }
         return name.map(|n| people::sided(n, side));
@@ -4450,9 +4463,7 @@ fn listed_picture(
         let name = match r.picture {
             0x34 if !people.is_empty() => people[0].clone(),
             0x34 => texts::nth_text(0x3BA00 + 0x620A, usize::from(climate_row >> 2)),
-            0x39 if climate_row == 4 => texts::nth_text(0x3BA00 + 0x623D, 0),
-            0x39 if weather & 0x7F == 2 => texts::nth_text(0x3BA00 + 0x624A, 0),
-            0x39 => texts::nth_text(0x3BA00 + 0x6231, 0),
+            0x39 => women(climate_row, weather),
             _ => {
                 unported("a person's picture other than the citizens' (+0C1D0: not 34h or 39h)");
                 return None;
@@ -4472,12 +4483,35 @@ fn listed_picture(
         unported("a creature's side past 5 (+0C1C8)");
         return None;
     }
+    if level.citizens_over && side < 5 {
+        // Quirk load_citizens_over_guards: the monster's five sides are in whole pages from 34h's (+0C1C8), the
+        // citizens' in half ones: the men's from 34h, the women's from 39h; so its sides are the men's 1, 3 and 5
+        // and the women's 2 and 4.
+        let (men, file) = [(true, 0), (true, 2), (true, 4), (false, 1), (false, 3)][usize::from(side)];
+        let name = if men {
+            texts::nth_text(0x3BA00 + 0x620A, usize::from(climate_row >> 2))
+        } else {
+            women(climate_row, weather)
+        };
+        return Some(people::sided(&name, file));
+    }
     let race = level.creature_kind.unwrap_or(shown.race);
     let race = if race == 0x2A { 0x18 } else { race };
     let list = rrc_runtime::original::program().bytes(CREATURE_NAMES, 400);
     let name = list.split(|&b| b == 0).nth(usize::from(race))?;
     let file = if side == 5 { b'6' } else { b'1' + side };
     Some(String::from_utf8_lossy(name).replace('@', &char::from(file).to_string()))
+}
+
+/// The citizens' women's pictures' name (`+01820`): the desert's (`climate_row` 4), the snow's (weather 2), else the
+/// others'.
+fn women(climate_row: u16, weather: u8) -> String {
+    let at = match weather & 0x7F {
+        _ if climate_row == 4 => 0x623D,
+        2 => 0x624A,
+        _ => 0x6231,
+    };
+    texts::nth_text(0x3BA00 + at, 0)
 }
 
 /// The view's rectangle (`view_rect`, the clip's while it draws).
@@ -5702,18 +5736,12 @@ impl Screen {
             // drawn into the buffer where they come, whatever screen the pass then stops in (a new level's, from the
             // minute's check after them). A screen the hotkeys opened came after the weapon, which its kept screen has;
             // the world map a quest dungeon's way out opened came before the command keys, which draw it after.
-            for d in scene.drawn {
-                if matches!(d, drawn::Drawn::Compass) {
-                    if scene.modal != Modal::World || scene.after_exit {
-                        self.weapon_drawn(scene);
-                    }
-                    let compass = self.compass.get_or_insert_with(interface::Compass::load);
-                    compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
-                } else if !(scene.after_exit && matches!(d, drawn::Drawn::BarPointer(..))) {
-                    // The zones' pointer after the screen's read back: `bar_pointer` below.
-                    self.drawn(d, frame);
-                }
-            }
+            // The screen the pass goes on from is copied out (+09466) before them: a view then copied shaken (a hit's
+            // `view_shift`) leaves its edges as that copy put them.
+            let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
+            let copied_at = if scene.modal == Modal::World { compass_at } else { None };
+            let (before, after) = scene.drawn.split_at(copied_at.unwrap_or(scene.drawn.len()));
+            self.drawn_after_poll(scene, before, frame);
             if scene.modal == Modal::World {
                 // The rest's first pass, from its choice (+15BED's +15D70): its text into the buffer.
                 if let Some(text) = &scene.rest {
@@ -5731,6 +5759,7 @@ impl Screen {
                 if scene.after_exit && !scene.after_bar {
                     self.bar_pointer(scene, frame);
                 }
+                self.drawn_after_poll(scene, after, frame);
                 // The world's pass after the command keys (+04C7B): the effect's text into the view.
                 self.effect_drawn(scene);
                 self.after_hotkeys(scene, frame, !scene.after_pick);
@@ -7613,6 +7642,28 @@ impl Screen {
             (1, x, y) => self.screen_pointer.put_on(&mut self.buffer, &mut frame.pixels, (x, y), false),
             (2, _, _) => self.screen_pointer.leave_bar(&mut self.buffer, &mut frame.pixels),
             _ => {}
+        }
+    }
+
+    /// What the world's pass going on after a screen's poll drew (`drawn`, in its order): at the compass's place, the
+    /// weapon where the pass drew it after the screen, then the compass.
+    fn drawn_after_poll(
+        &mut self,
+        scene: &Scene,
+        drawn: &[drawn::Drawn],
+        frame: &mut rrc_runtime::present::Frame,
+    ) {
+        for d in drawn {
+            if matches!(d, drawn::Drawn::Compass) {
+                if scene.modal != Modal::World || scene.after_exit {
+                    self.weapon_drawn(scene);
+                }
+                let compass = self.compass.get_or_insert_with(interface::Compass::load);
+                compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
+            } else if !(scene.after_exit && matches!(d, drawn::Drawn::BarPointer(..))) {
+                // The zones' pointer after the screen's read back: `bar_pointer`'s.
+                self.drawn(d, frame);
+            }
         }
     }
 

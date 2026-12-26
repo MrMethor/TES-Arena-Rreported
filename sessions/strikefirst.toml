@@ -1,0 +1,42 @@
+description = "weapon's fight with the third creature, the first's race a Fire Daemon's: its immunity to common weapons is the one asked, so the rat isn't hurt (+2ACA8, quirk checks_read_record_0)"
+inputs = "strikefirst.inputs"
+seconds = 578.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "137b47fb1da9b78ccfc9f0eccacc2b6a871f64fb42cacf34316f14bfd8542a1e"
+run = "211ab8a4dd4eaa28826c7d65f357e9a95a77bb50ce940f4d371b3b94f4711c64"
+ticks = 98
+clockwork = "0.1.0"
+memory = "a94c24db9ad1c38023079635112f13eeef5dfe17e18c123f41a0de66b83cd4b2"
+identity = "ea6af16ae8ba5d167c91887247156219afae2f5bf0138c2d4692db8132362257"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the shortsword worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6, two blows killed it) 40, so more blows land"
+value = 40
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A364"
+type = "u8"
+note = "a scenario: the first creature's race a Fire Daemon's (14h), which common weapons don't hurt; the rat struck is the third"
+value = 20

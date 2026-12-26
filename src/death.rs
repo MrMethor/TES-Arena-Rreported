@@ -119,12 +119,26 @@ impl crate::Arena {
                 && at + 1 < n
                 && rrc_runtime::keeps("zero_attribute_loop_in_data_segment")
             {
-                crate::unported(
-                    "a zero attribute's loop going on through the data segment as records (ACD.EXE+2688E, DS 3BA0h)",
-                );
+                // The rest of the loop with DS the data segment: record 1 there the player's items and the status
+                // records, the later ones more of these and the actors.
+                if n > 2 || at > 0 || self.data_segment_record_harmed() {
+                    crate::unported(
+                        "a zero attribute's loop harming the data segment as records (ACD.EXE+2688E, DS 3BA0h)",
+                    );
+                }
                 return;
             }
         }
+    }
+
+    /// Whether `+26896` harms the data segment's bytes at 41Eh as a creature's record: not dead (`+40Dh`'s 100h,
+    /// DS:082B: `status_records`' 459th byte on) and a zero among its attributes (`+29h`, DS:0447: the player's item
+    /// 29 from its flags on and item 30's first three bytes).
+    fn data_segment_record_harmed(&self) -> bool {
+        let dead = self.spells.status.get(460).is_some_and(|b| b & 1 != 0);
+        let item = |i: usize| self.player.record.items.get(i).map_or([0; 19], |item| item.to_record());
+        let zero = item(29)[14..].contains(&0) || item(30)[..3].contains(&0);
+        !dead && zero
     }
 
     /// `+00CE1`, the loop over places with the player dead: the clip the screen's (`clip_rect` 0, 0, 13Fh, C7h);

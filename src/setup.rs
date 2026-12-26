@@ -33,6 +33,7 @@ impl Arena {
         // +017F9 outdoors with every enemy gone: the citizens' pictures read (DS:6270's offsets), the presentation's.
         if self.flags.world & 4 != 0 && self.enemies_gone() == 8 {
             self.level.people_pictures.clear();
+            self.level.citizens_over = true;
         }
         if self.player.state & 0x800 == 0 {
             // +0068A: the music's level none, the texts shown none, the sky's colours' file and step and the
@@ -67,7 +68,7 @@ impl Arena {
     }
 
     /// `+25E86`: how many of the 8 enemies' actors are gone (`flags` & 4000h).
-    fn enemies_gone(&self) -> usize {
+    pub(crate) fn enemies_gone(&self) -> usize {
         let enemies = self.actors.get(crate::creatures::ENEMIES..).unwrap_or(&[]);
         enemies
             .iter()
@@ -151,6 +152,7 @@ impl Arena {
             .is_some_and(|r| r.flags & 0x1000 != 0);
         if monsters {
             self.level.creature_kind = self.creatures.as_ref().and_then(|c| c.get(named)).map(|r| r.race);
+            self.level.citizens_over = false;
             for actor in self.actors.iter_mut().skip(enemies).take(8) {
                 actor.flags |= 0x8000;
             }

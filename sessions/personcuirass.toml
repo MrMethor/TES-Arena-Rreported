@@ -1,0 +1,53 @@
+description = "saveguards at 20:00 with the guard's cuirass of leather, the rest of its armour of chain: read back from the save it gets chain's pictures, the leather cuirass taken for chain's (+26D37, quirk person_cuirass_word_overlaps)"
+inputs = "personcuirass.inputs"
+seconds = 672.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "bf3712df1929b891c5594cddc5ed8c6d00c7cd55c47deac2e480f60530fb3659"
+run = "11a9c6a4befd2791f878ba034a70d31310082ca469fd5e835df73ff0bdd7921a"
+ticks = 108
+clockwork = "0.1.0"
+memory = "ef2274efb441f1bcc04b4fe8a2c090b615647aa78c0e86975688abcd589c7ea2"
+identity = "953981ff32999e76641b423d91fdfde2d64851191777bfa4e437d3d23962ebb5"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623
+
+[[edit]]
+tick = 50
+at = "game_minutes"
+note = "a scenario: 20:00, so the load makes no citizens over the guard"
+value = 346800
+
+[[edit]]
+tick = 50
+at = "time_of_day"
+note = "a scenario: 20:00's (game_minutes)"
+value = 853
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+6A3DC"
+type = "u8"
+note = "a scenario: the guard's cuirass of leather (its flags' bits 4-5), the rest of its armour of chain still"
+value = 224
+
+[[edit]]
+tick = 82
+at = "player_angle"
+note = "a scenario: the player turned round, to the guard"
+value = 425

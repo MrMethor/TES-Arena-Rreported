@@ -1,0 +1,100 @@
+description = "A person the Imperial palace's level places, woken with the player of level 0: its level drawn, and its class with it though the flat's kind gives one (+151F9; quirk person_level_zero_class_rolled)"
+inputs = "personlevelzero.inputs"
+seconds = 3039.6
+
+[from]
+session = "questimperial"
+tick = 97
+cycle = 24254230852
+
+[trace]
+hash = "df8eb98aef3354d14f9e52155fc2f08d8fcb36e23386b5ded9fc1fffd4baa6ec"
+run = "d4e1f2c99db82eb2d33dafd69692c899a24986cbd57e47521324aedfd4f3e198"
+ticks = 29
+clockwork = "0.1.0"
+memory = "1617bb46d7ced7a23218311df48c272d775f3f536d00d2aa6b13dc88c709dacf"
+identity = "8d92e6687bdfe25c275b8290f8589c91c33210601d3da088805e1e7140ff0a48"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (39, 23), at (39, 24)"
+
+[edit.value]
+x = 5056
+y = 3136
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (39, 23), at (39, 24)"
+
+[edit.value]
+x = 5056
+y = 3136
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down (-y)"
+value = 256
+
+[[edit]]
+tick = 26
+at = "player_position"
+note = "a scenario: before the second level's way down (30, 20), at (29, 20)"
+
+[edit.value]
+x = 3776
+y = 2624
+z = 60
+
+[[edit]]
+tick = 26
+at = "moved_position"
+note = "a scenario: before the second level's way down (30, 20), at (29, 20)"
+
+[edit.value]
+x = 3776
+y = 2624
+z = 60
+
+[[edit]]
+tick = 26
+at = "player_angle"
+note = "a scenario: facing the way down (+x)"
+value = 128
+
+[[edit]]
+tick = 56
+at = "player_position"
+note = "a scenario: before the third level's way down (48, 18), at (47, 18)"
+
+[edit.value]
+x = 6080
+y = 2368
+z = 60
+
+[[edit]]
+tick = 56
+at = "moved_position"
+note = "a scenario: before the third level's way down (48, 18), at (47, 18)"
+
+[edit.value]
+x = 6080
+y = 2368
+z = 60
+
+[[edit]]
+tick = 56
+at = "player_angle"
+note = "a scenario: facing the way down (+x)"
+value = 128
+
+[[edit]]
+tick = 2
+at = "player_record.level"
+note = "a scenario: the player of level 0, as a new character is, when the person the level places wakes (+1A2E3: one of the player's level)"
+value = 0

@@ -1,0 +1,85 @@
+description = "exit with snow in every quarter: the village entered in it, its trees standing as the floor's bytes past the map say (+11F04, quirk snow_flats_read_past_the_map)"
+inputs = "snowvillage.inputs"
+seconds = 700.0
+
+[from]
+session = "dungeon"
+tick = 774
+cycle = 4973091935
+
+[trace]
+hash = "8f965c2f813941bbbfdbd5d4088987d63baa397ffcb75fbb81c85104ebad9f50"
+run = "22c906654979819e6e1232e46d41997e15bc442bac518fb5b4bd959d46285d81"
+ticks = 31
+clockwork = "0.1.0"
+memory = "55ccc1eda3162f59f24b694ac07a3c5dbe1e296f17b0e68b957904b5c19d8620"
+identity = "85153f2828513b62fdee23db129cd9f7921b5b2bff7d21da4267449fa243817e"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the exit, south"
+value = 0
+
+[[edit]]
+tick = 12
+at = "weather"
+note = "a scenario: snow everywhere (3), and at the village left for"
+value = [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+]

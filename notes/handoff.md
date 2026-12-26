@@ -17,6 +17,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-26, the switches no session had shown** (31 at the start, 14 left), by scenarios: a session like one there is, a
+  few values edited, compared with the bug kept, then `--fix`. New in the register: `load_citizens_over_guards` (a save
+  loaded by day with an enemy awake: the citizens' pictures read over its own; `notes/systems.md`). Three kept paths were
+  ported for them (the zero attribute's loop in the data segment, a citizen's release clearing another record's byte, a
+  monster drawn as a citizen); faults of the port's found: a load cleared neither DS:12AC nor DS:1299 (+263C6 clears
+  DS:1294 to 12BBh), the compass drawn before a closing screen's copy of the whole buffer.
 - **2026-12-25, the port as it is played** (the person's: every session matched, and the port played wasn't the original:
   too fast, texts gone at once, the status screen shut). What a comparison proves is the logic fed the original's inputs;
   `rrc compare SESSION --played` plays a session by the port alone and says what a person would see otherwise (Rrecreate

@@ -715,6 +715,10 @@ impl Arena {
         self.spells.timers.resize(0x240, 0);
         let kept = self.saved.below.len().min(0x120);
         self.spells.timers[..kept].copy_from_slice(&self.saved.below[..kept]);
+        // +263C6: DS:1294 to 12BBh 0: DS:1299 (a blow's hit's high byte, the creation's page), DS:12AC (no taunt shown,
+        // no leather cuirass counted: `people::armour_class`).
+        self.creating.page_there = 0;
+        self.encounter_taunted = 0;
         // +263C9: the level's creatures' class.
         self.creature_class(tick);
         // +263CE: the status records' segments set again.

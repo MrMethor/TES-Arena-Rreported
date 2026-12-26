@@ -654,7 +654,7 @@ impl Arena {
         for (i, actor) in self.actors.iter_mut().enumerate().take(23) {
             if i >= 15
                 && actor.flags & 0x4000 == 0
-                && crate::creatures::released(creatures, &mut self.spells.status, actor.data)
+                && crate::creatures::released(creatures, &mut self.saved.enemies, &mut self.spells.status, actor.data)
             {
                 self.interface.stale = true;
             }

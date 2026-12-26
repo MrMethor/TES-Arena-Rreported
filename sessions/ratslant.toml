@@ -1,0 +1,36 @@
+description = "from dungeon's tick 600, a scenario: a rat put in the corridor, the player walking slantwise into its cell: stopped, not slid along (quirk collision_stale_registers)"
+inputs = "ratslant.inputs"
+seconds = 597.0
+
+[from]
+session = "dungeon"
+tick = 600
+cycle = 4724676463
+
+[trace]
+hash = "557ec06e0c61338ac53e7c96e2548d0593863db37ae9edda31918ba028a68ede"
+run = "92d34015ab9e5c4082dea96ddd316c870401363fd68a6cff26093535c8a07303"
+ticks = 33
+clockwork = "0.1.0"
+memory = "00702cd1b5a42d2fa27f473021c069ec79870ddea7ca54cde55475c51c82f5f5"
+identity = "b54bb9dbab1e6cb450081a9386e5b5bc68a4289944b0b11ef7299c5cf1eefd13"
+
+[[edit]]
+tick = 15
+at = "player_angle"
+note = "a scenario: the player turned a little south of the corridor (128 east)"
+value = 136
+
+[[edit]]
+tick = 8
+at = "ACD.EXE+3C673"
+type = "u16"
+note = "a scenario: the second rat's place, two cells ahead (x)"
+value = 4608
+
+[[edit]]
+tick = 8
+at = "ACD.EXE+3C677"
+type = "u16"
+note = "a scenario: its y, the corridor's middle"
+value = 5056

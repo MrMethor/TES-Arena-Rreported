@@ -102,7 +102,7 @@ pub struct Listing {
 /// then the low byte of the word at the creature segment + data + 40Dh cleared (+2EC7D): a record's flags. A citizen's data is a seed, not a record's place (quirk `citizen_release_clears_memory`): the byte
 /// is then one of the records' others, of the 3360 bytes after them (2E10h on is the draw buffer, DS:A8FE's), or of
 /// the buffer. Fixed, only a record is released.
-pub(crate) fn released(creatures: &mut [crate::Creature], status: &mut [u8], data: u16) -> bool {
+pub(crate) fn released(creatures: &mut [crate::Creature], carried: &mut [u8], status: &mut [u8], data: u16) -> bool {
     let freed = crate::status_effects::status_release(status, data);
     let at = usize::from(data.wrapping_add(0x40D));
     if data % RECORD == 0 {
@@ -119,11 +119,12 @@ pub(crate) fn released(creatures: &mut [crate::Creature], status: &mut [u8], dat
     /// The buffer's view rows (0 to 145): update_actors runs before the pass draws them again.
     const VIEW: usize = 146 * 320;
     match at {
-        _ if at < RECORDS => crate::unported(&format!(
-            "a citizen's release clearing byte {:X}h of creature record {} (+2EC7D): its fields not written by place",
-            at % RECORD as usize,
-            at / RECORD as usize
-        )),
+        _ if at < RECORDS => {
+            let (record, byte) = (at / RECORD as usize, at % RECORD as usize);
+            if let Some(c) = creatures.get_mut(record) {
+                record_byte_clear(c, carried.get_mut(record * RECORD as usize..).unwrap_or(&mut []), byte);
+            }
+        }
         _ if at < BUFFER => crate::unported("a citizen's release clearing a byte after the creature records (+2EC7D)"),
         // Changes nothing: the view's rows are cleared and drawn again later in the pass.
         _ if at - BUFFER < VIEW => {}
@@ -1211,7 +1212,7 @@ impl Creatures<'_> {
     /// low byte is cleared. A citizen's data isn't a record's place: `released`.
     fn retire(&mut self, i: usize) {
         let data = self.actors[i].data;
-        if released(self.creatures, &mut self.spells.status, data) {
+        if released(self.creatures, &mut self.saved.enemies, &mut self.spells.status, data) {
             *self.interface_stale = true;
         }
     }
@@ -1225,6 +1226,7 @@ impl Creatures<'_> {
         }
         // +017F9: their pictures read from page 34h, over the people's.
         self.level.people_pictures.clear();
+        self.level.citizens_over = true;
         self.actor_cells.iter_mut().take(23).for_each(|c| *c = 0xFFFF);
         for i in 0..usize::from(count) {
             self.place_citizen(i);
@@ -1358,7 +1360,6 @@ pub fn cell_key(x: u16, y: u16) -> u16 {
     (y >> 7 << 8).wrapping_add(x >> 7 << 1)
 }
 
-/// A path the port doesn't have yet: the comparison shows where it matters.
 /// A creature record's byte at `at` as memory holds it: a mapped field's (types.toml's `creature`), else what is carried
 /// of the record (`carried`, its 1054 bytes).
 fn record_byte(c: &Creature, carried: &[u8], at: usize) -> u8 {
@@ -1406,6 +1407,74 @@ fn record_byte(c: &Creature, carried: &[u8], at: usize) -> u8 {
         1050..=1051 => le16(c.flags2, at - 1050),
         1052..=1053 => le16(c.shield, at - 1052),
         _ => carried.get(at).copied().unwrap_or(0),
+    }
+}
+
+/// Clears a creature record's byte at `at`, as `record_byte` reads it.
+fn record_byte_clear(c: &mut Creature, carried: &mut [u8], at: usize) {
+    /// The word `v` without its byte `i`.
+    fn cut(v: u16, i: usize) -> u16 {
+        v & if i == 0 { 0xFF00 } else { 0x00FF }
+    }
+    let signed = |v: i16, i: usize| cut(v as u16, i) as i16;
+    let long = |v: u32, i: usize| v & !(0xFF << (8 * i));
+    match at {
+        0..=3 => c.seed = long(c.seed, at),
+        4 => c.race = 0,
+        5 => c.class = 0,
+        6 => c.level = 0,
+        9 => c.damage_low = 0,
+        10 => c.damage_high = 0,
+        41..=48 => c.attributes[at - 41] = 0,
+        49..=56 => c.base_attributes[at - 49] = 0,
+        57..=58 => c.damage_bonus = signed(c.damage_bonus, at - 57),
+        59..=60 => c.carry_most = cut(c.carry_most, at - 59),
+        61..=62 => c.magic_derived = cut(c.magic_derived, at - 61),
+        63..=64 => c.intelligence_bonus = signed(c.intelligence_bonus, at - 63),
+        67..=68 => c.magic_defence = signed(c.magic_defence, at - 67),
+        69..=70 => c.willpower_half = cut(c.willpower_half, at - 69),
+        71..=72 => c.defence = signed(c.defence, at - 71),
+        73..=74 => c.to_hit = signed(c.to_hit, at - 73),
+        75..=76 => c.armour_agility = signed(c.armour_agility, at - 75),
+        77..=78 => c.speed_factor = signed(c.speed_factor, at - 77),
+        79..=80 => c.health_shown = signed(c.health_shown, at - 79),
+        81..=82 => c.endurance_double = cut(c.endurance_double, at - 81),
+        83..=84 => c.health_bonus = signed(c.health_bonus, at - 83),
+        85..=86 => c.charisma = signed(c.charisma, at - 85),
+        87..=88 => c.fight_bonus = signed(c.fight_bonus, at - 87),
+        89..=90 => c.hp = cut(c.hp, at - 89),
+        91..=92 => c.max_hp = cut(c.max_hp, at - 91),
+        93..=94 => c.stamina = cut(c.stamina, at - 93),
+        95 => c.willpower_endurance = 0,
+        98 => c.resistance = 0,
+        100 => c.magic_defence_low = 0,
+        102..=103 => c.magic = cut(c.magic, at - 102),
+        104..=105 => c.max_magic = cut(c.max_magic, at - 104),
+        106 => c.strength_intelligence = 0,
+        110..=869 => {
+            if let Some(item) = c.items.get_mut((at - 110) / 19) {
+                let mut bytes = item.to_record();
+                bytes[(at - 110) % 19] = 0;
+                *item = crate::Item::from_record(&bytes);
+            }
+        }
+        870 => c.spells = 0,
+        871..=1030 => {
+            if let Some(b) = c.spell_list.0.get_mut(at - 871) {
+                *b = 0;
+            }
+        }
+        1031..=1032 => c.gold = cut(c.gold, at - 1031),
+        1033..=1036 => c.experience = long(c.experience, at - 1033),
+        1037..=1038 => c.flags = cut(c.flags, at - 1037),
+        1049 => c.encumbrance = 0,
+        1050..=1051 => c.flags2 = cut(c.flags2, at - 1050),
+        1052..=1053 => c.shield = cut(c.shield, at - 1052),
+        _ => {
+            if let Some(b) = carried.get_mut(at) {
+                *b = 0;
+            }
+        }
     }
 }
 

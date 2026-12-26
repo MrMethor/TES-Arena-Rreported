@@ -399,7 +399,7 @@ impl Arena {
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for actor in self.actors.iter_mut().skip(15).take(8) {
             if actor.flags & 0x4000 == 0 {
-                if crate::creatures::released(creatures, &mut self.spells.status, actor.data) {
+                if crate::creatures::released(creatures, &mut self.saved.enemies, &mut self.spells.status, actor.data) {
                     self.interface.stale = true;
                 }
                 actor.flags |= 0x4000;
@@ -530,10 +530,15 @@ impl Arena {
 
     /// `+04A7A` (command_keys): in a town by day (`time_of_day` 110h to 2F0h), not peaceful, with no NPC and no enemy
     /// actor in use, the citizens made again (15 of speed 10, `+01793`; their pictures `+017F9`, the presentation's;
-    /// the wilderness's not ported).
+    /// the wilderness's not ported). A game just loaded has `enemies_in_use` 0 until the next pass counts them, so
+    /// the citizens and their pictures come over enemies awake (quirk `load_citizens_over_guards`; fixed, none
+    /// while an enemy isn't gone).
     pub(crate) fn citizens_again(&mut self) {
         let c = &self.counts;
         if c.npcs != 0 || c.enemies_in_use != 0 || self.level.peaceful != 0 || self.flags.world & 4 == 0 {
+            return;
+        }
+        if self.enemies_gone() != 8 && !rrc_runtime::keeps("load_citizens_over_guards") {
             return;
         }
         if !(0x110..=0x2F0).contains(&self.clock.time_of_day) {
@@ -1364,22 +1369,18 @@ impl Arena {
     /// (82h or 2) the flats (kind 8) of the INF's kinds 17 to 20 and 29, none. The snow and those flats are read with
     /// DS still the map's segment (quirk `snow_flats_read_past_the_map`): [BB09h] and [C945h].. past the map's 8000h,
     /// in the floor's block, which `+0A72E` and load_level allocate right after it (its segment the map's + 801h,
-    /// past the heap's paragraph between them); fixed, the weather (DS:BB09) and `town_flat_kinds`.
+    /// past the heap's paragraph between them). And it runs on the town's frame before its blocks are read, where no
+    /// town's MIF has any of them (they come with the blocks): fixed, `people_out_of_the_snow` once the town is made.
     fn raised_walls(&mut self) {
         let width = crate::header_word(&self.level, 21);
         let depth = crate::header_word(&self.level, 23);
-        let (snow, cleared) = if rrc_runtime::keeps("snow_flats_read_past_the_map") {
-            let floor = self.floor.as_deref().unwrap_or(&[]);
-            let past = |at: u16| {
-                let i = usize::from(at - SNOW_FLOOR);
-                floor.get(i / 2).map_or(0, |w| w.to_le_bytes()[i % 2])
-            };
-            (past(0xBB09), [0xC945, 0xC946, 0xC947, 0xC948, 0xC951].map(past))
-        } else {
-            let kind = |k: usize| self.level.town_flat_kinds.get(k - 16).copied().unwrap_or(0xFF);
-            (self.town.weather, [17, 18, 19, 20, 29].map(kind))
+        let floor = self.floor.as_deref().unwrap_or(&[]);
+        let past = |at: u16| {
+            let i = usize::from(at - SNOW_FLOOR);
+            floor.get(i / 2).map_or(0, |w| w.to_le_bytes()[i % 2])
         };
-        let snow = snow == 0x82 || snow == 2;
+        let (snow, cleared) = (past(0xBB09), [0xC945, 0xC946, 0xC947, 0xC948, 0xC951].map(past));
+        let snow = rrc_runtime::keeps("snow_flats_read_past_the_map") && (snow == 0x82 || snow == 2);
         let Some(map) = self.map.as_deref_mut() else { return };
         for (i, cell) in map.iter_mut().enumerate().take(0x4000) {
             let w = *cell;
@@ -1435,6 +1436,24 @@ impl Arena {
         self.town.inf_at = self.town_inf();
         self.level.set_mif(NO_MIF);
         self.enter_level(tick);
+        if !rrc_runtime::keeps("snow_flats_read_past_the_map") {
+            self.people_out_of_the_snow();
+        }
+    }
+
+    /// The fix of quirk `snow_flats_read_past_the_map`: in the snow (DS:BB09 82h or 2) the town's flats of its INF's
+    /// kinds 17 to 20 and 29, none.
+    fn people_out_of_the_snow(&mut self) {
+        if !matches!(self.town.weather, 0x82 | 2) {
+            return;
+        }
+        let kind = |k: usize| self.level.town_flat_kinds.get(k - 16).copied().unwrap_or(0xFF);
+        let cleared = [17, 18, 19, 20, 29].map(kind);
+        for cell in self.map.iter_mut().flatten() {
+            if *cell >> 12 == 8 && cleared.contains(&(*cell as u8)) {
+                *cell = 0;
+            }
+        }
     }
 }
 

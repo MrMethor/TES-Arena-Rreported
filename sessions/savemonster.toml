@@ -1,0 +1,61 @@
+description = "saveguards with a rat in the guard's place, saved and loaded by day: the citizens' pictures read over its own (+04A7A, +017F9, quirk load_citizens_over_guards), up to the attack that sends the original astray (+05B65 on a frame the citizens' files don't have)"
+inputs = "savemonster.inputs"
+seconds = 659.3
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "7ed28e03d936999aecaf9ef7be3d7be0d3832e3e8b1dbc12b114c7bc02763a48"
+run = "6263b48b5eb93151cdb1778a43529630ed649933c8d8bfc64683ffbb420e3749"
+ticks = 90
+clockwork = "0.1.0"
+memory = "1378ffbb5c6d145fd6b7798f66ffd0d9b4486f061080f6e2b4e0704451aa9b56"
+identity = "9e962796cddac27ee2b0b5e85927c532c69373474487cca1b76f7e160a2001c6"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623
+
+[[edit]]
+tick = 40
+at = "player_record.hp"
+note = "a scenario: health to last to the load"
+value = 2000
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+6A364"
+type = "u8"
+note = "a scenario: the guard a rat (race 1)"
+value = 1
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+6A76D"
+type = "u16"
+note = "a scenario: a monster (flags 1000h)"
+value = 4096
+
+[[edit]]
+tick = 40
+at = "ACD.EXE+3C666"
+type = "u16"
+note = "a scenario: its actor a monster's (flags 8000h)"
+value = 32780
+
+[[edit]]
+tick = 88
+at = "player_angle"
+note = "a scenario: the player turned to it"
+value = 425

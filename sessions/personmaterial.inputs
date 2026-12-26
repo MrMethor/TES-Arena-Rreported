@@ -1,0 +1,6 @@
+# From artifactjourney's end (the Labyrinth of Skous, level 0), by edits a cell south of each level's way down facing
+# it: walk into it, and on, to the last level (the fourth), where +237D0 puts the artifact's chest (+23851: the
+# targets' last, DS:0FEE its cell). Roadmap phase 10.
+831000:{hold up 1500}
+833500:{hold up 1500}
+836100:{hold up 1500}

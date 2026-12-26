@@ -1,0 +1,67 @@
+description = "zerokill with two rats in use, the first two records each with a zero attribute: the first's harm leaves DS the data segment, where the loop goes on (+2688E), so the second isn't harmed (quirk zero_attribute_loop_in_data_segment)"
+inputs = "zerokilltwo.inputs"
+seconds = 575.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "67858aab4c22eafd0b94981f7aa26d5d577e66acfe62a9b4928f55f601fcd7cd"
+run = "53223c3156a45f0c5370f2ca54e2bc78eb3dbf5012d6dfbb69f6870f9b19ccdb"
+ticks = 18
+clockwork = "0.1.0"
+memory = "891dffc50bbb1c6c44bfbe7508bd7c7b8ede19339a74784da1f8afb78a274183"
+identity = "4db8685164ba927f2b291ff206a2c7f43cb538a57a69b2415ddda3bd5152ab90"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD3"
+type = "u8"
+note = "a scenario: the player's personality (player_record +2Fh) 0"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A38F"
+type = "u8"
+note = "a scenario: the first rat's personality (creature record 0's +2Fh) 0"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A7AD"
+type = "u8"
+note = "a scenario: the second rat's personality 0"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BE47"
+type = "u8[8]"
+note = "a scenario: no zero byte where the loop, its DS left the data segment, reads record 1's attributes (DS:0447, the player's items 29 and 30)"
+value = [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C69E"
+type = "u16"
+note = "a scenario: an enemy's actor gone, so two are in use"
+value = 49244
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C6F2"
+type = "u16"
+note = "a scenario: another gone"
+value = 49180
