@@ -1,0 +1,42 @@
+# From the cell session's tick 726: the automap (M held, repeating), a note at (100, 80): O held for 1.5 s as a PC's
+# keyboard repeats it (500 ms, then 10.9 a second), Backspace held so for 0.9 s, Enter held into what comes after; Esc.
+466000:{keydown m}
+466500:{keydown m}
+466592:{keydown m}
+466683:{keydown m}
+466775:{keydown m}
+466867:{keydown m}
+466900:{keyup m}
+468500:{click 200 80}
+470000:{keydown o}
+470500:{keydown o}
+470592:{keydown o}
+470683:{keydown o}
+470775:{keydown o}
+470867:{keydown o}
+470959:{keydown o}
+471050:{keydown o}
+471142:{keydown o}
+471234:{keydown o}
+471326:{keydown o}
+471417:{keydown o}
+471500:{keyup o}
+472500:{keydown bksp}
+473000:{keydown bksp}
+473092:{keydown bksp}
+473183:{keydown bksp}
+473275:{keydown bksp}
+473367:{keydown bksp}
+473400:{keyup bksp}
+474500:{keydown enter}
+475000:{keydown enter}
+475092:{keydown enter}
+475183:{keydown enter}
+475275:{keydown enter}
+475367:{keydown enter}
+475459:{keydown enter}
+475550:{keydown enter}
+475642:{keydown enter}
+475700:{keyup enter}
+477500:{keydown esc}
+477800:{keyup esc}

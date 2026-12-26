@@ -13,8 +13,8 @@
 //! "BD", a number and a letter for its turn, all random) whose FLOR, MAP1 and MAP2 are copied into the level's at the
 //! block's place.
 
-use rrc_runtime::Tick;
 use rrc_runtime::original::program;
+use rrc_runtime::{Tick, keeps};
 use serde::{Deserialize, Serialize};
 
 /// What a level read behind the view takes the original (`level_stairs`), in instructions: over the 53 passes of the
@@ -54,6 +54,27 @@ const BUILDINGS: u32 = DS + 0x876E;
 const INTERIOR_NAME: u16 = 0x1351;
 /// `+1EE9F`'s files deleted as the start dungeon is left (DS:5CC4, DS:5CCB).
 const LEFT_DELETED: [&str; 2] = ["EQ*.??", "GL*.??"];
+
+/// What a place comes back to as it is left (`Arena::place_caller`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Caller {
+    /// A game loaded from the main menu: the loop over places' `+00ED5` alone (quirk `menu_load_place_end_skipped`).
+    Loaded,
+    /// start_game's call of the start dungeon (`+00C95`): `+00C98`, without `+00ED5`.
+    Start,
+    /// The loop's call of a town (`+00D86`), of the wilderness (`+00DBC`): no tasks let go at their end.
+    Town,
+    Wild,
+    /// Its call of any other place (`+00E2F`, `+00E7A`, `+00EB2`), whose ends are alike.
+    Place,
+}
+
+/// The return addresses that tell the callers (`place_frames`).
+const CALLERS: [(u16, Caller); 3] = [(0x0C98, Caller::Start), (0x0D89, Caller::Town), (0x0DBF, Caller::Wild)];
+
+/// `place_frames` in a game loaded from the main menu until its first place is left: `+0A264`'s far return, by
+/// DS:BA7A (0118h:0EBBh a dungeon's, `+26509`; the port tells the kinds by DS:4BD0), over the load screen's.
+pub(crate) const LOADED_FRAMES: [u16; 4] = [0x0EBB, 0x0118, 0x11A7, 0x0118];
 
 /// What the game's loop over places keeps (the town's grid, the place's weather, the leaving's task).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -874,26 +895,26 @@ impl Arena {
         self.floor = None;
         self.map2 = None;
         self.map_let_go();
-        self.write_automap_entry();
-        self.automap_file.kept = 0;
-        self.interface.stale = true;
-        // +00AEA: the palette faded to black in 12 steps (DS:929E's bytes 0, +05E3E), the view's rectangle cleared in
-        // the buffer (+04EFD) and the buffer copied (+0946A).
-        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
-        let (x, y) = (r(0), r(1));
-        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
-        self.drawn.extend([
-            crate::drawn::Drawn::FadedOut(12),
-            crate::drawn::Drawn::Clear(x, y, w, h),
-            crate::drawn::Drawn::Copied,
-        ]);
-        if self.shake.options & 1 != 0 {
-            // The new game's start dungeon (start_game's): +00997's end, +00C98: the place a town.
-            self.town.leave_task = 0;
-            self.town.cell_text_task = 0;
-            self.player.state &= 0xF7FF;
-            self.shake.options &= 0xFE;
-            self.level.location_kind = 0;
+        // What called the place ends it, by the stack: not by the place's kind, once a game was loaded in it.
+        let caller = match self.place_caller() {
+            Caller::Loaded if keeps("menu_load_place_end_skipped") => Caller::Loaded,
+            caller if caller != Caller::Loaded && keeps("load_place_end_by_caller") => caller,
+            _ if self.shake.options & 1 != 0 => Caller::Start,
+            _ => match self.town.entered {
+                0 => Caller::Town,
+                1 => Caller::Wild,
+                _ => Caller::Place,
+            },
+        };
+        if caller != Caller::Loaded {
+            self.enter_level_ended(caller);
+        }
+        if caller == Caller::Start {
+            // start_game's: +00C98: in the start dungeon the place a town.
+            if self.shake.options & 1 != 0 {
+                self.shake.options &= 0xFE;
+                self.level.location_kind = 0;
+            }
         } else {
             match self.town.entered {
                 // A town: +00A83's end (+23B32, the heap checked), +00ED5's +00D8C.
@@ -907,21 +928,19 @@ impl Arena {
                     }
                     self.flags.world2 &= 0xFDFF;
                 }
-                // A made dungeon: +009FA's end, +00ED5's +00E35.
+                // A made dungeon: +00ED5's +00E35.
                 3 => self.made_left(),
-                // A dungeon: +00993's end, +00ED5's +00EBE.
+                // A dungeon: +00ED5's +00EBE; the start dungeon (`options` & 1) of a game loaded in it: the place a
+                // town (+00ECD).
                 2 => {
-                    self.town.leave_task = 0;
-                    self.town.cell_text_task = 0;
-                    self.player.state &= 0xF7FF;
                     self.player.state &= 0xFF7F;
+                    if self.shake.options & 1 != 0 {
+                        self.level.location_kind = 0;
+                    }
                 }
-                // A building: +00936's end; +00ED5's +00E80: the music let go, `location_kind` 1 with
-                // `player_state` & 4000h (cleared, `world_flags2` | 2000h), else 0.
+                // A building: +00ED5's +00E80: the music let go, `location_kind` 1 with `player_state` & 4000h
+                // (cleared, `world_flags2` | 2000h), else 0.
                 4 => {
-                    self.town.leave_task = 0;
-                    self.town.cell_text_task = 0;
-                    self.player.state &= 0xF7FF;
                     if self.player.state & 0x4000 != 0 {
                         self.player.state &= 0xBFFF;
                         self.level.location_kind = 1;
@@ -942,9 +961,53 @@ impl Arena {
         self.places(tick);
     }
 
+    /// enter_level's end (`+00AD7`): the automap's entry written if kept (`+2404C`), `interface_state` | 80h, the palette
+    /// faded to black in 12 steps (DS:929E's bytes 0, `+05E3E`), the view's rectangle cleared in the buffer
+    /// (`+04EFD`) and the buffer copied (`+0946A`); then its caller's: but a town's and the wilderness's, the tasks
+    /// none and `player_state` & F7FFh (`+00968`, `+009D8`, `+00A61`).
+    fn enter_level_ended(&mut self, caller: Caller) {
+        self.write_automap_entry();
+        self.automap_file.kept = 0;
+        self.interface.stale = true;
+        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let (x, y) = (r(0), r(1));
+        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+        self.drawn.extend([
+            crate::drawn::Drawn::FadedOut(12),
+            crate::drawn::Drawn::Clear(x, y, w, h),
+            crate::drawn::Drawn::Copied,
+        ]);
+        if !matches!(caller, Caller::Town | Caller::Wild) {
+            self.town.leave_task = 0;
+            self.town.cell_text_task = 0;
+            self.player.state &= 0xF7FF;
+        }
+    }
+
+    /// What the place the game is in comes back to as it is left, by the return addresses kept (`place_frames`).
+    fn place_caller(&self) -> Caller {
+        let frames = &self.place_frames;
+        if frames.get(1..3) == Some(&LOADED_FRAMES[1..3]) {
+            return Caller::Loaded;
+        }
+        CALLERS.iter().find(|(at, _)| frames.contains(at)).map_or(Caller::Place, |&(_, caller)| caller)
+    }
+
+    /// `place_frames` as the loop over places calls a place of this kind (`+00CAD`'s round), or start_game the start
+    /// dungeon (none).
+    pub(crate) fn place_called(&mut self, kind: Option<u8>) {
+        let back = match kind {
+            None => 0x0C98,
+            Some(0) => 0x0D89,
+            Some(1) => 0x0DBF,
+            Some(_) => 0x0CAC,
+        };
+        self.place_frames = vec![0, 0, 0, back];
+    }
+
     /// `+00CAD`'s round: DS:0AB2 FFh, `moving_light_count` 0, `player_flags` & FDFFh, `options` & FEh, `level_number`
     /// 0, DS:4BD0 the place's kind, the music let go (`+2FE28`) and `song_playing` none; the game ended (`player_flags`
-    /// & 8000h, the game menu's NEW GAME: `+00CDF`, start_game returns to the game's main, its menu again), the player
+    /// & 8000h, the game menu's NEW GAME: `+00CDF`, the main menu again: `game_over`), the player
     /// dead (the record's 100h, `+00CE1`: `death_cinematic`); the light's tables
     /// (`+00D44`: normal.lgt, the presentation's); then the place: a town (0) made and entered.
     fn places(&mut self, tick: &Tick) {
@@ -956,13 +1019,14 @@ impl Arena {
         self.music_driver.stop_song(tick);
         self.music.playing = 0xFFFF;
         if self.player.flags & 0x8000 != 0 {
-            self.main_menu_again(tick);
+            self.game_over(tick);
             return;
         }
         if self.player.record.flags & 0x100 != 0 {
             self.death_cinematic(tick);
             return;
         }
+        self.place_called(Some(self.level.location_kind));
         // +00D44: normal.lgt read into the light tables' buffer.
         self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
         match self.level.location_kind {

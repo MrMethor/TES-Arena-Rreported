@@ -257,7 +257,7 @@ impl Arena {
                     self.level_left(tick);
                 }
                 crate::cinematic::After::Ending { stage, .. } => self.ending_from(tick, stage),
-                crate::cinematic::After::Death { .. } => self.main_menu_again(tick),
+                crate::cinematic::After::Death { .. } => self.game_over(tick),
                 crate::cinematic::After::Taunt { kind, level } => {
                     self.taunt_ended();
                     let quests = self.quests();
@@ -381,6 +381,8 @@ impl Arena {
     /// name ("Imperial Dungeons", unmapped), `world_flags` & 7FFBh, `location_kind` 2, `level_number` 0,
     /// `options` | 1 (a new game's: +00C98 takes it back as the level is left); then `+00997`.
     fn start_game(&mut self, tick: &Tick) {
+        self.menu_return = crate::FROM_START;
+        self.place_called(None);
         let name = &mut self.level.file_name;
         name.resize(name.len().max(START_LEVEL.len() + 1), 0);
         name[..START_LEVEL.len()].copy_from_slice(START_LEVEL);

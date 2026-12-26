@@ -37,8 +37,8 @@ pub(crate) const GRID: usize = 0x24;
 const IMPERIAL_PROVINCE: u8 = 8;
 /// The map file name's length in the record.
 const NAME: usize = 13;
-/// The record's +25h for a main quest's dungeon.
-const MAIN_QUEST: u8 = 3;
+/// The record's +25h for a dungeon.
+const DUNGEON: u8 = 3;
 /// CITYDATA's record of a province (`+14758`: 4CCh bytes): its map's place at +14h (x, y, width, height), its 32
 /// locations from +1Ch, 19h bytes each (a name of 20, x, y, the visibility).
 pub(crate) const PROVINCE: usize = 0x4CC;
@@ -119,11 +119,14 @@ struct Layout {
 }
 
 impl Arena {
-    /// `+15428` with location `id`: in a main quest's dungeon (the record's kind 3, `+1544C`) its own; else, where
-    /// the record's province is the Imperial City's (8), 100h; and `+154C4`.
+    /// `+15428` with location `id`: with a dungeon's record (kind 3) `+1544C` for `id`, of what the world map's
+    /// destination (none, after a journey) and its last province hold; else, where the record's province is the
+    /// Imperial City's (8), 100h; and `+154C4`.
     pub(crate) fn set_location(&mut self, id: u16) {
-        if self.location.kind == MAIN_QUEST {
-            unported("a dungeon's location set again from its own record (ACD.EXE+1544C from +15428)");
+        if self.location.kind == DUNGEON {
+            let place = |i: usize| self.destination_place.get(i).copied().unwrap_or(0);
+            let (place, name) = ((place(0), place(1)), self.destination_name.clone());
+            self.dungeon_location(id as u8, self.province_shown, place, &name);
             return;
         }
         let id = if self.location.province == IMPERIAL_PROVINCE {

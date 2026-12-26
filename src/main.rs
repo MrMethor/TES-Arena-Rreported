@@ -288,6 +288,15 @@ struct Arena {
     /// journey (`+1B55F`); the world map's destination has it too while the map shows.
     #[serde(default)]
     destination_province: u8,
+    /// DS:1929 and DS:193E: the destination's name and place, cleared with it (`+27719`), set by a place picked
+    /// (`+2755A`), the place by a job's journey too (`+1AB24`, `+1B54C`); DS:47E1: the province the world map showed
+    /// last (`+270F6`, `+2778B`). A dungeon's location is made of them (`+1544C`).
+    #[serde(default)]
+    destination_name: Vec<u8>,
+    #[serde(default)]
+    destination_place: Vec<u16>,
+    #[serde(default)]
+    province_shown: u8,
     /// DS:191E: the province whose record (DS:1429, CITYDATA's 4CCh bytes) `+14758` read last. What reads DS:1429
     /// without reading it first (`%rcn`'s city, `+2E6E7`; `%cn2`'s nearest place, `+12388`) reads that province's.
     #[serde(default)]
@@ -714,7 +723,20 @@ struct Arena {
     /// (`+00C66`, world_loop's). The port's own, unmapped: a transplant into the world is in the game.
     #[serde(default)]
     stage: Stage,
+    /// `menu_return` (the stack's, SS:0C02): where the loop over places comes back to as the game ends (`game_over`):
+    /// `FROM_MENU`, the main menu's own call, in a game loaded from it, `FROM_START` in one begun new.
+    #[serde(default)]
+    menu_return: u16,
+    /// `place_frames` (the stack's, SS:0BFA, four words): the return addresses of the calls the place the game is in
+    /// runs in (`Arena::place_caller`), or zeros and the one that tells, as the port calls it (`Arena::place_called`).
+    #[serde(default)]
+    place_frames: Vec<u16>,
 }
+
+/// `menu_return` while the main menu runs (`+01091`'s call of it) and in a game loaded from it, which runs within it.
+pub(crate) const FROM_MENU: u16 = 0x1094;
+/// `menu_return` in a game begun new (`+010AB`'s call of `+00C66`).
+pub(crate) const FROM_START: u16 = 0x10AE;
 
 /// The program's stage, before the world: from power-on, its main menu.
 /// `interface_state`'s bits the logic keeps (knowledge/types.toml, `interface_flags`).
@@ -1367,6 +1389,9 @@ struct Level {
     chasm_walls: Vec<u8>,
     /// `noon_light`: nonzero, the light noon's whatever the hour and no ceiling drawn (the INF's `*CEILING`).
     noon_light: u8,
+    /// `ceiling_texture`: the ceiling's texture's segment in the page frame, set at the start (`+21F34`: the frame's
+    /// first) and by an INF's `*CEILING` alone (quirk `ceiling_texture_kept_past_its_level`).
+    ceiling_texture: u16,
     /// The people's pictures' names (`+26C83`, DS:1044's) `+01AF9` read into the pages from 34h, over the citizens'
     /// men's: the presentation's, unmapped (a transplant after them has the citizens'). None, the citizens'
     /// (`+017F9`) or a monster's (`+01A5C`).
@@ -2115,10 +2140,13 @@ impl Simulation for Arena {
     /// menu's screen of buttons (`main_menu.rs`) to its first poll.
     fn power_on(&mut self, tick: &Tick) {
         self.music_driver.begin(tick.inputs.runs());
+        self.menu_return = FROM_MENU;
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
         (self.random.pool_left, self.random.pool_size) = (0, 0);
+        // +21F34: the ceiling's texture the page frame's first.
+        self.level.ceiling_texture = inf::PAGE_FRAME;
         // +21FBE: the tiles read (+21F83 to +21FB6), DS:103A's made current.
         self.drawn.push(drawn::Drawn::Tiles(interface::MARBLE2));
         let tail = tick
@@ -2156,7 +2184,7 @@ impl Simulation for Arena {
         }
         let shown = self.show(story::Show::Intro, tick);
         self.story = Some(shown);
-        self.main_menu_first();
+        self.main_menu_first(tick);
         self.music_driver.finish();
     }
 
@@ -2319,9 +2347,12 @@ impl Arena {
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         // +0A2CE: view_clip (+0A5D1): the clip kept (DS:BA58), the view's made the clip.
         self.view_clip();
-        // The weapon's picture is the pass's own (`+03B8E` in the command keys): one that stops before them (a quest
+        // What the command keys draw over the view is the pass's own (the weapon, `+03B8E`, the keys carried, `+04D2F`,
+        // the cell's message, `+00550`, the status line's text, `+00511`): one that stops before them (a quest
         // dungeon's way out in move_player, `+04563`) draws none.
         (self.weapon.drawn, self.weapon.hand_drawn) = (None, None);
+        self.keys_drawn.clear();
+        (self.message_shown, self.status_shown) = (false, None);
         (self.exit_closed, self.exit_from_bar) = (false, false);
         // A pass's sounds from here: those started before it in the tick (a house's lock opened before its level is
         // entered) are still sounded.
@@ -3297,9 +3328,10 @@ impl Arena {
         }
         self.modal = Modal::World;
         if !std::mem::take(&mut self.loaded) {
-            self.main_menu_round();
+            self.main_menu_round(tick);
             return;
         }
+        self.place_frames = places::LOADED_FRAMES.to_vec();
         self.level_entered(tick);
         // +0A261: +0A606, the kept clip (the view's, savegame_read's view_clip kept it) back over the screen's the
         // interface's drawing left.
@@ -6104,7 +6136,7 @@ impl Screen {
             floor: &scene.floor,
             floor_limit: level.floor_limit,
             page: pages.first().map_or(&[][..], Vec::as_slice),
-            ceiling: textures.ceiling,
+            ceiling: level.ceiling_texture.wrapping_sub(inf::PAGE_FRAME) << 4,
             sky: sky.as_deref(),
             sky_objects,
             tables: &self.plane_tables,
@@ -6197,11 +6229,12 @@ impl Screen {
             walk.floor();
             planes.floor_rows(walk.painter.buffer);
         }
-        if !textures.ceiling_drawn {
+        let noon = scene.view_noon.or((level.noon_light != 0).then_some(planes.ceiling_fill));
+        if let Some(colour) = noon {
             // +0A33E: with a noon light (DS:CB5C, the INF's *CEILING), DS:CD1A's task again in place of the ceiling's
             // half, indoors too: always fogged (`+23441`), the rows above the horizon filled (`+2347C`) with the colour
             // its fog left (on the level's first pass `+2352F` sets it after the floor's half was drawn).
-            planes.fogged_rows(walk.painter.buffer, scene.view_noon.unwrap_or(planes.ceiling_fill));
+            planes.fogged_rows(walk.painter.buffer, colour);
         } else if world & 0x44 == 0 {
             planes.ceiling_half(walk.painter.buffer);
         }
@@ -6335,39 +6368,7 @@ impl Screen {
         {
             self.drawn(&drawn::Drawn::Darkened, frame);
         }
-        self.keys
-            .get_or_insert_with(interface::KeyPictures::load)
-            .draw(&mut self.buffer, scene.keys);
-        if let Some(m) = scene.message {
-            let texts = texts::level_memory(level);
-            let menu = self.menu.get_or_insert_with(interface::Menu::load);
-            let top = rect(3).wrapping_sub(m.height);
-            interface::message(
-                &mut self.buffer,
-                menu.font(),
-                &texts,
-                m.text.wrapping_sub(level.texts_offset),
-                top,
-            );
-        }
-        // The status line's text (+00511): in DS:102C's font, centred on x A0h at row 14h in 70h, then a column
-        // right in 9Fh. Its text is the program's; one the pass formatted (DS:7979) isn't ported.
-        if let Some(at) = scene.status {
-            {
-                let bytes = if at == scene.status_own.0 {
-                    scene.status_own.1.as_slice()
-                } else {
-                    rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80)
-                };
-                let text = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
-                let menu = self.menu.get_or_insert_with(interface::Menu::load);
-                menu.font()
-                    .centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
-                menu.font()
-                    .centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
-                self.text_colour = Some(0x9F);
-            }
-        }
+        self.over_view(scene);
         // The hotkeys' status (S, `key_s_action`): its box into the buffer and the buffer copied; the pass waits in it
         // and goes on.
         if let Some(text) = &scene.status_box {
@@ -7693,11 +7694,54 @@ impl Screen {
                 if scene.modal != Modal::World || scene.after_exit {
                     self.weapon_drawn(scene);
                 }
+                if scene.after_exit {
+                    self.over_view(scene);
+                }
                 let compass = self.compass.get_or_insert_with(interface::Compass::load);
                 compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
             } else if !(scene.after_exit && matches!(d, drawn::Drawn::BarPointer(..))) {
                 // The zones' pointer after the screen's read back: `bar_pointer`'s.
                 self.drawn(d, frame);
+            }
+        }
+    }
+
+    /// What the command keys draw over the view after the weapon, before the hotkeys: the keys carried (`+04D2F`), the
+    /// cell's message (`+00550`), the status line's text (`+00511`).
+    fn over_view(&mut self, scene: &Scene) {
+        let level = scene.level;
+        let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
+        self.keys
+            .get_or_insert_with(interface::KeyPictures::load)
+            .draw(&mut self.buffer, scene.keys);
+        if let Some(m) = scene.message {
+            let texts = texts::level_memory(level);
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            let top = rect(3).wrapping_sub(m.height);
+            interface::message(
+                &mut self.buffer,
+                menu.font(),
+                &texts,
+                m.text.wrapping_sub(level.texts_offset),
+                top,
+            );
+        }
+        // The status line's text (+00511): in DS:102C's font, centred on x A0h at row 14h in 70h, then a column
+        // right in 9Fh. Its text is the program's; one the pass formatted (DS:7979) isn't ported.
+        if let Some(at) = scene.status {
+            {
+                let bytes = if at == scene.status_own.0 {
+                    scene.status_own.1.as_slice()
+                } else {
+                    rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80)
+                };
+                let text = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
+                let menu = self.menu.get_or_insert_with(interface::Menu::load);
+                menu.font()
+                    .centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
+                menu.font()
+                    .centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
+                self.text_colour = Some(0x9F);
             }
         }
     }

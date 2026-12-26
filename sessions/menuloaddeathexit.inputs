@@ -1,0 +1,6 @@
+# From mainload's tick 29 (a game loaded from the main menu, in its world), a scenario: the player's personality 0, so the
+# next minute's check kills (+26B14): the death's cinematic, the intro (its title, its story's scroll skipped by keys), the
+# main menu again; its Exit (0-320 x 128-199; driver x doubled).
+129000:{enter} {enter} {enter}
+136000:{esc}
+141000:{click 320 160}

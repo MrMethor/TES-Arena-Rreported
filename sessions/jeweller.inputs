@@ -1,0 +1,9 @@
+# As talkflat: the person two cells ahead clicked, W, the answer clicked away, W again, clicked away, then Esc.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:w
+645000:{click 320 90}
+647000:w
+650000:{click 320 90}
+652000:{keydown esc}
+652300:{keyup esc}

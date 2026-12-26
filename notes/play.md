@@ -29,9 +29,10 @@ target/release/arena.exe play --start .rrc/start/cell-0
   the attributes' arrows 20, the lists' rounds 2) hold the next tick back as long, and a held button keeps polling,
   so a click on the arrows is a point and holding repeats as in the original; the host's cursor is kept on the
   driver's pointer and no click between frames is lost (D145).
-- A held key doesn't repeat, in the port's window as in Clockwork's. The arrows, Shift, Ctrl and Alt queue no character (0 in
-  the key table, +46344), so a walk never fills the key ring; a PC keyboard's repeat would show only in the text editor
-  (Backspace) and where a held Enter, Space or Esc goes on to the next box. Not tested on the original yet.
+- A held key repeats in the port's window as a PC's keyboard has it (Rrecreate D297): after 500 ms, 10.9 times a second.
+  The original's handler (`+071BC`) queues each of those presses (session `heldkey`: a letter and Backspace held in a
+  note on the automap, M and Enter). The arrows, Shift, Ctrl and Alt queue no character (0 in the key table, +46344), so
+  a walk never fills the key ring. Clockwork's window sends a key once.
 - The joystick isn't read (`unported`: +11B29, +2F501).
 
 ## Play-testing (Rrecreate D124)

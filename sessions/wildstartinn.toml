@@ -1,0 +1,29 @@
+description = "In the wilderness loaded in the start dungeon (wildstart), an inn entered and left: the game goes on elsewhere than in the wilderness (quirk load_place_end_by_caller)"
+inputs = "wildstartinn.inputs"
+seconds = 1100.0
+
+[from]
+session = "wildstart"
+tick = 291
+cycle = 8317903992
+
+[trace]
+hash = "a1458850c1e4f5d5b4f871c8d4edfa2658bfb73dc15225e955f4f99fe8c364d1"
+run = "aa0a6d8e4d3a78f4c42d83f62cc604894287db457f4308367dc1157b5e1ccfdb"
+ticks = 256
+clockwork = "0.1.0"
+memory = "0fc9d57a610550a619218666b06a89887363e9587028adea86abfa410c532629"
+identity = "8562415100112640da052163acfab260a808f671214d3634717f7b3b6273b765"
+
+[[edit]]
+tick = 2
+at = "MEM+76D6C"
+type = "u16"
+note = "a scenario: the cell (70, 63), before the player, an inn's wall (0B0Bh)"
+value = 2827
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing it"
+value = 0

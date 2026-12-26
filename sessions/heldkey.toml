@@ -1,0 +1,16 @@
+description = "keys held as a PC's keyboard repeats them: M into the automap, a letter and Backspace in a note, Enter past its end"
+inputs = "heldkey.inputs"
+seconds = 481.0
+
+[from]
+session = "cell"
+tick = 750
+cycle = 3717394297
+
+[trace]
+hash = "4588eb34900990a5c6b3d6a797f93c288df665a1f633e1444f39676a7a442251"
+run = "b8641045304a3f4ed441c80acdce197a239a51b94893c7eead7ff56bf3404552"
+ticks = 46
+clockwork = "0.1.0"
+memory = "987ec3cfdbf596a47ff96bfbda1a21374b9fc8ce800dfb6d88535b4aa1d5df11"
+identity = "46d1acde46f01438353b9ca66e61d18fd992c680baf27bc95557645eae829a3b"

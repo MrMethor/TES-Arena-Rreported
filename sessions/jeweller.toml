@@ -1,0 +1,62 @@
+description = "A town's jeweller standing asked Who are you?, with a job done elsewhere before: his answer names one of the town's stores, drawn (+2E037)"
+inputs = "jeweller.inputs"
+seconds = 653.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "991ed42d6f46943be744d6e1fdc00460128e624b9b755db7bb26a51ecf7457f4"
+run = "f446b256d224c25aaa95f32030a1b88f2014b8606c1e0942ba21c6408d1ae51b"
+ticks = 48
+clockwork = "0.1.0"
+memory = "eee7c8fac204087c6cfb8c29aaaa70a68078babf9d8540d557e11b3f9097f7b8"
+identity = "b6efb8793215abbb011fa19e8199eb44794f6b6ec632572ef54f5cf3672cdaee"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "MEM+6D7F0"
+type = "u16"
+note = "a scenario: the village's map (level_map_segment 6D5Eh) at (8, 2), two cells ahead in the street, the INF's item 17 (firemn.dfa, flat 1: 8001h), as the village's own at (12, 45)"
+value = 32769
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+48345"
+type = "u8"
+note = "a scenario: the fire-eater's flat none of the town's people"
+value = 254
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+4834A"
+type = "u8"
+note = "a scenario: its flat the jeweller's (DS:84E4's kind 6)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "job_done_kept"
+note = "a scenario: a job done elsewhere kept before (DS:8A56 1)"
+value = 1
+
+[[edit]]
+tick = 49
+at = "random_seed"
+type = "u32"
+note = "a scenario: the seed by which the jeweller's answer is the one that names a store"
+value = 1015555

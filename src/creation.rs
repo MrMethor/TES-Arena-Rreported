@@ -290,6 +290,8 @@ impl Arena {
             items: vec![Item::default(); ITEMS],
             ..Creature::default()
         };
+        // DS:050B, the spells known, in the player's record's 41Eh bytes too.
+        self.spells.known.fill(0);
         for range in CLEARED {
             for at in range {
                 self.saved.set_engine_byte(at, 0);
@@ -467,6 +469,12 @@ impl Arena {
                     None => {}
                     // +1421B: 0 (Yes), the home (+15428 with the record's +8); else the prompt again.
                     Some(Some(0)) => {
+                        // The location's kind and province are the game before's: one left in a dungeon has the home
+                        // made as a dungeon's, one in the Imperial City as that city (quirk
+                        // `new_game_home_from_last_game`); fixed, it is the race's.
+                        if !rrc_runtime::keeps("new_game_home_from_last_game") {
+                            (self.location.kind, self.location.province) = (0, 0);
+                        }
                         self.set_location(u16::from(self.saved.engine_byte(HOME)));
                         // +13E8F: the story; +13E97: the palette black (+16EF6), the figure (+12ECF), the attributes.
                         self.race_story(tick);
@@ -529,6 +537,9 @@ impl Arena {
                     }
                     // Else (+143D7) rolled again.
                     Some(_) => {
+                        // The box taken off held while the page and the figure are read again (menuloadnew's tick 97:
+                        // 62 refreshes; Rrecreate D269).
+                        self.drawn.push(Drawn::Held);
                         self.roll_attributes(tick);
                         self.attributes_screen();
                     }
@@ -566,9 +577,10 @@ impl Arena {
         self.creation = Creation::ClassList;
         let program = rrc_runtime::original::program();
         let picture = crate::texts::name(program.bytes(START_PICTURE, 13));
-        // +13FB8: the pointer off, the picture into the buffer (+17619 with 0), the buffer copied.
+        // +13FB8: the pointer off, the picture into the buffer (+17619 with 0), the buffer copied: held while the
+        // list's own picture is read (menuloadnew's tick 60: 47 refreshes; Rrecreate D269).
         self.drawn
-            .extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied]);
+            .extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied, Drawn::Held]);
         self.buttons.flags = 0;
         // +17074 with kind 6: the buffer kept; `popup2.img` (DS:4F56, +056C8 with 14h: no palette); the title
         // (DS:3F56) centred on (A0h, 20h) in DS:102A's font (the creation's `font_c.dat`, DS:3EF2) in colour 1; the

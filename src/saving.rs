@@ -767,8 +767,7 @@ impl Arena {
         self.quest_states_read();
         // +26480: from the main menu (`player_state` & 4 as the read found it), `+26509` makes DS:BA7A, where world_loop
         // returns when it ends (`+0A264`), the loop over places' part for the place's kind (0D89h a town, 0DBFh the
-        // wilderness, 0E32h a quest's dungeon, 0EBBh a dungeon, else 0E7Dh): the port's loop over places goes on by
-        // `location_kind` however world_loop was entered.
+        // wilderness, 0E32h a quest's dungeon, 0EBBh a dungeon, else 0E7Dh): `places::LOADED_FRAMES`, as the load screen closes.
         // +2648B: outdoors `player_state` & F7FFh; else the task lists, the start dungeon's (`+00B4F`, with
         // `options` & 1 or `player_state` & 80h) or a dungeon's (`+00B15`).
         if self.flags.world & 4 != 0 {

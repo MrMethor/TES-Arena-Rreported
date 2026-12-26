@@ -112,13 +112,7 @@ impl Arena {
         let mut arrived = false;
         loop {
             if !at_wait {
-                // +17652: the index 0; +17722: the key queue emptied (+0710E); unless & 4, the buttons let go
-                // (+17761).
-                self.buttons.index = 0;
-                crate::editor::empty_key_queue(tick);
-                if self.buttons.flags & NO_RELEASE == 0 {
-                    self.buttons_let_go(tick);
-                }
+                self.round_begun(tick);
                 at_wait = true;
                 arrived = true;
             }
@@ -170,6 +164,16 @@ impl Arena {
                 }
             }
             at_wait = false;
+        }
+    }
+
+    /// A round's start: `button_index` 0 (+17652), the key queue emptied (+17722: `+0710E`); unless DS:B7C4 & 4, the
+    /// buttons let go (`+17761`).
+    pub(crate) fn round_begun(&mut self, tick: &Tick) {
+        self.buttons.index = 0;
+        crate::editor::empty_key_queue(tick);
+        if self.buttons.flags & NO_RELEASE == 0 {
+            self.buttons_let_go(tick);
         }
     }
 

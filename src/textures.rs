@@ -8,7 +8,7 @@ use crate::texts::{game_file, name};
 
 /// A texture: 64 columns of 64 texels.
 const TEXTURE: usize = 0x1000;
-const PER_PAGE: usize = 15;
+pub const PER_PAGE: usize = 15;
 const PAGE: usize = 0x10000;
 /// The light tables' offset in a page (DS:BAF4), 256 bytes each.
 pub const TABLES: u16 = 0xF000;
@@ -17,57 +17,28 @@ const LIGHT_TABLES: u32 = 0x3D46D;
 const FOG_TABLES: u32 = 0x3D478;
 const LIGHT_TABLE_COUNT: usize = 13;
 
-/// What `+0EC03` reads in an INF's lines that the view draws with, in order (`+0F1DE`: blanks before a line
-/// and `#` comments skipped): a texture file, each line that isn't a section (`@`) or a keyword (`*`), its
-/// first word, but those of the `@FLATS`, `@SOUND` and `@TEXT` sections (to the next section; a section's
-/// 4th character tells it); `*CEILING` (+0EF7A), the next texture the ceiling's, and its numbers.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Line {
-    Texture(String),
-    Ceiling(Vec<u16>),
-}
-
-pub fn lines(inf: &[u8]) -> Vec<Line> {
-    let mut lines = Vec::new();
+/// The files of an INF's textures, in order, as `+0EC03` reads its lines (`+0F1DE`: blanks before a line and `#`
+/// comments skipped): each line that isn't a section (`@`) or a keyword (`*`), its first word, but those of the
+/// `@FLATS`, `@SOUND` and `@TEXT` sections (to the next section; a section's 4th character tells it).
+fn texture_files(inf: &[u8]) -> Vec<String> {
+    let mut files = Vec::new();
     let mut elsewhere = false;
     for line in inf.split(|&b| b == b'\r') {
         let start = line.iter().position(|&b| b > b' ').unwrap_or(line.len());
         let line = &line[start..];
         match line.first() {
-            None | Some(b'#') => {}
+            None | Some(b'#' | b'*') => {}
             Some(b'@') => {
                 elsewhere = matches!(line.get(3).map(|b| b & 0xDF), Some(b'A' | b'U' | b'X'))
             }
-            Some(b'*') if !elsewhere && line[1..].starts_with(b"CEILING") => {
-                let numbers = line[8..]
-                    .split(|&b| b <= b' ' || b == b',')
-                    .map_while(|w| std::str::from_utf8(w).ok().filter(|w| !w.starts_with('#')))
-                    .filter(|w| !w.is_empty())
-                    .map_while(|w| w.parse::<u16>().ok())
-                    .collect();
-                lines.push(Line::Ceiling(numbers));
-            }
-            Some(b'*') => {}
             Some(_) if !elsewhere => {
                 let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
-                lines.push(Line::Texture(name(&line[..end])));
+                files.push(name(&line[..end]));
             }
             Some(_) => {}
         }
     }
-    lines
-}
-
-/// The files of an INF's textures, in order.
-#[cfg(test)]
-fn texture_files(inf: &[u8]) -> Vec<String> {
-    lines(inf)
-        .into_iter()
-        .filter_map(|l| match l {
-            Line::Texture(file) => Some(file),
-            Line::Ceiling(_) => None,
-        })
-        .collect()
+    files
 }
 
 /// A texture as `+0B15B` turns it: the file's rows (64 bytes each) become columns.
@@ -93,17 +64,7 @@ pub fn pages(inf: &[u8], dark: u8, fog: bool) -> Textures {
     let tables = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     let mut textures = Vec::new();
     let mut buffer = vec![0u8; TEXTURE];
-    // DS:CB64 from +21EE0 (the frame's first texture) unless `*CEILING` names the next.
-    let (mut ceiling, mut ceiling_drawn) = (0, true);
-    for line in lines(inf) {
-        let file = match line {
-            Line::Texture(file) => file,
-            Line::Ceiling(numbers) => {
-                ceiling = ((textures.len() % PER_PAGE) * TEXTURE) as u16;
-                ceiling_drawn = numbers.get(2).is_none_or(|&n| n == 0);
-                continue;
-            }
-        };
+    for file in texture_files(inf) {
         let bytes = game_file(&file).unwrap_or_else(|e| panic!("a texture of the level: {e}"));
         for chunk in bytes.chunks(TEXTURE) {
             buffer[..chunk.len()].copy_from_slice(chunk);
@@ -139,20 +100,15 @@ pub fn pages(inf: &[u8], dark: u8, fog: bool) -> Textures {
         .collect();
     Textures {
         pages,
-        ceiling,
-        ceiling_drawn,
         flats: flats(inf),
         sprite_lights: sprite_lights(dark, fog),
     }
 }
 
-/// The level's textures in their pages, the ceiling's texture's offset in the page frame (DS:CB64), and
-/// whether the ceiling half is drawn (`*CEILING`'s third number zero: DS:CB5C clear); the flats.
+/// The level's textures in their pages; the flats.
 #[derive(Clone)]
 pub struct Textures {
     pub pages: Vec<Vec<u8>>,
-    pub ceiling: u16,
-    pub ceiling_drawn: bool,
     /// The flats' pictures, and the tables they are lit through.
     pub flats: Vec<Flat>,
     pub sprite_lights: Vec<u8>,
@@ -341,14 +297,7 @@ mod tests {
     fn an_inf_s_textures_are_its_floors_and_walls() {
         let inf = b"@FLOORS\r\n*BOXCAP 0\r\nfloor.set #2\r\n\r\n  # a comment\r\n@WALLS\r\nwall.img\r\n@FLATS\r\n*ITEM 1\r\nflat.img\r\n@SOUND\r\nx.voc\r\n@WALLS\r\nlast.set\r\n";
         assert_eq!(texture_files(inf), ["floor.set", "wall.img", "last.set"]);
-        let ceiling = b"@WALLS\r\n*CEILING 120, 3 1\r\nc.img\r\n";
-        assert_eq!(
-            lines(ceiling),
-            [
-                Line::Ceiling(vec![120, 3, 1]),
-                Line::Texture("c.img".into())
-            ]
-        );
+        assert_eq!(texture_files(b"@WALLS\r\n*CEILING 120, 3 1\r\nc.img\r\n"), ["c.img"]);
     }
 
     #[test]

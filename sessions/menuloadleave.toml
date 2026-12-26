@@ -1,0 +1,42 @@
+description = "from mainload's tick 29 (a game loaded from the main menu), a scenario: the player at the dungeon's way up, a journey to Chasetown: the first place left, its end skipped (quirk menu_load_place_end_skipped), the town entered"
+inputs = "menuloadleave.inputs"
+seconds = 136.0
+
+[from]
+session = "mainload"
+tick = 29
+cycle = 591460545
+
+[trace]
+hash = "d2b058085dc3734b31cd9c00afc93a9ce5928ff566b011de3e4c4a4e243ea404"
+run = "18134e874fca5b6826502f28e7274637103838bb1921661ec531d493f4ee0aa1"
+ticks = 108
+clockwork = "0.1.0"
+memory = "20c7520f16c5bd5076f96783f4566652dbc4624dad630131de8173bc6ecab97b"
+identity = "34a58924413fcdeed0090b63dc15ac21ac62c9a5f615467de9167e0d9811b46e"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way up (39, 1)"
+
+[edit.value]
+x = 5056
+y = 320
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way up (39, 1)"
+
+[edit.value]
+x = 5056
+y = 320
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -y"
+value = 256

@@ -1,0 +1,23 @@
+description = "from mainload's tick 29 (a game loaded from the main menu), a scenario: the player's personality 0: the next minute's check kills; the death's cinematic, the intro, the main menu again and its New game"
+inputs = "menuloaddeath.inputs"
+seconds = 160.0
+
+[from]
+session = "mainload"
+tick = 29
+cycle = 591460545
+
+[trace]
+hash = "dc781d3e9d68ddafd23ee7f2c4bca51111b4dc8adef6d84d5a65732db1f28a79"
+run = "aa34a99e678b93fc4121ca16441ee0217606999a14fb9c36798185f1f6c7ff33"
+ticks = 19
+clockwork = "0.1.0"
+memory = "ff1700e1b77179cc0c7e6742c3741df34447622e71409a3792c811e4d768ac16"
+identity = "4ba81f0bc37d59cef647c76735767bab020a4b155ef187477a3bec77efdc0617"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD3"
+type = "u8"
+note = "a scenario: the player's personality (player_record +2Fh) 0"
+value = 0

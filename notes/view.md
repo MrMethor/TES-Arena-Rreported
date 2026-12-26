@@ -220,8 +220,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   ((end - start) / ((right - left) >> 4)), 32 bytes a row, a row's last end its next's start. `+0D78C`
   (lit): u, v in 16.16 (halved units, from the camera's halved place), stepped two pixels a texel; the
   floor: the cell under it (FLOR's high byte the texture's segment in the page frame, E0h the first) or
-  nothing at or past `floor_limit` (the background shows); the ceiling: DS:CB64's texture (the INF's
-  `*CEILING`'s next texture, else +21EE0's, the frame's first), a stretch at the 13th level at both ends (or
+  nothing at or past `floor_limit` (the background shows); the ceiling: DS:CB64's texture (`ceiling_texture`: the INF's
+  `*CEILING`'s next texture; an INF without the line, 16 of the game's, leaves the last level's, at power-on the frame's
+  first, +21F34: quirk `ceiling_texture_kept_past_its_level`), a stretch at the 13th level at both ends (or
   with no step) filled with 70h and u moved on by DS:D754, which `floor_limit` loaded into DX spoils (drawn
   so; it changes nothing the game does, so no switch: Rrecreate D163). `*CEILING`'s first number is also the walls' height (`wall_height`, over 32).
 - The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not

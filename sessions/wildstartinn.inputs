@@ -1,0 +1,12 @@
+# From wildstart's end: an inn's wall put south of the player by an edit, clicked: the inn entered, its boxes
+# answered; then its door before the player clicked: out, elsewhere than the wilderness.
+1042000:{mouse 320 70 0}
+1043000:{click 320 70}
+1049000:{click 320 70}
+1052000:{keydown enter}
+1052300:{keyup enter}
+1056000:{keydown enter}
+1056300:{keyup enter}
+1064000:{mouse 320 70 0}
+1065000:{click 320 70}
+1085000:{mouse 320 71 0}

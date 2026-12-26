@@ -20,6 +20,8 @@ const DS: u32 = 0x3BA00;
 const BOX_HEIGHTS: u32 = DS + 0xCC04;
 /// A texture: 64 by 64.
 const TEXTURE: usize = 4096;
+/// The expanded memory's page frame (DS:9030).
+pub const PAGE_FRAME: u16 = 0xE000;
 /// `wild_inf`'s place (DS:3895), which DS:CB84 names as the wilderness is made again.
 const WILD_INF: u16 = 0x3895;
 /// The kinds of flat `*ITEM n` names (DS:C934..C994: `level_flat_kinds` the first 14, `level_creature_flats` from
@@ -213,6 +215,10 @@ impl Arena {
         if !rrc_runtime::keeps("noon_light_kept_past_its_level") {
             level.noon_light = 0;
         }
+        // So is DS:CB64, the ceiling's texture (quirk `ceiling_texture_kept_past_its_level`).
+        if !rrc_runtime::keeps("ceiling_texture_kept_past_its_level") {
+            level.ceiling_texture = PAGE_FRAME;
+        }
         // +0F366: the textures and flats the map uses, marked to be read again (the presentation's).
         level.flats.iter_mut().for_each(|b| *b = 0);
         level.exit_walls = vec![0xFF; 2];
@@ -303,9 +309,11 @@ fn keyword_line(text: &mut Text, level: &mut crate::Level, keyword: Keyword, tex
     let mut after = text.at;
     match keyword {
         // +0EF7A: the walls' height (above 20h, else 100), the platforms' heights in 256ths (from 20h), the light
-        // noon's and no ceiling drawn (a third number not 0, unless the second ended the line); the texture the
-        // ceiling's (the presentation's). Each number from the byte after the one that ended the one before.
+        // noon's and no ceiling drawn (a third number not 0, unless the second ended the line); the next texture the
+        // ceiling's (DS:A868, its place in its page). Each number from the byte after the one that ended the one before.
         Keyword::Ceiling => {
+            let place = usize::from(texture.wrapping_sub(1)) % crate::textures::PER_PAGE;
+            level.ceiling_texture = PAGE_FRAME + ((place * TEXTURE) >> 4) as u16;
             let height = text.next_number(&mut after);
             level.wall_height = if height <= 0x20 { 100 } else { height };
             text.at = after;
@@ -672,5 +680,15 @@ mod tests {
             (100, 0),
             "at most 20h: 100"
         );
+    }
+
+    #[test]
+    fn a_level_without_a_ceiling_line_keeps_the_last_s_texture() {
+        let mut arena = arena();
+        arena.level.ceiling_texture = PAGE_FRAME;
+        arena.inf_read(&inf(&["@WALLS", "a.img", "b.img", "*CEILING", "c.img"]));
+        assert_eq!(arena.level.ceiling_texture, 0xE200, "the third's");
+        arena.inf_read(&inf(&["@WALLS", "a.img"]));
+        assert_eq!(arena.level.ceiling_texture, 0xE200);
     }
 }

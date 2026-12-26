@@ -1,0 +1,55 @@
+# From mainload's end (a game loaded from the main menu): the game menu's NEW GAME, the main menu, a character made,
+# Ria's film skipped, the start dungeon (its player_flags as the loaded game left them).
+90000:{mouse 320 110 0}
+91000:{keydown esc}
+92500:{keyup esc}
+95200:{click 64 132}
+100200:{enter} {enter} {enter}
+106200:{esc}
+114200:s
+128200:{esc}
+132200:{esc}
+136200:{esc}
+140200:{esc}
+148200:{enter}
+152200:tester{enter}
+159200:{click 320 125}
+165200:{click 320 100}
+168200:{click 290 45}
+173200:{click 320 127}
+179200:{click 320 100}
+185200:{click 320 100}
+188200:{click 320 100}
+193200:{click 320 100}
+200200:{click 320 100}
+202200:{click 30 186}
+208200:{click 30 186}
+215200:{click 320 100}
+238200:{click 320 100}
+239700:{click 16 61}
+241200:{click 86 58}
+242200:{click 86 58}
+243200:{click 86 58}
+244200:{click 86 58}
+245200:{click 86 58}
+246200:{click 86 58}
+247200:{click 86 58}
+248200:{click 86 58}
+249200:{click 86 58}
+250200:{click 86 58}
+251200:{click 86 58}
+252200:{click 86 58}
+253200:{click 86 58}
+254200:{click 86 58}
+255200:{click 86 58}
+256200:{click 86 58}
+257200:{click 86 58}
+258200:{click 86 58}
+260700:{click 30 186}
+266200:{click 320 100}
+298200:{click 320 100}
+302200:{click 30 186}
+352200:{esc}
+358200:{esc}
+364200:{esc}
+383200:{click 570 130}

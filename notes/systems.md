@@ -645,6 +645,22 @@ deleted, the program's end). **The game menu's NEW GAME** (`+25A47`, session `ne
 next pass's top leaves the place (`+0A453`), the loop over places returns at the flag (`+00CDF`), start_game too, and
 the game's main clears it (`+010B0`) and runs the main menu with its intro, as after a death.
 
+**How a loaded place ends** (2026-12-26, `src/places.rs` `Caller`, `LOADED_FRAMES`; mapped as `place_frames`, the return
+addresses at SS:0BFA, and `menu_return`, 1094h under the main menu's load and 10AEh in a game begun new). What runs as a place
+is left is what called the pass: the loop over places (`+00CAD`), which goes on at `+00ED5` by DS:4BD0 (`town.entered`), or
+`start_game` for a new game's start dungeon (`+00C98`), which has no `+00ED5`. A load by the game menu leaves those calls as they
+were, so the first place left ends as the one the game was loaded in (quirk `load_place_end_by_caller`; `wildstartinn`, the
+start dungeon's load of a save in the wilderness, an inn entered and left into a town). A load from the main menu gives the loop's
+calls (`+26509`), past the end of `enter_level`, whose rest isn't run once (quirk `menu_load_place_end_skipped`; `menuloadleave`),
+and stays inside the menu, so its game's end goes back to the menu's round (quirk `menu_load_game_end_skipped`;
+`menuloaddeath`, `menuloaddeathexit`, and `menuloadnew` for NEW GAME).
+
+**What a new game leaves of the last** (`menuloadnew`, `wildstart`, `newgamesecond`): `+13DD8` clears 41Eh bytes of the record,
+the known spells in them, and not the location (DS:0A22), so the home made after the race (`+1421B`, `+15428`) is a dungeon's where
+the last game was in one, or the Imperial City's (quirk `new_game_home_from_last_game`): `+1544C` makes it of the world map's
+destination, none after a journey (`destination_name`, `destination_place`), and the province shown last (`province_shown`). The main
+menu's screen of buttons begins its first round by waiting for the button to be let go (`round_begun`).
+
 **Save files' floor:** the file holds the floor's cells without the page frame (`+0A665` writes with `-[9030h]` added,
 `+0A72E` adds it back). The port had this wrong both ways until 2026-11-08 and only agreed with itself.
 

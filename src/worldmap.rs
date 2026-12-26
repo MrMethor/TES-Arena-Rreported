@@ -69,6 +69,9 @@ pub struct Destination {
     pub latitude: u16,
 }
 
+/// The destination's name's length (DS:1929 to DS:193D).
+const NAME: usize = 0x14;
+
 /// The province map's Search (`+27314`) while it waits: its name's editor (`+17574`) or the province's places in a
 /// list (`+17070` kind 8: its own state, and `button_flags` as it opened).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -140,7 +143,7 @@ impl Arena {
     pub(crate) fn world_map(&mut self, tick: &Tick) {
         // +26F7A: the clip the screen (the presentation's); +08FC4: the buttons let go.
         let _ = self.release_buttons(tick, 0xFF);
-        self.destination_province = 0;
+        self.destination_cleared();
         self.world_map = Some(WorldMap {
             before: [self.location.id, self.location.kind, self.location.province],
             map: self.map.take(),
@@ -160,6 +163,13 @@ impl Arena {
         ]);
         self.open_regions(tick, WORLD);
         self.world_map_drawn();
+    }
+
+    /// `+27719`: the destination cleared.
+    fn destination_cleared(&mut self) {
+        self.destination_name = vec![0; NAME];
+        self.destination_province = 0;
+        self.destination_place = vec![0; 2];
     }
 
     /// The world map's picture (`+31A24`, DS:B7E4 0: the palette faded to black in 6 steps; its file, the picture and
@@ -437,7 +447,7 @@ impl Arena {
     /// the key queue emptied, the flags kept), `button_flags` | 2, the pointer off, and its screen of regions.
     pub(crate) fn province_opened(&mut self, tick: &Tick) {
         let province = self.buttons.index as u8;
-        self.province_loaded = province;
+        (self.province_loaded, self.province_shown) = (province, province);
         crate::editor::empty_key_queue(tick);
         self.buttons.flags &= !CLOSE;
         let kept = self.buttons.flags;
@@ -692,6 +702,11 @@ impl Arena {
         };
         let (x, y) = (place(0x14), place(0x16));
         let name = record[at..at + 0x14].to_vec();
+        self.destination_place = vec![x, y];
+        // +09CA0: to its NUL.
+        let end = name.iter().position(|&b| b == 0).map_or(name.len(), |n| n + 1);
+        self.destination_name.resize(NAME, 0);
+        self.destination_name[..end].copy_from_slice(&name[..end]);
         let (_, gy) = crate::location::world_place(self.games.slot, x, y, province);
         let latitude = gy.wrapping_sub(0x64).wrapping_neg().wrapping_add(0x200) & 0x1FF;
         let Some(w) = &mut self.world_map else { return false };
@@ -809,6 +824,7 @@ impl Arena {
         if let Some(w) = &mut self.world_map {
             w.province = destination.province;
         }
+        self.province_shown = destination.province;
         self.drawn.push(crate::drawn::Drawn::Darkened);
         self.player.state |= 0x20;
         let days = self.journey_days();
@@ -832,7 +848,7 @@ impl Arena {
             w.destination = Destination::default();
             w.picked = false;
         }
-        self.destination_province = 0;
+        self.destination_cleared();
         self.travel_end();
     }
 

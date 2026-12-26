@@ -1883,6 +1883,12 @@
       "type": "u8"
     },
     {
+      "field": "level.ceiling_texture",
+      "offset": 296292,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "view.faced",
       "offset": 296338,
       "size": 2,
@@ -1983,6 +1989,12 @@
       "offset": 248388,
       "size": 1,
       "type": "u8"
+    },
+    {
+      "field": "menu_return",
+      "offset": 308466,
+      "size": 2,
+      "type": "u16"
     },
     {
       "field": "level.top_texture",
@@ -2519,6 +2531,24 @@
       "type": "u8"
     },
     {
+      "field": "destination_name",
+      "offset": 250665,
+      "size": 20,
+      "type": "u8[20]"
+    },
+    {
+      "field": "destination_place",
+      "offset": 250686,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "province_shown",
+      "offset": 262625,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "province_loaded",
       "offset": 250654,
       "size": 1,
@@ -2613,6 +2643,12 @@
       "offset": 296087,
       "size": 158,
       "type": "u8[158]"
+    },
+    {
+      "field": "place_frames",
+      "offset": 308458,
+      "size": 8,
+      "type": "u16[4]"
     }
   ],
   "inputs": [

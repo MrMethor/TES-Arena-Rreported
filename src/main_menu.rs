@@ -86,7 +86,7 @@ impl Arena {
         if self.show_step(&mut live, tick) {
             // The next screen drawn at this tick, after the show's last steps (its fade to black).
             match live.show {
-                crate::story::Show::Intro => self.main_menu_first(),
+                crate::story::Show::Intro => self.main_menu_first(tick),
                 crate::story::Show::Story => self.after_story_scroll(tick),
             }
         } else {
@@ -97,19 +97,20 @@ impl Arena {
     /// `+010E2`, the main menu's round after a load screen cancelled: `pointer_drawn` & FFFEh, the screen's clip
     /// (`+09A9C`), the buffer cleared, then `menu.img` and the buttons as after the intro. `player_state` keeps the 4
     /// `+0119D` set until a round's choice (+01167 for a new game, +0119D again for a load).
-    pub(crate) fn main_menu_round(&mut self) {
+    pub(crate) fn main_menu_round(&mut self, tick: &Tick) {
         self.drawn.push(crate::drawn::Drawn::PointerForgotten);
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
-        self.main_menu_first();
+        self.main_menu_first(tick);
     }
 
     /// `+010C9`'s round after the intro: the free disk's check (`+16E14`: under 5 MB a message, not ported), then
-    /// the main menu's screen of buttons, its first round to its poll: `button_index` 0.
-    pub(crate) fn main_menu_first(&mut self) {
+    /// the main menu's screen of buttons, its first round to its poll: `button_index` 0, the key queue emptied, the
+    /// button that chose NEW GAME (or ended the intro) let go.
+    pub(crate) fn main_menu_first(&mut self, tick: &Tick) {
         self.stage = Stage::MainMenu;
         self.drawn.push(crate::drawn::Drawn::MainMenu);
         self.enter(crate::buttons::Screen::MainMenu);
-        self.buttons.index = 0;
+        self.round_begun(tick);
     }
 
     /// `+01388`: the song let go, the palette black (+16EF2, the presentation's); then `+13DD8`, the character made.

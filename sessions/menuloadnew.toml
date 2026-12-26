@@ -1,0 +1,16 @@
+description = "In a game loaded from the main menu, the game menu's NEW GAME, a character made and the start dungeon"
+inputs = "menuloadnew.inputs"
+seconds = 400.0
+
+[from]
+session = "mainload"
+tick = 29
+cycle = 591460545
+
+[trace]
+hash = "34c55ee61e94ebc64507667739d560c1e805b844b8fafd445250d1a1efcf83e6"
+run = "28d05531c7ed0db5e8a35b91dfe2c5281caffef59a4db56c0ba7018f767ad60e"
+ticks = 301
+clockwork = "0.1.0"
+memory = "7f411927264a1b0876aa422eeedf94383ff26fb2f0c1dfc92a38838db77f830d"
+identity = "1c62337a1b76e3ec81c5c9b692f4bd2b803af9348afc943f8ee1d8c88b6a44eb"

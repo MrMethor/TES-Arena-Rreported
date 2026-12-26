@@ -145,7 +145,7 @@ impl crate::Arena {
     /// unless the main quest has its nine pieces (DS:0F77 9), `+1ED99`'s cinematic: without a piece `vision.flc`
     /// (DS:8085) with template 57Ah, DS:9288 2Fh, with one `jagar.flc` (DS:8090) with 57Bh, F5h, each with
     /// `vision.xmi` (DS:809A, DS:80A5), `cinematic_song_kept` 0 and DS:A902 | 200h & FEFFh (it goes round). Then
-    /// back in the game's main, its main menu again (`main_menu_again`).
+    /// the main menu again (`game_over`).
     pub(crate) fn death_cinematic(&mut self, tick: &rrc_runtime::Tick) {
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
         let pieces = self.quest_byte(0x0F77);
@@ -161,7 +161,21 @@ impl crate::Arena {
                 return;
             }
         }
-        self.main_menu_again(tick);
+        self.game_over(tick);
+    }
+
+    /// The loop over places' return (`+00D43`), the player dead or the game ended by the game menu's NEW GAME. A game
+    /// begun new comes back to the game's main (`+010AE`: `main_menu_again`); one loaded from the main menu runs within
+    /// it and comes back to `+011A7`, no carry: the menu's round again from `+010E2`, no intro, no song, `player_flags`
+    /// left as they are.
+    pub(crate) fn game_over(&mut self, tick: &rrc_runtime::Tick) {
+        if self.menu_return != crate::FROM_MENU || !rrc_runtime::keeps("menu_load_game_end_skipped") {
+            return self.main_menu_again(tick);
+        }
+        if !crate::story::recorded(tick) && tick.sync == "play" {
+            self.drawn.push(crate::drawn::Drawn::Stops);
+        }
+        self.main_menu_round(tick);
     }
 
     /// The game's main as `start_game` returns with the player dead (`+010A3`): `player_flags` & 7FFFh (`+010B0`),
@@ -170,6 +184,7 @@ impl crate::Arena {
     /// the main menu's screen of buttons.
     pub(crate) fn main_menu_again(&mut self, tick: &rrc_runtime::Tick) {
         self.player.flags &= 0x7FFF;
+        self.menu_return = crate::FROM_MENU;
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
         self.music_driver.stop_song(tick);
         self.music_driver.start_song(&crate::music::name_at(crate::INTRO_SONG), self.settings.music_volume);
@@ -183,6 +198,6 @@ impl crate::Arena {
         }
         let shown = self.show(crate::story::Show::Intro, tick);
         self.story = Some(shown);
-        self.main_menu_first();
+        self.main_menu_first(tick);
     }
 }

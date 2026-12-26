@@ -347,6 +347,7 @@ impl Arena {
         let (number, x, y, buffer) = self.dungeon_named(province, &name);
         self.codes_kept.dungeon_name = buffer.clone();
         self.codes_kept.seeds = (x, y);
+        self.destination_place = vec![x, y];
         let (days, _, _) = self.journey_to(x, y, self.destination_province);
         // +1AB35: the kind `+27B7A` leaves SI on, the name's fifth and sixth bytes (quirk
         // `job_offer_days_kind_from_name`).
@@ -1098,6 +1099,7 @@ impl Arena {
         let index = if rrc_runtime::keeps("job_journey_place_low_bits") { place & 0x0F } else { place & 0x1F };
         let (x, y) = crate::location::place_of(self.games.slot, place >> 5, index);
         self.destination_province = self.location.province;
+        self.destination_place = vec![x, y];
         let (days, _, _) = self.journey_to(x, y, self.destination_province);
         let days = if twice { days.wrapping_add(days) } else { days };
         let days = days.wrapping_add(u16::from(self.player.record.level) + 1);

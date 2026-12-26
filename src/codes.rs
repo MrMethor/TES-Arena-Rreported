@@ -168,6 +168,14 @@ fn temple_name(dl: u8, dh: u8) -> Vec<u8> {
     out
 }
 
+/// `%en` read outside an equipment store: `+2DFFC` pushes DS and pops it in one alone, so its return takes DX's push below
+/// as its address and never comes back (quirk `store_name_stack_kept`; the port says so and goes on); fixed, it does.
+fn store_named_outside() {
+    if rrc_runtime::keeps("store_name_stack_kept") {
+        unported("a store's name outside a store: the original's return goes astray (store_name_stack_kept)");
+    }
+}
+
 /// A store's name (`%en`'s, `+1FF66`'s): its first part (3276:3F71's `dl`-th), a space, its second (403E's `dh`-th).
 pub(crate) fn store_name(dl: u8, dh: u8) -> Vec<u8> {
     let mut out = nth(STORE_FIRST, usize::from(dl));
@@ -723,7 +731,9 @@ impl Arena {
             // %qt: the job's kind's word.
             0x2E1E7 => nth(JOB_KINDS, usize::from((word(job?, 4) & 0xE00) >> 9)),
             // %en: a store's name: in an equipment store (DS:0D48 6) its door's entry in the town's list (DS:8A52
-            // and 8A54 the entry's cell's bytes), else the job's (+12h); its two parts (3276:3F71, 403E).
+            // and 8A54 the entry's cell's bytes), else with DS:8A56 1 (a talk's) one of them drawn, else the job's (+12h);
+            // its two parts (3276:3F71, 403E). Outside a store the original doesn't come back from it (quirk
+            // `store_name_stack_kept`).
             // The entry's cell is written with DS the lists' segment (`lds si,[1008h]`, +2E00E): two words 8A52h past
             // it (quirk `store_name_cell_written_far`; fixed, DS:8A52 and 8A54).
             0x2DFFC => {
@@ -738,9 +748,13 @@ impl Arena {
                     }
                     (e[2], e[3])
                 } else if done_kept == 1 {
-                    unported("%en outside a store with DS:8A56 1: a store of the town's drawn (ACD.EXE+2E037)");
-                    return None;
+                    store_named_outside();
+                    // +2E037: one of the town's drawn.
+                    let n = usize::from(self.random.range(0, self.town.lists.store_count));
+                    let e = self.town.lists.stores.get(n).copied().unwrap_or_default();
+                    (e[2], e[3])
                 } else {
+                    store_named_outside();
                     let job = job?;
                     (byte(job, 0x12), byte(job, 0x13))
                 };
@@ -749,7 +763,7 @@ impl Arena {
             // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (the artifact's contact's); in the wilderness or inside with
             // `player_state` & 4000h drawn on the place's seed (`wild_name_seed`); inside (location_kind 4) the door's
             // entry in the town's taverns (`+157F1`); outside, with DS:8A56 1 (a talk's) one of them drawn, with it 0
-            // (as `+1A9F9` sets it) and DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
+            // (as `+1A9F9` sets it) and DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's. Its colour and
             // its noun, on the water's by the location (DS:47E2's 3Bh ids; the Imperial province's inland).
             0x2E36F => {
                 let state = self.saved.engine_byte(0x0AB2);
@@ -773,8 +787,7 @@ impl Arena {
                     let e = self.town.lists.taverns.get(n).copied().unwrap_or_default();
                     ((e[2], e[3]), self.location.id)
                 } else if state != 0xFF {
-                    unported("a tavern's name outside a tavern but a job's (ACD.EXE+2E402, +2E429)");
-                    return None;
+                    ((self.saved.engine_byte(0x0FE0), self.saved.engine_byte(0x0FE1)), self.location.id)
                 } else {
                     let job = job?;
                     ((byte(job, 0x12), byte(job, 0x13)), byte(job, 0x24))

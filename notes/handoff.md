@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-26, what no session reached near a load and a new game**: a game loaded from the main menu, from the start dungeon, and
+  a new game begun after another (`notes/systems.md`, "How a loaded place ends"). Six bugs of the original found, each with its
+  switch shown (`store_name_stack_kept`, `menu_load_place_end_skipped`, `menu_load_game_end_skipped`, `load_place_end_by_caller`,
+  `ceiling_texture_kept_past_its_level`, `new_game_home_from_last_game`), and the port's own faults there mended: a new
+  character's known spells, the button held as the main menu opens, the background held between two boxes of the creation. A
+  key held in the window repeats as a PC's (Rrecreate D297; `heldkey`). `rrc suspects --stack` finds what leaves the stack
+  uneven without a run (D298): run it again if the analysis changes.
 - **2026-12-26, the switches no session had shown** (31 at the start, none left), by scenarios: a session like one there is, a
   few values edited, compared with the bug kept, then `--fix`. New in the register: `load_citizens_over_guards` (a save
   loaded by day with an enemy awake: the citizens' pictures read over its own; `notes/systems.md`). Out of it:

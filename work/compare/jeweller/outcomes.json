@@ -1,0 +1,20 @@
+{
+  "transplant-all": {
+    "recorded": "991ed42d6f46943be744d6e1fdc00460128e624b9b755db7bb26a51ecf7457f4",
+    "from": 1,
+    "first": 1,
+    "last": 48,
+    "matched": 48,
+    "ticks": 48,
+    "fed": [],
+    "differs": null,
+    "fields_only": false,
+    "drew": true,
+    "unsounded": [],
+    "port": "9d508fbdcda0299c2d13db81f0638089ddafaeb467e8ddaed5435fe90979e522",
+    "by": "comparison",
+    "astray": [
+      "store_name_stack_kept"
+    ]
+  }
+}

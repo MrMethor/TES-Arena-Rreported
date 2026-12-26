@@ -1,0 +1,60 @@
+# From savewild's end (the wilderness saved into slot 3), as newgamesecond does from the first dungeon: the game menu's
+# NEW GAME, a character made, Ria's film skipped, the start dungeon again; there the game menu, LOAD GAME, the third slot:
+# the wilderness's game goes on within the start dungeon's call (+00C95: quirk load_place_end_by_caller).
+715800:{mouse 320 110 0}
+718000:{keydown esc}
+718300:{keyup esc}
+721000:{click 64 132}
+726000:{enter} {enter} {enter}
+732000:{esc}
+740000:s
+754000:{esc}
+758000:{esc}
+762000:{esc}
+766000:{esc}
+774000:{enter}
+778000:tester{enter}
+785000:{click 320 125}
+791000:{click 320 100}
+794000:{click 290 45}
+799000:{click 320 127}
+805000:{click 320 100}
+811000:{click 320 100}
+814000:{click 320 100}
+819000:{click 320 100}
+826000:{click 320 100}
+828000:{click 30 186}
+834000:{click 30 186}
+841000:{click 320 100}
+864000:{click 320 100}
+865500:{click 16 61}
+867000:{click 86 58}
+868000:{click 86 58}
+869000:{click 86 58}
+870000:{click 86 58}
+871000:{click 86 58}
+872000:{click 86 58}
+873000:{click 86 58}
+874000:{click 86 58}
+875000:{click 86 58}
+876000:{click 86 58}
+877000:{click 86 58}
+878000:{click 86 58}
+879000:{click 86 58}
+880000:{click 86 58}
+881000:{click 86 58}
+882000:{click 86 58}
+883000:{click 86 58}
+884000:{click 86 58}
+886500:{click 30 186}
+892000:{click 320 100}
+924000:{click 320 100}
+928000:{click 30 186}
+978000:{esc}
+984000:{esc}
+990000:{esc}
+1009000:{click 570 130}
+1020000:{keydown esc}
+1020300:{keyup esc}
+1023000:{click 192 132}
+1025000:{click 320 34}

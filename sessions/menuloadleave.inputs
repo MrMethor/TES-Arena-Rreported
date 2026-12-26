@@ -1,0 +1,13 @@
+# From mainload's tick 29 (a game loaded from the main menu, in slot 0's dungeon, one of the main quest's), a scenario: the
+# player a cell south of level 0's way up (39, 1), facing it: walk into it, the world map (+04563): Hammerfell's region,
+# Chasetown clicked, its days and arrival answered, Travel. The dungeon left with its end skipped (+0A264, +00EBB: quirk
+# menu_load_place_end_skipped), then the town made and entered, its arrival's texts answered, and a walk there.
+75500:{hold up 1500}
+90000:{click 194 80}
+94000:{mouse 130 110 0}
+95000:{click 130 110}
+98000:{click 206 120}
+101000:{click 124 181}
+112000:{click 320 100}
+122000:{click 320 100}
+128000:{hold up 1500}

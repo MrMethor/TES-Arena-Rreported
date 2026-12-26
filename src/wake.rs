@@ -712,15 +712,18 @@ impl Waking<'_> {
                     if !rrc_runtime::keeps("free_cell_past_the_map") {
                         continue;
                     }
-                    let Some(wall) = past_map_word(self.inputs, "past_map_wall", key) else {
-                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                    // Played alone: the floor's block follows the map's (their segments 801h apart in every session).
+                    let below = || self.floor.get(usize::from(key.wrapping_sub(0x8010) >> 1)).copied();
+                    let given = past_map_word(self.inputs, "past_map_wall", key);
+                    let Some(wall) = given.or_else(below) else {
+                        unported("a free cell past the level's 128 rows: the 16 bytes between the map and the floor");
                         continue;
                     };
                     if wall != 0 {
                         continue;
                     }
                     let Some(floor) = past_map_word(self.inputs, "past_map_floor", key) else {
-                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                        unported("a free cell past the level's 128 rows: what +026DC reads past the floor");
                         continue;
                     };
                     if floor >= self.level.floor_limit {

@@ -356,11 +356,8 @@ impl Arena {
 
     /// `+00ED5`'s `+00E35`, a made dungeon left: `location_kind` 1 with `player_state` & 80h (back to the
     /// wilderness, `world_flags2` | 2000h and DS:0FCE 0), else 0 for 1, else as it is; `player_state` & BF7Fh and
-    /// `world_flags2` & F7FFh; first `+009FA`'s end: the tasks none, `player_state` & F7FFh.
+    /// `world_flags2` & F7FFh.
     pub(crate) fn made_left(&mut self) {
-        self.town.leave_task = 0;
-        self.town.cell_text_task = 0;
-        self.player.state &= 0xF7FF;
         let kind = if self.player.state & 0x80 != 0 {
             1
         } else if self.level.location_kind == 1 {
