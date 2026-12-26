@@ -24465,3 +24465,8 @@
 {"t":1798271346,"cmd":"compare","args":["spellcapture","--transplant","1"],"ok":true,"session":"spellcapture","end":"match"}
 {"t":1798271349,"cmd":"compare","args":["deathpoison","--transplant","1"],"ok":true,"session":"deathpoison","end":"match"}
 {"t":1798271352,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":true,"session":"palacecapture","end":"match"}
+{"t":1798271374,"cmd":"standalone","ok":true}
+{"t":1798272427,"cmd":"record","args":["cellfast"],"ok":true}
+{"t":1798272984,"cmd":"compare","args":["cellfast","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798275329,"cmd":"work","args":["--played","--all","--jobs","4","--lines","80"],"ok":true}
+{"t":1798275346,"cmd":"standalone","ok":true}

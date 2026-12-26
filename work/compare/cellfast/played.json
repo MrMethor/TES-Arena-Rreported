@@ -1,9 +1,7 @@
 {
-  "recorded": "00fe6d19ed58b96d1cb15bb94e29613fd9fb593b15be28ae4ef1bcd4b256cdec",
-  "port": "b21f2dc4a6df2e1fdb7c476cf60ccd66250c298f74267edc53b218a9f4f4faee",
+  "recorded": "6bf12706d0f10f217c93b412b04a3cae0cd4718eb96ac79ce726f13f78aa0c2c",
+  "port": "3b5da24fdcf065c759ed1b4e49e487a48d53612b44b82eafa7b6fa342db3f640",
   "pace": "b3e1ffa2e81df4309f7e1208a7accceb36b72df4378ab17c074bfbbaef3689ad",
   "ticks": 2619,
-  "differs": [
-    "not played: the trace of cellfast lacks creating.page_there (ACD.EXE+3CC99): rrc record cellfast"
-  ]
+  "differs": []
 }
