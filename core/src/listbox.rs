@@ -215,10 +215,15 @@ impl Arena {
                 }
                 // The handler of the region the mouse is in now, wherever the button went down: held on an arrow and
                 // moved over a row, it picks the row (quirk `list_drag_picks`; fixed, only the region it went down in).
-                if self.list.pressed == 0 {
+                let begun = self.list.pressed == 0;
+                if begun {
                     self.list.pressed = i as u8 + 1;
                 }
                 if self.list.pressed != i as u8 + 1 && !rrc_runtime::keeps("list_drag_picks") {
+                    return None;
+                }
+                // An arrow, a row each round while it is held (quirk `list_arrows_run_while_held`; fixed, one a click).
+                if i < 2 && !begun && !rrc_runtime::keeps("list_arrows_run_while_held") {
                     return None;
                 }
                 match i {
@@ -436,6 +441,21 @@ impl Arena {
         if self.buttons_released(tick, 1) >= crate::buttons::HELD_READS {
             self.drawn.push(Drawn::Held);
         }
+        // Let go off the row, it is chosen all the same (quirk `press_acts_let_go_elsewhere`; fixed, it isn't).
+        if self.row_under(spec, row) != Some(at) && !rrc_runtime::keeps("press_acts_let_go_elsewhere") {
+            self.buttons.flags &= !1;
+        }
+    }
+
+    /// The row the mouse is on, by `list_click`'s measure; none out of the list.
+    fn row_under(&self, spec: Spec, row: u8) -> Option<u16> {
+        let [x, y, width, height] = spec.region(3).map(|v| v as i16);
+        let at = (self.mouse.x as i16, self.mouse.y as i16);
+        let inside = at.0 >= x && at.0 <= x.wrapping_add(width) && at.1 >= y && at.1 <= y.wrapping_add(height);
+        let rows = self.list.rows[TOTAL].wrapping_sub(1);
+        let past =
+            (1..=rows).filter(|&k| self.mouse.y > spec.region(3)[1].wrapping_add(k.wrapping_mul(u16::from(row))));
+        inside.then(|| self.list.rows[TOP].wrapping_add(past.count() as u16))
     }
 
     /// `+3215A`: the row selected (the spec's call on a new one: none in the specs ported).

@@ -1,0 +1,16 @@
+description = "a citizen talked to by a press beside them let go on them"
+inputs = "viewdrag.inputs"
+seconds = 648.0
+
+[from]
+session = "talk"
+tick = 3
+cycle = 5060368584
+
+[trace]
+hash = "2a0712d7ca751360cfa72e7da14a501cbd39e73f355079092df8fa05b529b4be"
+run = "61ff8f8c4dc6ad4a2d8b700720c42ef0ed6cb75c4eccf88896418c7364b03492"
+ticks = 68
+clockwork = "0.1.0"
+memory = "eb6208118289e25750d7c7734cbae2f81f7780cdddad6a913782b465007e33b5"
+identity = "d837cd229fc3f036f2a17891b9b41e7a8dd77c9f3c06134f6f6d52dfdc64b3ed"

@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-27, what the person found in the release c7e649b4d**: scroll arrows that go on while held, and a press moved
+  elsewhere and let go that opens a menu, mostly in play. Both are the original's (sessions `bardrag`, `viewdrag`,
+  `sheetaway`, `mapaway`): registered as `list_arrows_run_while_held`, `click_counts_where_let_go`,
+  `region_acts_where_let_go`, `press_acts_let_go_elsewhere`, and fixed in a port on its own, with `screen_release_clicks`.
+  Left running while held: the Spellmaker's figures, the automap's compass and the game menu's volumes. The sessions found
+  two faults of the port's too: the status from the bar drawn 26 pixels low and over the weapon (it is centred on the view
+  and drawn before the weapon), and the automap's quill shown at a new place as the map closes.
 - **2026-12-26, the carried memory compared** (Rrecreate D301): what `mapping.toml` only carries is now compared as a session ends.
   It showed the creatures' records' segment never set by the port's own start (`creatures_allocated`) and four things a game saved
   kept as they came: the walk's direction (DS:05DE), the level's name (DS:C294), its texts' numbers (DS:C8A7) and the view's

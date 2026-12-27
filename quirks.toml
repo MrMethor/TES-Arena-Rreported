@@ -277,6 +277,16 @@ provenance = "agent"
 evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF49 calls +2AF54 with AL the damage (+2AEF8's mul), and +2AF59 compares [bx+8298h] with AL"
 
 [[quirk]]
+name = "click_counts_where_let_go"
+at = "ACD.EXE+28FE5"
+what = "mouse_buttons calls a button let go a click (buttons_released), wherever it was pressed: pressed in the view, to walk or to strike, and let go over the bar, the bar's button there opens its screen (+28542, +25AEE), a walk's button let go in the view's middle picks what is there (+289DE), and the button a screen was closed with (the automap's Exit), let go in the world, clicks what is there"
+fix = "a click is pressed and let go in the same place: on one button of the bar, or in the view's middle no farther than 12 pixels off; what was pressed in a screen is none"
+shown = "viewdrag tick 46: flags.world2"
+plain = "A click counts where the button is let go"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "collision_stale_registers"
 at = "ACD.EXE+0F478"
 what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"
@@ -931,6 +941,16 @@ fixed = true
 provenance = "agent"
 
 [[quirk]]
+name = "list_arrows_run_while_held"
+at = "ACD.EXE+31F52"
+what = "a list box's round (+31C8F, two refreshes) runs its arrow's handler (+31F52, +31F78) as long as the button is held on it; the equipment's list (+1338A, +133D4: ten refreshes) and the ten questions' scroll (+228D1, +22900) the same: a click a little long moves by several rows"
+fix = "a click moves by one row, however long it is held"
+shown = "classdrag tick 11: list.rows[1]"
+plain = "A held scroll arrow keeps scrolling"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "list_click_drawn_late"
 at = "ACD.EXE+31FDB"
 what = "a list box's row clicked is selected, then the button waited for, and only the next round draws it selected: nothing is seen while the button is down"
@@ -1235,6 +1255,16 @@ provenance = "agent"
 evidence = "h-20 compares"
 
 [[quirk]]
+name = "press_acts_let_go_elsewhere"
+at = "ACD.EXE+1768F"
+what = "a screen's button pressed waits for the mouse's button to be let go (+17761) and acts wherever the mouse is by then; a choice box's option (+326DF: the mouse's place kept over the wait) and a list's row clicked again (+31FAD) the same"
+fix = "a button, an option or a row acts only if the mouse's button is let go on it"
+shown = "viewdrag tick 50: clock.minutes"
+plain = "A pressed button acts even if let go off it"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "quest_step_run_twice_at_keeper"
 at = "ACD.EXE+1F2A1"
 what = "A guild's or a temple's keeper clicked runs the main quest's step twice: the click (+1F6F0) and the menu's set-up (+1F2A1) each call +1EED3, so a favour refused is asked again at once (523h + 6p + 3, a second Y or N), and a failed one's answer (+5) told twice (two variants drawn)"
@@ -1250,6 +1280,16 @@ what = "A rain drop moved past the view's left edge has a column that wraps to F
 fix = "a drop at or left of the clip's left edge plus 8, taken as signed, set again as one at the edge"
 shown = "rain tick 5: random.seed"
 plain = "Rain thins out at the left of the view"
+provenance = "agent"
+
+[[quirk]]
+name = "region_acts_where_let_go"
+at = "ACD.EXE+319C2"
+what = "a screen of regions (the world map, a province's, the ten questions) follows the mouse while the button is held (+319C2) and runs the handler of the region it is let go on, whichever it was pressed on; one held on into the next screen acts there"
+fix = "only the region the button was pressed on acts, if it is let go on it"
+shown = "mapaway tick 9: movement.buttons"
+plain = "Map buttons act where the button is let go"
+fixed = true
 provenance = "agent"
 
 [[quirk]]
@@ -1370,6 +1410,7 @@ what = "mouse_buttons compares the buttons with buttons_before, the last world p
 fix = "as a screen closes back to the world's pass, buttons_before is the buttons as it left them: nothing let go in it is a click after it"
 shown = "sheetdrop tick 22: mouse.before"
 plain = "Closing a screen also clicks what is behind it"
+fixed = true
 provenance = "agent"
 
 [[quirk]]

@@ -1,0 +1,16 @@
+description = "the sheet's buttons and a list's row pressed and let go elsewhere: they act"
+inputs = "sheetaway.inputs"
+seconds = 96.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "f2f593842c5a1277b500166ab4f44b0e0fe406059bd8cff64357171ab753a271"
+run = "a47bbb563837e05a56c36f878e109454eb76cbbb9473c05462b921c2931b10f6"
+ticks = 25
+clockwork = "0.1.0"
+memory = "9eaea04e981ffe1d53b5bb51254bcb7291d56ad0221c3f54a5569ac413ac3dde"
+identity = "da69901473e83224df6086e5f6054eea3371f8861bef7532e3722b20455798d1"

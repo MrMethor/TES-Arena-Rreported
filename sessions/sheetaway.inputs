@@ -1,0 +1,20 @@
+# From mainload's end (the person's report, 2026-12-27): what is pressed acts though the button is let go elsewhere. The
+# character sheet (F1): Next Page (106-158 x 178-193) pressed, moved off it and let go: the equipment's page; its Exit;
+# Done (0-31 x 170-187) pressed, moved off and let go: the sheet closes. Then the spells' list (C) in the bar's panel:
+# its first row, selected as it opens, pressed, moved into the view and let go: the spell is cast. Clicks give x twice
+# the game's.
+76000:{keydown f1}
+76300:{keyup f1}
+78500:{mouse 264 185 1}
+79000:{mouse 200 100 1}
+79400:{mouse 200 100 0}
+81500:{click 40 194}
+83500:{mouse 30 178 1}
+84000:{mouse 200 100 1}
+84400:{mouse 200 100 0}
+87000:{keydown c}
+87300:{keyup c}
+89000:{mouse 480 158 1}
+89500:{mouse 320 80 1}
+90000:{mouse 320 80 0}
+93000:{click 320 80}

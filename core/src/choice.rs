@@ -273,12 +273,18 @@ impl Arena {
         };
         let (x, y) = (self.mouse.x, self.mouse.y);
         let _ = self.release_buttons(tick, 0xFF);
+        // The option pressed, wherever the button is let go (quirk `press_acts_let_go_elsewhere`; fixed, none when it is
+        // let go on another).
+        let row = |y: u16| b.boxes().iter().filter(|r| y >= r[1]).count();
+        if clicked && row(self.mouse.y) != row(y) && !rrc_runtime::keeps("press_acts_let_go_elsewhere") {
+            self.pointer_polled();
+            return None;
+        }
         (self.mouse.x, self.mouse.y) = (x, y);
         // +326EF: the whole screen's bounds (+053AA), then the click's row.
         self.mouse.set_bounds(tick, (0, 0), (0x140, 0xC8));
         if clicked {
-            let below = b.boxes().iter().filter(|r| self.mouse.y >= r[1]).count();
-            choice = below.checked_sub(1);
+            choice = row(self.mouse.y).checked_sub(1);
         }
         // +3270F: the boxes taken off; `choice_box`'s dissolve to the buffer (+11BA9's +16937) and its copy (+09466).
         self.drawn.push(Drawn::ChoiceEnd);

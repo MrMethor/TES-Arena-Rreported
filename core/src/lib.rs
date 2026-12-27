@@ -584,9 +584,9 @@ pub struct Arena {
     /// The fog layer this pass drew (`+05104`), by what it read: the scene's, unmapped.
     #[serde(default)]
     pub fog_drawn: Option<fog::Layer>,
-    /// The status's text this pass showed in its box (`key_s_action`): the scene's, unmapped.
+    /// The status this pass showed in its box (`key_s_action`): the scene's, unmapped.
     #[serde(default)]
-    pub status_boxed: Option<Vec<u8>>,
+    pub status_boxed: Option<status::StatusBox>,
     /// Its waits went on past a poll: the box showed while waited on (the scene's, unmapped).
     #[serde(default)]
     pub status_held: bool,
@@ -2586,7 +2586,11 @@ impl Arena {
             for (id, cell) in std::mem::take(&mut played) {
                 self.play_sound(id, cell, tick);
             }
-            if let Some(modal) = self.hotkey_screen(key, tick) {
+            let screen = self.hotkey_screen(key, tick);
+            if let Some(status) = &mut self.status_boxed {
+                status.from_bar = true;
+            }
+            if let Some(modal) = screen {
                 self.modal = modal;
                 self.rest = Some(Rest {
                     map: drawn_map,
@@ -3272,6 +3276,7 @@ impl Arena {
             if !rrc_runtime::keeps("screen_release_clicks") {
                 self.mouse.before = self.movement.buttons;
             }
+            self.mouse.pressed_at = None;
             let rest = self.rest.take().unwrap_or_default();
             // A game loaded: its level set up as one entered (`[CD42]`), then the pass goes on after the hotkeys.
             if std::mem::take(&mut self.loaded) {
@@ -4268,7 +4273,7 @@ pub struct Scene<'a> {
     /// The fog layer this pass drew (`+05104`), by what it read.
     pub fog_layer: Option<fog::Layer>,
     /// The status's text this pass showed in its box (`key_s_action`), and whether it showed while waited on.
-    pub status_box: Option<Vec<u8>>,
+    pub status_box: Option<status::StatusBox>,
     pub status_held: bool,
     /// The planes' tables' height, angle and walls' height the view is drawn from.
     pub tables: Option<(i16, u16, u16)>,
@@ -6300,6 +6305,8 @@ impl Screen {
             menu.font().draw(&mut self.buffer, &text, 0xBE, 2, 0x70);
             menu.font().draw(&mut self.buffer, &text, 0xBD, 2, 0x9F);
         }
+        // A bar button's status, the last thing input_frame does: under what the pass draws after it, the weapon too.
+        self.status_drawn(scene, true, frame);
         // world_loop's +0A3A2: the snow's flakes into the buffer in colour 10h (+0E26B).
         for &(x, y, block) in scene.flakes {
             let at = usize::from(y) * view::WIDTH + usize::from(x);
@@ -6399,30 +6406,7 @@ impl Screen {
             self.drawn(&drawn::Drawn::Darkened, frame);
         }
         self.over_view(scene);
-        // The hotkeys' status (S, `key_s_action`): its box into the buffer and the buffer copied; the pass waits in it
-        // and goes on.
-        if let Some(text) = &scene.status_box {
-            self.drawn(
-                &drawn::Drawn::TextBox {
-                    text: text.clone(),
-                    flags: 6,
-                    clip: interface::SCREEN_CLIP,
-                    padding: 5,
-                    font: interface::MENU_FONT,
-                    tiles: interface::MARBLE,
-                    colour: 0xFC,
-                    current: false,
-                },
-                frame,
-            );
-            let n = frame.pixels.len().min(self.buffer.len());
-            frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-            // As copied while its waits went on: a picture between ticks (Rrecreate D269: status's tick 7, 221
-            // refreshes).
-            if scene.status_held {
-                self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 1));
-            }
-        }
+        self.status_drawn(scene, false, frame);
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
         // copy it to the screen.
         if scene.menu_shown {
@@ -7712,6 +7696,32 @@ impl Screen {
             (1, x, y) => self.screen_pointer.put_on(&mut self.buffer, &mut frame.pixels, (x, y), false),
             (2, _, _) => self.screen_pointer.leave_bar(&mut self.buffer, &mut frame.pixels),
             _ => {}
+        }
+    }
+
+    /// The status (`key_s_action`), at its place in the pass (`from_bar`: input_frame's end; else the hotkeys'): its box
+    /// into the buffer and the buffer copied; the pass waits in it and goes on.
+    fn status_drawn(&mut self, scene: &Scene, from_bar: bool, frame: &mut rrc_runtime::present::Frame) {
+        let Some(status) = scene.status_box.as_ref().filter(|s| s.from_bar == from_bar) else { return };
+        self.drawn(
+            &drawn::Drawn::TextBox {
+                text: status.text.clone(),
+                flags: 6,
+                clip: status.clip,
+                padding: 5,
+                font: interface::MENU_FONT,
+                tiles: interface::MARBLE,
+                colour: 0xFC,
+                current: false,
+            },
+            frame,
+        );
+        let n = frame.pixels.len().min(self.buffer.len());
+        frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+        // As copied while its waits went on: a picture between ticks (Rrecreate D269: status's tick 7, 221
+        // refreshes).
+        if scene.status_held {
+            self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 1));
         }
     }
 

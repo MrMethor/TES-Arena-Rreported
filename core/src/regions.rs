@@ -34,6 +34,8 @@ const ESC: u8 = 0x1B;
 /// `button_flags`: the screen ends; the left button runs a region without waiting for its release.
 const CLOSE: u8 = 1;
 const NO_RELEASE: u8 = 4;
+/// `Buttons::pressed`: the button went down on no region, or before the screen opened.
+const ELSEWHERE: u8 = 0xFF;
 /// The race's provinces' map (`+14102`).
 pub const PROVINCES: Screen = Screen { at: 0x3FC7 };
 /// The world map (`world_map`, +26F70: tamriel.mnu) and a province's map (+270E6: mapbtns.mnu, its round's call
@@ -172,6 +174,7 @@ impl Arena {
         crate::editor::empty_key_queue(tick);
         self.buttons.index = NONE;
         self.buttons.flags &= !CLOSE;
+        self.buttons.pressed = if self.movement.buttons == 0 { 0 } else { ELSEWHERE };
         crate::editor::empty_key_queue(tick);
     }
 
@@ -266,6 +269,14 @@ impl Arena {
     /// let go following the mouse (`+319C2`, unless & 4) and the region then under it runs its handler. True when
     /// that handler ran a screen of its own.
     fn region_buttons(&mut self, tick: &Tick, regions: &[Region]) -> bool {
+        // The region a press began on, and whether this round began it (`region_acts_where_let_go` fixed).
+        let on = if self.buttons.index == NONE { ELSEWHERE } else { self.buttons.index as u8 + 1 };
+        let begun = self.buttons.pressed == 0;
+        if self.movement.buttons == 0 {
+            self.buttons.pressed = 0;
+        } else if begun {
+            self.buttons.pressed = on;
+        }
         match self.movement.buttons {
             0 => false,
             2 => match self.region_key(tick, regions, ESC) {
@@ -276,6 +287,8 @@ impl Arena {
                 }
             },
             _ if self.buttons.index == NONE => false,
+            // Pressed elsewhere and moved onto a region, or already answered and still held: nothing.
+            _ if !begun && !rrc_runtime::keeps("region_acts_where_let_go") => false,
             _ => {
                 if self.buttons.flags & NO_RELEASE == 0 {
                     // +319C2: while a button is down, update_mouse and the region under the mouse.
@@ -294,6 +307,14 @@ impl Arena {
                             self.mouse.let_go(&mut self.movement.buttons, 0xFF);
                             break;
                         }
+                    }
+                    self.buttons.pressed = 0;
+                    // The region it is let go on acts, whichever it was pressed on (quirk `region_acts_where_let_go`;
+                    // fixed, only the one it was pressed on).
+                    if u16::from(on) != self.buttons.index.wrapping_add(1)
+                        && !rrc_runtime::keeps("region_acts_where_let_go")
+                    {
+                        return false;
                     }
                 }
                 match regions.get(usize::from(self.buttons.index)) {

@@ -36,6 +36,9 @@ const STRAFE_RIGHT: u16 = 0x651;
 const SINE_TABLE: u32 = 0x46A3C;
 /// `move_zones`: 9 zones of 6 words, mover, cursor, x0, y0, x1, y1.
 const MOVE_ZONES: u32 = 0x433D8;
+/// How far the mouse may move between a click's press and its release in the view, in the game's pixels, with
+/// `click_counts_where_let_go` fixed: a hand's shake, not a move to another thing.
+const CLICK_MOVES: u16 = 12;
 /// The bar's buttons (DS:5BD2): 9 of x0, y0, x1, y1 and the handler (near, in segment 3542h).
 const BAR_BUTTONS: u32 = 0x415D2;
 const CROSSED_SWORDS: u16 = 0x486;
@@ -103,6 +106,10 @@ pub struct Mouse {
     /// the host's mouse): the program doesn't see them until they are (the port's own, unmapped).
     #[serde(default)]
     pub release_pending: u8,
+    /// Where the button last pressed went down, as `update` saw it, for `click_counts_where_let_go` fixed (the port's
+    /// own, unmapped); none once a screen closed back to the world: what was pressed in it is no click there.
+    #[serde(default)]
+    pub pressed_at: Option<(u16, u16)>,
     /// CX as the driver's handler (`+09012`) leaves it: INT 33h 03h's x halved, before `update_mouse` keeps it in
     /// its bounds; what reads CX after an `update_mouse` reads it (quirk `artifact_level_draws_by_pointer`). The
     /// port's own, unmapped: a transplant leaves it 0 until the next read.
@@ -135,7 +142,7 @@ impl Mouse {
         let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
         let down = word(0) as u8;
         self.release_pending &= down;
-        *buttons = down & !self.release_pending;
+        let before = std::mem::replace(buttons, down & !self.release_pending);
         let within = |v: u16, min: u16, max: u16| {
             let v = if (v as i16) < 0 { 0 } else { v };
             if v < min {
@@ -150,6 +157,9 @@ impl Mouse {
         self.driver_cx = word(1) >> 1;
         self.x = within(word(1) >> 1, b[0], b[1]);
         self.y = within(word(2), b[2], b[3]);
+        if before == 0 && *buttons != 0 {
+            self.pressed_at = Some((self.x, self.y));
+        }
     }
 
     /// `+077F0`'s call with a mouse driver (DS:B03A 1, as everywhere here): after a poll draws the pointer at the
@@ -497,13 +507,14 @@ impl Walker<'_> {
             // +28355: the right button released with a cell faced: in the wilderness or a town, what is faced is
             // named in the status line (`+28E75`, `Arena::faced_named`, after the walk: the rest of input_frame
             // reads nothing it writes, and writes what it does only by a left click).
-            if self.mouse.released[1] != 0 && self.view.faced as i16 > 0 {
+            let clicked = self.clicked_in_view();
+            if self.mouse.released[1] != 0 && clicked && self.view.faced as i16 > 0 {
                 *self.named = Some(self.view.faced);
                 if self.mouse.released[0] != 0 {
                     unported("both buttons released in one pass: the faced named before the left click (ACD.EXE+28369)");
                 }
             }
-            if self.mouse.released[0] == 0 {
+            if self.mouse.released[0] == 0 || !clicked {
                 self.movement.speed = 0;
             } else if self.movement.input_flags & 0x2000 == 0 {
                 self.click_view(tick);
@@ -676,6 +687,19 @@ impl Walker<'_> {
         }
     }
 
+    /// Whether a button let go in the view's middle was pressed there: by the original wherever it was pressed (walking by
+    /// the mouse and moved into the middle, in a screen since closed: quirk `click_counts_where_let_go`); fixed, only
+    /// within `CLICK_MOVES` of where it is let go, in the middle zone.
+    fn clicked_in_view(&self) -> bool {
+        if rrc_runtime::keeps("click_counts_where_let_go") {
+            return true;
+        }
+        let Some((x, y)) = self.mouse.pressed_at else { return false };
+        let middle =
+            zones().iter().any(|z| z.mover == NO_MOVER && (z.x0..=z.x1).contains(&x) && (z.y0..=z.y1).contains(&y));
+        middle && x.abs_diff(self.mouse.x) <= CLICK_MOVES && y.abs_diff(self.mouse.y) <= CLICK_MOVES
+    }
+
     /// ACD.EXE+28542: the right button let go gives up what waits for a click. A sure opening
     /// (`view_click_modes`' third 7D0h) only ends. Else, with a mode or a spell waiting (`weapon_blocked`; not the
     /// fourth mode, the lock's level), the modes cleared (with the first or the second, `spell_cost_paid` first),
@@ -789,13 +813,15 @@ impl Walker<'_> {
     fn click_bar(&mut self) {
         use crate::commands::Hotkey;
         let buttons = program().u16s(BAR_BUTTONS, 9 * 5);
-        let (x, y) = (self.mouse.x, self.mouse.y);
-        let Some(button) = buttons
-            .chunks_exact(5)
-            .find(|b| x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])
-        else {
+        let at =
+            |(x, y): (u16, u16)| buttons.chunks_exact(5).position(|b| x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+        let Some(on) = at((self.mouse.x, self.mouse.y)) else { return };
+        // The button the mouse is let go on, wherever it was pressed (quirk `click_counts_where_let_go`; fixed, only the
+        // one it was pressed on).
+        if self.mouse.pressed_at.and_then(at) != Some(on) && !rrc_runtime::keeps("click_counts_where_let_go") {
             return;
-        };
+        }
+        let button = &buttons[on * 5..][..5];
         match button[4] {
             // The crossed swords (ACD.EXE+258A6): ready the weapon, or put it away.
             CROSSED_SWORDS => {

@@ -1,0 +1,19 @@
+# From mainload's end (the person's report, 2026-12-27: pressed in one place, let go in another, and a menu opens): the
+# left button pressed in the view's middle, moved onto the bar's status (B2h-CAh x 99h-AAh), let go: the status opens;
+# the right button pressed in the view, let go on the logbook (78h-8Fh x B1h-C3h): the logbook opens. Then the automap
+# by its button, its Exit pressed, held as it closes, moved onto the status and let go: it opens. Clicks give x twice the
+# game's.
+76000:{mouse 320 80 0}
+76300:{mouse 320 80 1}
+77000:{mouse 380 161 1}
+77500:{mouse 380 161 0}
+79500:{click 320 80}
+81000:{mouse 320 80 2}
+81700:{mouse 262 186 2}
+82200:{mouse 262 186 0}
+84500:{click 560 188}
+86500:{click 272 161}
+89000:{mouse 528 172 1}
+90500:{mouse 380 161 1}
+91000:{mouse 380 161 0}
+93000:{click 320 80}

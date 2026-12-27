@@ -143,8 +143,16 @@ impl Arena {
                 // The screen as the poll drew it, the pointer on the button, while the button is held: a picture between
                 // ticks once the release wait went through two refreshes' reads (Rrecreate D269: sheetartifact's Next
                 // Page, its release at the 51276th read, 61 refreshes).
+                let clicked = self.movement.buttons != 0 && self.buttons.flags & NO_RELEASE == 0;
                 if self.buttons.flags & NO_RELEASE == 0 && self.buttons_let_go(tick) >= HELD_READS {
                     self.drawn.push(crate::drawn::Drawn::Held);
+                }
+                // Let go off it, it acts all the same (quirk `press_acts_let_go_elsewhere`; fixed, it doesn't).
+                if clicked && !rrc_runtime::keeps("press_acts_let_go_elsewhere") && self.button_under(screen) != Some(i)
+                {
+                    self.buttons.index = buttons(screen).len() as u16;
+                    at_wait = false;
+                    continue;
                 }
                 self.button_handler(screen, i, tick);
                 // A handler waiting at a sync point of its own (the sheet's Drop's question, a spell's page, the
@@ -209,21 +217,29 @@ impl Arena {
         } else {
             key
         };
-        let (x, y) = (self.mouse.x, self.mouse.y);
+        let down = self.movement.buttons != 0;
+        self.placed(screen).iter().position(|b| (key != 0 && b.key == key) || (down && self.mouse_on(b)))
+    }
+
+    /// The button the mouse is on, held or not.
+    fn button_under(&self, screen: Screen) -> Option<usize> {
+        self.placed(screen).iter().position(|b| self.mouse_on(b))
+    }
+
+    /// The screen's buttons, the attributes' arrows where they are now.
+    fn placed(&self, screen: Screen) -> Vec<Button> {
         let mut buttons = buttons(screen);
         if screen == Screen::Attributes
             && let Some(arrows) = buttons.get_mut(crate::attributes::ARROWS)
         {
             arrows.y = self.creating.arrows_y;
         }
-        buttons.iter().position(|b| {
-            (key != 0 && b.key == key)
-                || (self.movement.buttons != 0
-                    && x >= b.x
-                    && y >= b.y
-                    && x <= b.x.wrapping_add(b.width)
-                    && y <= b.y.wrapping_add(b.height))
-        })
+        buttons
+    }
+
+    fn mouse_on(&self, b: &Button) -> bool {
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        x >= b.x && y >= b.y && x <= b.x.wrapping_add(b.width) && y <= b.y.wrapping_add(b.height)
     }
 
     /// A round that doesn't wait for the mouse's buttons (DS:B7C4 & 4) acts on the button the mouse is on now, wherever it
@@ -239,9 +255,14 @@ impl Arena {
         if !answered {
             self.buttons.pressed = on;
         }
-        // The attributes' arrows, a round of theirs while the button is held (quirk `points_run_while_held`).
-        let arrows = screen == Screen::Attributes && hit == Some(crate::attributes::ARROWS);
-        if answered && arrows && !rrc_runtime::keeps("points_run_while_held") {
+        // The attributes' arrows, a round of theirs while the button is held (quirk `points_run_while_held`), and the
+        // equipment's list's (`list_arrows_run_while_held`).
+        let once = match (screen, hit) {
+            (Screen::Attributes, Some(crate::attributes::ARROWS)) => !rrc_runtime::keeps("points_run_while_held"),
+            (Screen::Equipment | Screen::DropWhat, Some(1 | 2)) => !rrc_runtime::keeps("list_arrows_run_while_held"),
+            _ => false,
+        };
+        if answered && once {
             return None;
         }
         let slid = self.buttons.flags & NO_RELEASE != 0 && self.buttons.pressed != on;

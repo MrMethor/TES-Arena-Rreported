@@ -1,0 +1,12 @@
+# From talk's tick 3, a citizen ahead in the village: the button pressed in the view's middle left of the citizen, moved
+# onto them and let go: they talk (npc_click +1F70E). (The person's report, 2026-12-27: pressed in one place, let go in
+# another, and a menu opens.)
+638500:{mouse 190 60 0}
+638600:{mouse 190 60 1}
+639200:{mouse 320 75 1}
+639600:{mouse 320 75 0}
+# ASK ABOUT ?: Exit (y 96h) pressed, moved onto Who are you? (y 4Fh) and let go: Exit is taken.
+642500:{mouse 320 150 0}
+643000:{mouse 320 150 1}
+643600:{mouse 320 79 1}
+644200:{mouse 320 79 0}

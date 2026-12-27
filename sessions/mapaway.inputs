@@ -1,0 +1,17 @@
+# From mapsearch's tick 2 (the village Neugrad Watch, the experience none), the world map (Shift M): the button pressed at
+# the map's lower left corner, off every province, moved onto Skyrim and let go there: its province's map opens. There the
+# button pressed on Search (2Bh, B5h), moved onto Exit (50h, B5h) and let go: Exit's (+319C2 follows the mouse until the
+# button is let go, and the region then under it acts); Esc leaves the world map. The person's report, 2026-12-27.
+633000:{keydown lshift}
+633100:{keydown m}
+633400:{keyup m}
+633500:{keyup lshift}
+636000:{mouse 10 197 0}
+636300:{mouse 10 197 1}
+637000:{mouse 314 55 1}
+637500:{mouse 314 55 0}
+641000:{mouse 86 181 1}
+642000:{mouse 160 181 1}
+642500:{mouse 160 181 0}
+646000:{keydown esc}
+646300:{keyup esc}

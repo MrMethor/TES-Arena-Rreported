@@ -15,6 +15,15 @@ use crate::{Arena, unported};
 const MOUSE_READ: &str = "ACD.EXE+09017";
 const KEY_ESC: usize = 1;
 
+/// The status as a pass showed it.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StatusBox {
+    pub text: Vec<u8>,
+    pub clip: [u16; 4],
+    /// Opened by the bar's button, in input_frame, before the pass draws the weapon.
+    pub from_bar: bool,
+}
+
 impl Arena {
     /// `key_s_action` (+258D1): the status shown, and its waits.
     pub(crate) fn status(&mut self, tick: &Tick) {
@@ -23,7 +32,8 @@ impl Arena {
         let (text, long) = self.status_text();
         // +258EE: the date made in DS:1044, the text itself in DS:941E.
         self.texts_made(&date_text(self.clock.minutes));
-        self.status_boxed = Some(text);
+        // Centred on the clip then: in the command keys (S) the screen's, in input_frame (the bar's button) the view's.
+        self.status_boxed = Some(StatusBox { text, clip: self.clip_now(), from_bar: false });
         // +25922: the tiles made current; the box is the scene's (`status_boxed`), drawn in them.
         self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::MARBLE));
         if long {

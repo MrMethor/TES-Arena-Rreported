@@ -1539,7 +1539,10 @@ impl Arena {
             }
             l.top -= 1;
         }
-        self.retraces(10);
+        // The pace of an arrow held; one a click waits for nothing.
+        if rrc_runtime::keeps("list_arrows_run_while_held") {
+            self.retraces(10);
+        }
         self.list_marks_drawn();
         self.list_texts_made();
         let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];

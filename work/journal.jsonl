@@ -31947,3 +31947,141 @@
 {"t":1798380769,"cmd":"show","args":["ACD.EXE+433D8"],"ok":true,"sourced":3}
 {"t":1798380773,"cmd":"show","args":["ACD.EXE+415D2","--bytes","90"],"ok":true}
 {"t":1798380774,"cmd":"show","args":["ACD.EXE+433D8","--bytes","108"],"ok":true,"sourced":3}
+{"t":1798380788,"cmd":"compare","args":["--help"],"ok":false}
+{"t":1798380799,"cmd":"start","args":["cell","--tick","750"],"ok":true}
+{"t":1798380808,"cmd":"census","ok":false}
+{"t":1798380808,"cmd":"trace","args":["cell"],"ok":true}
+{"t":1798380808,"cmd":"start","ok":false}
+{"t":1798380832,"cmd":"frame","args":["talk","--tick","4","--out","/tmp/claude-0/s/779491527089/scratchpad/talk4.png"],"ok":true}
+{"t":1798380836,"cmd":"frame","args":["talk","--tick","2","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/talk2.png"],"ok":true}
+{"t":1798380836,"cmd":"frame","args":["talk","--tick","6","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/talk6.png"],"ok":true}
+{"t":1798380836,"cmd":"frame","args":["talk","--tick","9","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/talk9.png"],"ok":true}
+{"t":1798380836,"cmd":"frame","args":["talk","--tick","12","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/talk12.png"],"ok":true}
+{"t":1798380837,"cmd":"trace","args":["talk"],"ok":true}
+{"t":1798380847,"cmd":"session","args":["add","bardrag","--seconds","96","--from","mainload","--tick","30","--inputs","/tmp/claude-0/s/779491527089/scratchpad/bardrag.inputs","--description","the bar's buttons pressed elsewhere and let go on them: the status, the logbook, and after the automap's Exit"],"ok":true}
+{"t":1798380848,"cmd":"session","args":["add","viewdrag","--seconds","648","--from","talk","--tick","3","--inputs","/tmp/claude-0/s/779491527089/scratchpad/viewdrag.inputs","--description","a citizen talked to by a press beside them let go on them"],"ok":true}
+{"t":1798380856,"cmd":"record","args":["viewdrag"],"ok":true}
+{"t":1798380858,"cmd":"record","args":["bardrag"],"ok":true}
+{"t":1798380860,"cmd":"trace","args":["bardrag"],"ok":true}
+{"t":1798380860,"cmd":"trace","args":["viewdrag"],"ok":true}
+{"t":1798380863,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 5b4f232 started 1798379509"}
+{"t":1798380867,"cmd":"trace","args":["bardrag","--path"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["bardrag","--tick","8","--out","/tmp/claude-0/s/779491527089/scratchpad/bd8.png"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["bardrag","--tick","14","--out","/tmp/claude-0/s/779491527089/scratchpad/bd14.png"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["bardrag","--tick","20","--out","/tmp/claude-0/s/779491527089/scratchpad/bd20.png"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["bardrag","--tick","26","--out","/tmp/claude-0/s/779491527089/scratchpad/bd26.png"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["bardrag","--tick","30","--out","/tmp/claude-0/s/779491527089/scratchpad/bd30.png"],"ok":true}
+{"t":1798380867,"cmd":"frame","args":["viewdrag","--tick","47","--out","/tmp/claude-0/s/779491527089/scratchpad/vd47.png"],"ok":true}
+{"t":1798380909,"cmd":"trace","args":["talk","--path"],"ok":true}
+{"t":1798380909,"cmd":"frame","args":["talk","--tick","46","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/t46.png"],"ok":true}
+{"t":1798380909,"cmd":"trace","args":["cast"],"ok":true}
+{"t":1798380919,"cmd":"frame","args":["talk","--tick","49","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/a1.png"],"ok":true}
+{"t":1798380919,"cmd":"frame","args":["cast","--tick","6","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/a2.png"],"ok":true}
+{"t":1798380919,"cmd":"trace","args":["cast","--path"],"ok":true}
+{"t":1798380919,"cmd":"frame","args":["worldmapback","--tick","5","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/a3.png"],"ok":true}
+{"t":1798380919,"cmd":"frame","args":["mapsearch","--tick","5","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/a4.png"],"ok":true}
+{"t":1798380933,"cmd":"session","args":["add","sheetaway","--seconds","96","--from","mainload","--tick","30","--inputs","/tmp/claude-0/s/779491527089/scratchpad/sheetaway.inputs","--description","the sheet's buttons and a list's row pressed and let go elsewhere: they act"],"ok":true}
+{"t":1798380933,"cmd":"session","args":["add","mapaway","--seconds","648","--from","exit","--tick","31","--inputs","/tmp/claude-0/s/779491527089/scratchpad/mapaway.inputs","--description","the world map's regions act where the button is let go, wherever it went down"],"ok":true}
+{"t":1798380933,"cmd":"session","args":["set","viewdrag","--seconds","654"],"ok":true}
+{"t":1798380940,"cmd":"record","args":["viewdrag"],"ok":true}
+{"t":1798380941,"cmd":"record","args":["mapaway"],"ok":true}
+{"t":1798380944,"cmd":"record","args":["sheetaway"],"ok":true}
+{"t":1798380944,"cmd":"trace","args":["sheetaway"],"ok":true}
+{"t":1798380944,"cmd":"trace","args":["mapaway"],"ok":true}
+{"t":1798380944,"cmd":"trace","args":["viewdrag"],"ok":true}
+{"t":1798380953,"cmd":"compare","args":["viewdrag","--transplant","1"],"ok":true,"session":"viewdrag","end":"match"}
+{"t":1798380956,"cmd":"compare","args":["sheetaway","--transplant","1"],"ok":true,"session":"sheetaway","end":"match"}
+{"t":1798380956,"cmd":"compare","args":["mapaway","--transplant","1"],"ok":true,"session":"mapaway","end":"match"}
+{"t":1798380961,"cmd":"compare","args":["bardrag","--transplant","1"],"ok":false,"session":"bardrag","end":"tick 9: the screen"}
+{"t":1798380970,"cmd":"show","args":["ACD.EXE+2579C","--asm"],"ok":true}
+{"t":1798380970,"cmd":"show","args":["ACD.EXE+258D1","--asm"],"ok":true,"sourced":3}
+{"t":1798381052,"cmd":"show","args":["ACD.EXE+17634","--asm"],"ok":true,"sourced":1}
+{"t":1798381072,"cmd":"quirk","args":["click_counts_where_let_go","--at","ACD.EXE+28FE5","--what","mouse_buttons calls a button let go a click (buttons_released), wherever it was pressed: pressed in the view, to walk or to strike, and let go over the bar, the bar's button there opens its screen (+28542, +25AEE), a walk's button let go in the view's middle picks what is there (+289DE), and the button a screen was closed with (the automap's Exit), let go in the world, clicks what is there","--fix","a click is pressed and let go in the same place: on one button of the bar, or in the view's middle no farther than 12 pixels off; what was pressed in a screen is none","--plain","A click counts where the button is let go"],"ok":true}
+{"t":1798381072,"cmd":"quirk","args":["region_acts_where_let_go","--at","ACD.EXE+319C2","--what","a screen of regions (the world map, a province's, the ten questions) follows the mouse while the button is held (+319C2) and runs the handler of the region it is let go on, whichever it was pressed on; one held on into the next screen acts there","--fix","only the region the button was pressed on acts, if it is let go on it","--plain","Map buttons act where the button is let go"],"ok":true}
+{"t":1798381072,"cmd":"quirk","args":["press_acts_let_go_elsewhere","--at","ACD.EXE+1768F","--what","a screen's button pressed waits for the mouse's button to be let go (+17761) and acts wherever the mouse is by then; a choice box's option (+326DF: the mouse's place kept over the wait) and a list's row clicked again (+31FAD) the same","--fix","a button, an option or a row acts only if the mouse's button is let go on it","--plain","A pressed button acts even if let go off it"],"ok":true}
+{"t":1798381072,"cmd":"quirk","args":["list_arrows_run_while_held","--at","ACD.EXE+31F52","--what","a list box's round (+31C8F, two refreshes) runs its arrow's handler (+31F52, +31F78) as long as the button is held on it; the equipment's list (+1338A, +133D4: ten refreshes) and the ten questions' scroll (+228D1, +22900) the same: a click a little long moves by several rows","--fix","a click moves by one row, however long it is held","--plain","A held scroll arrow keeps scrolling"],"ok":true}
+{"t":1798381138,"cmd":"compare","args":["viewdrag","--transplant","1"],"ok":true,"session":"viewdrag","end":"match"}
+{"t":1798381141,"cmd":"compare","args":["mapaway","--transplant","1"],"ok":true,"session":"mapaway","end":"match"}
+{"t":1798381141,"cmd":"compare","args":["sheetaway","--transplant","1"],"ok":true,"session":"sheetaway","end":"match"}
+{"t":1798381144,"cmd":"compare","args":["bardrag","--transplant","1"],"ok":false,"session":"bardrag","end":"tick 9: the screen"}
+{"t":1798381223,"cmd":"compare","args":["status","--transplant","1"],"ok":true,"session":"status","end":"match"}
+{"t":1798381223,"cmd":"compare","args":["mapaway","--transplant","1"],"ok":true,"session":"mapaway","end":"match"}
+{"t":1798381223,"cmd":"compare","args":["sheetaway","--transplant","1"],"ok":true,"session":"sheetaway","end":"match"}
+{"t":1798381226,"cmd":"compare","args":["bardrag","--transplant","1"],"ok":false,"session":"bardrag","end":"tick 26: the screen"}
+{"t":1798381312,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1798381314,"cmd":"compare","args":["magic","--transplant","1"],"ok":true,"session":"magic","end":"match"}
+{"t":1798381314,"cmd":"compare","args":["bardrag","--transplant","1"],"ok":true,"session":"bardrag","end":"match"}
+{"t":1798381314,"cmd":"compare","args":["viewdrag","--transplant","1"],"ok":true,"session":"viewdrag","end":"match"}
+{"t":1798381315,"cmd":"compare","args":["mapnote","--transplant","1"],"ok":true,"session":"mapnote","end":"match"}
+{"t":1798381324,"cmd":"compare","args":["viewdrag","--transplant","1","--notes"],"ok":true,"session":"viewdrag","end":"match"}
+{"t":1798381328,"cmd":"quirk","ok":true}
+{"t":1798381332,"cmd":"pass","args":["viewdrag","--tick","49"],"ok":true}
+{"t":1798381340,"cmd":"pass","args":["viewdrag","--tick","50","--depth","4"],"ok":true}
+{"t":1798381346,"cmd":"show","args":["ACD.EXE+324BA","--asm"],"ok":true}
+{"t":1798381346,"cmd":"show","args":["ACD.EXE+11B4E","--asm"],"ok":true}
+{"t":1798381354,"cmd":"pass","args":["viewdrag","--tick","50","--depth","3","--lines","2000"],"ok":true}
+{"t":1798381361,"cmd":"session","args":["add","zzt1","--seconds","647","--from","talk","--tick","3","--inputs","/tmp/claude-0/s/779491527089/scratchpad/t1.inputs","--description","tmp"],"ok":true}
+{"t":1798381361,"cmd":"session","args":["add","zzt2","--seconds","647","--from","talk","--tick","3","--inputs","/tmp/claude-0/s/779491527089/scratchpad/t2.inputs","--description","tmp"],"ok":true}
+{"t":1798381369,"cmd":"record","args":["zzt1"],"ok":true}
+{"t":1798381369,"cmd":"record","args":["zzt2"],"ok":true}
+{"t":1798381369,"cmd":"trace","args":["zzt1"],"ok":true}
+{"t":1798381374,"cmd":"pass","args":["zzt1","--tick","50","--depth","3","--lines","400"],"ok":true}
+{"t":1798381374,"cmd":"trace","args":["zzt2"],"ok":true}
+{"t":1798381380,"cmd":"pass","args":["zzt2","--tick","50","--depth","3","--lines","400"],"ok":true}
+{"t":1798381386,"cmd":"session","args":["add","zzt3","--seconds","647","--from","talk","--tick","3","--inputs","/tmp/claude-0/s/779491527089/scratchpad/t3.inputs","--description","tmp"],"ok":true}
+{"t":1798381386,"cmd":"session","args":["add","zzt4","--seconds","647","--from","talk","--tick","3","--inputs","/tmp/claude-0/s/779491527089/scratchpad/t4.inputs","--description","tmp"],"ok":true}
+{"t":1798381393,"cmd":"record","args":["zzt3"],"ok":true}
+{"t":1798381393,"cmd":"record","args":["zzt4"],"ok":true}
+{"t":1798381393,"cmd":"trace","args":["zzt3"],"ok":true}
+{"t":1798381393,"cmd":"trace","args":["zzt4"],"ok":true}
+{"t":1798381395,"cmd":"pass","args":["zzt3","--tick","50","--depth","3","--lines","4000"],"ok":true}
+{"t":1798381403,"cmd":"session","ok":true}
+{"t":1798381403,"cmd":"session","ok":true}
+{"t":1798381403,"cmd":"session","ok":true}
+{"t":1798381403,"cmd":"session","ok":true}
+{"t":1798381406,"cmd":"compare","args":["sheetaway","--transplant","1","--fix","press_acts_let_go_elsewhere"],"ok":false,"sourced":2}
+{"t":1798381408,"cmd":"compare","args":["classdrag"],"ok":true,"session":"classdrag","end":"match"}
+{"t":1798381408,"cmd":"compare","args":["bardrag","--transplant","1","--fix","click_counts_where_let_go"],"ok":false,"sourced":3}
+{"t":1798381408,"cmd":"compare","args":["mapaway","--transplant","1","--fix","region_acts_where_let_go"],"ok":true}
+{"t":1798381458,"cmd":"compare","args":["classdrag","--fix","list_arrows_run_while_held"],"ok":false,"sourced":3}
+{"t":1798381465,"cmd":"frame","args":["mapaway","--tick","2","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/m2.png"],"ok":true}
+{"t":1798381465,"cmd":"frame","args":["mapaway","--tick","3","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/m3.png"],"ok":true}
+{"t":1798381465,"cmd":"frame","args":["mapaway","--tick","4","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/m4.png"],"ok":true}
+{"t":1798381465,"cmd":"frame","args":["mapaway","--tick","5","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/m5.png"],"ok":true}
+{"t":1798381465,"cmd":"frame","args":["mapaway","--tick","5","--out","/tmp/claude-0/s/779491527089/scratchpad/m6.png"],"ok":true}
+{"t":1798381465,"cmd":"trace","args":["mapaway","--path"],"ok":true}
+{"t":1798381471,"cmd":"trace","args":["mapsearch","--path"],"ok":true}
+{"t":1798381471,"cmd":"frame","args":["mapsearch","--tick","14","--out","/tmp/claude-0/s/779491527089/scratchpad/ma.png"],"ok":true}
+{"t":1798381471,"cmd":"frame","args":["mapsearch","--tick","10","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/ma10.png"],"ok":true}
+{"t":1798381472,"cmd":"frame","args":["mapsearch","--tick","12","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/ma12.png"],"ok":true}
+{"t":1798381482,"cmd":"session","args":["add","mapaway","--seconds","650","--from","mapsearch","--tick","2","--inputs","/tmp/claude-0/s/779491527089/scratchpad/mapaway.inputs","--description","the world map's regions act where the button is let go, wherever it went down"],"ok":true}
+{"t":1798381482,"cmd":"session","args":["set","viewdrag","--seconds","648"],"ok":true}
+{"t":1798381493,"cmd":"record","args":["mapaway"],"ok":true}
+{"t":1798381494,"cmd":"record","args":["viewdrag"],"ok":true}
+{"t":1798381495,"cmd":"trace","args":["mapaway"],"ok":true}
+{"t":1798381495,"cmd":"trace","args":["viewdrag"],"ok":true}
+{"t":1798381558,"cmd":"compare","args":["viewdrag","--transplant","1"],"ok":true,"session":"viewdrag","end":"match"}
+{"t":1798381558,"cmd":"compare","args":["mapaway","--transplant","1"],"ok":true,"session":"mapaway","end":"match"}
+{"t":1798381564,"cmd":"compare","args":["mapaway","--transplant","1","--fix","region_acts_where_let_go"],"ok":false,"sourced":1}
+{"t":1798381565,"cmd":"compare","args":["viewdrag","--transplant","1","--fix","click_counts_where_let_go"],"ok":false,"sourced":3}
+{"t":1798381632,"cmd":"compare","args":["sheetaway","--transplant","1"],"ok":true,"session":"sheetaway","end":"match"}
+{"t":1798381637,"cmd":"compare","args":["sheetaway","--transplant","1","--fix","press_acts_let_go_elsewhere"],"ok":false,"sourced":2}
+{"t":1798381699,"cmd":"compare","args":["viewdrag","--transplant","1","--fix","press_acts_let_go_elsewhere"],"ok":false,"sourced":1}
+{"t":1798381763,"cmd":"compare","args":["sheetdrag","--transplant","1"],"ok":true,"session":"sheetdrag","end":"match"}
+{"t":1798381950,"cmd":"trace","args":["tavern","--path"],"ok":true}
+{"t":1798381950,"cmd":"trace","args":["guild","--path"],"ok":true}
+{"t":1798381950,"cmd":"trace","args":["store","--path"],"ok":true}
+{"t":1798381971,"cmd":"start","args":["talk","--tick","47"],"ok":true}
+{"t":1798381993,"cmd":"start","args":["store","--tick","17"],"ok":true}
+{"t":1798382097,"cmd":"suspects","args":["viewdrag"],"ok":true}
+{"t":1798382103,"cmd":"suspects","args":["bardrag"],"ok":true}
+{"t":1798382104,"cmd":"suspects","args":["sheetaway"],"ok":true}
+{"t":1798382108,"cmd":"suspects","args":["mapaway"],"ok":true}
+{"t":1798382116,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1798382116,"cmd":"suspects","args":["--unjudged"],"ok":false}
+{"t":1798382134,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","levelupagain","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring","artifactbreak","questgroveout","questvision4","questcorinth","questagamanus","questagamdown","questriddle","questtablet","questagamout","questcorinthnight","questtabletgive","questcolossus","questcolossusdown","questcolossuspiece","questcolossusout","questvision5","questlillandril","questmadgod","questmadgoddown","questmadgodriddle","questmadgoddiamond","questmadgodup","questmadgodlevel","questmadgodout","questdiamondgive","questcrystal","questcrystalup","questcrystalpiece","questcrystalout","questvision6","questcamlorn","questkhuras","questkhurasdown","questkhurasmap","questkhurasout","questmapgive","questhearts","questheartsdown","questheartsriddle","questheartspiece","questheartsout","questvision7","queststormhold","questgemin","questgemindown","questgeminitem","questgeminout","queststormholdgive","questmurkwood","questmurkwooddown","questmurkwoodpit","questmurkwoodriddle","questmurkwoodpiece","questmurkwoodout","questvision8","questebonheart","questebonvolcano","questebonpalace","questblackgate","questblackgatedown","questblackgateitem","questblackgateout","questebongive","questdagoth","questdagothdown","questdagothpiece","questdagothout","questimperial","questpalacedown","questfiregem","questtharn","questgates","questwhole","questtharnsecond","palacenight","savestore","wildcrypt","namedstore","namedtavern","namedtemple","namedguild","wildinn","wildtemple","hagglesave","escortleavesother","palaceoldending","rescuedelsewhere","dartcancel","drinkbeer","spellmkdesig","bittenrace","keystatus","stealmagic","lootpotion","usekind","lootstale","auraharm","riddlenolocks","rumorholiday","guildsoldout","pilfer","pilferopen","pilfercaught","pilferflags","weapon","weaponclass","weaponcritical","weaponclassraces","death","volendrung","weaponbreak","volendrungbreak","gauntlets","weaponclass4d","weaponclasscb","collapse","collapsemonsters","deathspell","deathpoison","sheetscroll","sheetdrop","sheetequip","sheetdesc","twohanded","magicworn","sheetquest","sheetcapture","sheetescort","sheetdeliver","sheetspells","spellhold","sheetspellbook","sheetspellpage","sheetspelldelete","sheetspellname","sheetdropwhat","sheetmagic","sheethelmquit","sheethelmrace","sheetpotion","sheetartifact","sheetbelow","sheetlost","sheetnoroom","logpages","questions","rename","wildmap","mapnote","bow","newgame","loadcancel","rain","boat","saveguards","personfists","spellcause4","spelldisintegrate","spelldisintegrate0","spellnothing","spellwall","spellfill","spellnoelement","spellnoelementnear","pilfercitizen","pilferflat","pilfernothing","pilfergold","talkflat","whereisstore","whereisnear","spelltown","spelltownlevel","sellworn","sellwornno","buymore","roomrestask","roomrestno","roomrestclock","roomjob","jobexpired","tavernjobdungeon","roomholiday","ninthchest","ninthflat","journeysick","journeysickno","rollmode","cheatkeys","jobexpiredmenu","roomrestwoken","personkilled","roomvision","roomvisionheal","musicvolume","wildtent","wildwhere","wildinnroom","mapsearch","wildwhereinn","talkinside","talkinsideask","hitcitizen","bashhouse","bashhouseopen","bashfar","bittenhatch","chestpick","chestopen","worthlesskey","bowbreak","arrowcapture","spellcapture","statusshield","zerokill","disintegrateself","groveboat","sellhalved","sellwrapped","kaelcreate","kaelkey","kaelgate","kaeltemple","classlist","questionscroll","guildagain","kaeltavern","cureallpaid","spelltransfer","spellabsorb","itemoffstatus","newgamejobs","newgamesecond","spelldisease","roomresthealwoken","personlevelzero","personmaterial","palaceendelsewhere","strikefirst","personcuirass","saveguardsseen","savemonster","luckfifty","zerokilltwo","bodygone","ratslant","snowvillage","flatback","twodoors","spellmissed","roomfewer","rumorimperial","lognone","crypttexts","wokenpast","spellmkcancel","spellmkleast","whereisone","castone","heldkey","jeweller","wildstart","wildstartinn","menuloadnew","menuloaddeath","menuloaddeathexit","menuloadleave","buyarmour","editorkeys","guildspellleave","roomrestlist","potionleave","magicleave","roomleave","cureleave","loglastpage","guildpoor","loadempty","mapboat","mapguards","menuloadempty","paralysed","position","repairbusy","repairnone","restnone","savecancel","storeback","storefull","wildask","worldmapback","mapbackcamp","classdrag","loadmoved","nameright","pointshold","sheetdrag","bardrag","viewdrag","sheetaway","mapaway"],"ok":true}
+{"t":1798382243,"cmd":"compare","args":["classdrag"],"ok":true,"session":"classdrag","end":"match"}
+{"t":1798382243,"cmd":"compare","args":["sheetdrag","--transplant","1"],"ok":true,"session":"sheetdrag","end":"match"}
+{"t":1798382244,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1798382286,"cmd":"mods","args":["--bugs","click_counts_where_let_go","region_acts_where_let_go","press_acts_let_go_elsewhere","list_arrows_run_while_held","screen_release_clicks"],"ok":true}
+{"t":1798382291,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}

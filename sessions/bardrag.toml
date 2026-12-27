@@ -1,0 +1,16 @@
+description = "the bar's buttons pressed elsewhere and let go on them: the status, the logbook, and after the automap's Exit"
+inputs = "bardrag.inputs"
+seconds = 96.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "0c8f2b10529faf26dddb4a64f4727c08250e9f3b997cf6e964cdda98e910fff1"
+run = "304ff0352d3cf202fcbcda24e2660eeb802ed7db5aa7615d3268214dbd07b1e4"
+ticks = 36
+clockwork = "0.1.0"
+memory = "4faf23dd8503ef476b5afee6a86421552c08e2ad343c6e359f47c85e5cbb6c42"
+identity = "31882c1a5d590c7da30ee13d244e8f8ff1909e9602ebfc30808f1f696fba676c"
