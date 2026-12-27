@@ -1,0 +1,15 @@
+# From power-on, a new game (the person's report, 2026-12-27): the class taken, the name's box: the right button pressed with
+# nothing typed, Enter with nothing typed, then a name and the right button.
+25000:{enter} {enter} {enter}
+62000:s
+76000:{esc}
+80000:{esc}
+84000:{esc}
+88000:{esc}
+96000:{enter}
+100000:{mouse 320 150 2}
+100300:{mouse 320 150 0}
+104000:{enter}
+108000:tester
+110000:{mouse 320 150 2}
+110300:{mouse 320 150 0}

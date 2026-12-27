@@ -401,7 +401,11 @@ impl Arena {
 
     /// `+12CCE` (after 20 retraces, `+12CD9`).
     fn attribute_arrows(&mut self) {
-        self.retraces(20);
+        // A point a round while the button is held, 20 retraces before each, and a click sooner than that after the last is
+        // lost (quirk `points_run_while_held`; fixed, a point a click, at once: `button_held`).
+        if rrc_runtime::keeps("points_run_while_held") {
+            self.retraces(20);
+        }
         let i = usize::from(self.creating.picked);
         let r = &mut self.player.record;
         let (Some(&value), Some(&base)) = (r.attributes.get(i), r.base_attributes.get(i)) else {

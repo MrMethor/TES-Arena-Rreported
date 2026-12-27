@@ -1,0 +1,18 @@
+# From power-on, a new game (the person's report, 2026-12-27): the class's list scrolled by its down arrow, the button held on
+# it and moved onto a row (Barbarian), let go there; then the up arrow held to the list's top, and from it onto the row then
+# selected (Acrobat), let go there.
+25000:{enter} {enter} {enter}
+62000:s
+76000:{esc}
+80000:{esc}
+84000:{esc}
+88000:{esc}
+95000:{click 136 117}
+97000:{click 136 117}
+99000:{mouse 136 117 0}
+100000:{mouse 136 117 1}
+100600:{mouse 136 84 1}
+101500:{mouse 136 84 0}
+103000:{mouse 136 22 1}
+105000:{mouse 136 49 1}
+106000:{mouse 136 49 0}

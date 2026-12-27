@@ -5708,8 +5708,10 @@ impl Screen {
         if scene.stage == Stage::MainMenu {
             // Out of the world (the player's death): the world's next pass is a first one again.
             self.in_world = false;
-            let polled = !scene.drawn.contains(&drawn::Drawn::MainMenu);
-            self.main_menu(scene, frame, polled);
+            // What the pass drew before it came to the menu (the load screen's last poll).
+            let begun = scene.drawn.iter().position(|d| *d == drawn::Drawn::MainMenu);
+            self.records(&scene.drawn[..begun.unwrap_or(0)], frame);
+            self.main_menu(scene, frame, begun.is_none());
             return;
         }
         // The creation's screens: what their code drew.
@@ -6945,6 +6947,10 @@ impl Screen {
         let n = frame.pixels.len().min(self.buffer.len());
         frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
         if polled {
+            // The screen is the menu's, copied whole: what another screen (the load screen, left by Esc) kept under the
+            // pointer isn't there to be put back (+010E2's `pointer_drawn` & FFFEh).
+            self.screen_pointer.forget();
+            self.screen_pointer.in_buffer = false;
             self.screen_pointer
                 .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
         }

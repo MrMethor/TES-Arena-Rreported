@@ -85,6 +85,10 @@ pub struct Buttons {
     pub index: u16,
     #[serde(default)]
     pub screens: Vec<Screen>,
+    /// The button the mouse's now held went down on, for `held_button_slides` fixed (the port's own): its place and one,
+    /// past them all for none; 0, not held.
+    #[serde(default)]
+    pub pressed: u8,
 }
 
 /// The poll: one more round, or what came (a key, 0 for a button).
@@ -133,7 +137,7 @@ impl Arena {
             let Some(screen) = self.innermost() else {
                 return true;
             };
-            let hit = self.button_hit(screen, key);
+            let hit = self.button_held(screen, self.button_hit(screen, key));
             self.buttons.index = hit.map_or(buttons(screen).len(), |i| i) as u16;
             if let Some(i) = hit {
                 // The screen as the poll drew it, the pointer on the button, while the button is held: a picture between
@@ -190,6 +194,7 @@ impl Arena {
         if self.movement.buttons != 0 {
             return Polled::Came(0);
         }
+        self.buttons.pressed = 0;
         match crate::editor::take_key(tick) {
             Some(k) if k != 0 => Polled::Came(k),
             _ => Polled::Again,
@@ -221,6 +226,28 @@ impl Arena {
         })
     }
 
+    /// A round that doesn't wait for the mouse's buttons (DS:B7C4 & 4) acts on the button the mouse is on now, wherever it
+    /// went down: held on the list's arrow and moved over an item, it picks the item (quirk `held_button_slides`; fixed,
+    /// only the one it went down on, `None` for the others).
+    fn button_held(&mut self, screen: Screen, hit: Option<usize>) -> Option<usize> {
+        if self.movement.buttons == 0 {
+            self.buttons.pressed = 0;
+            return hit;
+        }
+        let on = hit.map_or(buttons(screen).len(), |i| i) as u8 + 1;
+        let answered = self.buttons.pressed != 0;
+        if !answered {
+            self.buttons.pressed = on;
+        }
+        // The attributes' arrows, a round of theirs while the button is held (quirk `points_run_while_held`).
+        let arrows = screen == Screen::Attributes && hit == Some(crate::attributes::ARROWS);
+        if answered && arrows && !rrc_runtime::keeps("points_run_while_held") {
+            return None;
+        }
+        let slid = self.buttons.flags & NO_RELEASE != 0 && self.buttons.pressed != on;
+        hit.filter(|_| !slid || rrc_runtime::keeps("held_button_slides"))
+    }
+
     /// `+17761`: update_mouse while a button is down. No sync point: the late reads say when it was let go.
     /// The reads that found a button down.
     pub(crate) fn buttons_let_go(&mut self, tick: &Tick) -> u32 {
@@ -228,6 +255,7 @@ impl Arena {
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             if self.movement.buttons == 0 {
+                self.buttons.pressed = 0;
                 return down;
             }
             down = down.saturating_add(1);

@@ -61,7 +61,7 @@ Open an issue in this repository's **Issues** tab with:
 - a screenshot or a short video, if it's something you can see or hear
 - your `saves` folder and `arena.toml`, zipped, if it happens in a certain save
 
-If the game closes or freezes, turn on "Console window beside the game" in `arena-settings.exe`, make it happen again and copy the text from that window.
+If the game closes with an error, attach the `arena-crash` folder it leaves beside `arena.exe`, zipped. If it freezes, turn on "Console window beside the game" in `arena-settings.exe`, make it happen again and copy the text from that window.
 
 If you can, check whether the DOS version does the same. Many of the original's bugs are kept on purpose and have a switch in the settings.
 

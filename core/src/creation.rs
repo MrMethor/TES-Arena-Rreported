@@ -423,6 +423,14 @@ impl Arena {
                     let before = running.wait;
                     let polled = self.edit_poll(tick, &mut running);
                     self.write_name(&running.editor);
+                    // Ended with nothing typed (Enter, or the right button), the prompt is taken away and made again (quirk
+                    // `empty_name_asked_again`; fixed, it stays as it is).
+                    if running.wait == editor::Wait::EnterRelease
+                        && running.editor.text().is_empty()
+                        && !rrc_runtime::keeps("empty_name_asked_again")
+                    {
+                        (running.wait, running.ended) = (editor::Wait::Key, None);
+                    }
                     match polled {
                         editor::Polled::Again => {
                             self.naming.running = Some(running);

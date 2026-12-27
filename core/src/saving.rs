@@ -258,9 +258,16 @@ impl Arena {
     /// A poll of the slot list's `wait_for_click`: Esc cancels (+267D1, carry: the screen ends with save_slot
     /// game_number's, +261E2); a click on a row of the list's x waits for its release; any other back to the wait.
     fn slots_poll(&mut self, tick: &Tick) -> Polled {
+        let at = (self.mouse.x, self.mouse.y);
         let clicked = self.poll_click(tick);
         let (x, y) = (self.mouse.x, self.mouse.y);
         self.drawn.push(Drawn::Poll(x, y));
+        // The mouse moved in this pass and Esc came later in it: the original's rounds between showed the pointer there, a
+        // picture between ticks (`loadmoved`'s tick 7: 124 refreshes).
+        self.pointer_rounds = u16::from((x, y) != at || self.pointer_rounds != 0);
+        if self.pointer_rounds != 0 && clicked.is_some_and(|(x, _)| (x as i16) < 0) {
+            self.drawn.push(Drawn::Held);
+        }
         let Some((x, y)) = clicked else {
             return Polled::Again;
         };

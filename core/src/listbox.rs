@@ -64,7 +64,14 @@ pub struct ListBox {
     /// thumb's edges (+2Ch, +2Dh) and its inside (+2Eh).
     #[serde(default)]
     pub colours: [u8; 5],
+    /// Where the left button now held went down, for `list_drag_picks` fixed (the port's own): a region and one,
+    /// `ELSEWHERE`, or 0, not held.
+    #[serde(default)]
+    pub pressed: u8,
 }
+
+/// The button went down outside the list box, or before it opened.
+const ELSEWHERE: u8 = 0xFF;
 
 /// A list box's spec as the program holds it, at a DS offset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,6 +120,7 @@ impl Arena {
         // +31D44, +32205: the list's and the bar's regions kept from the buffer.
         self.drawn.push(Drawn::ListOpen(spec));
         self.select(0);
+        self.list.pressed = if self.movement.buttons & 1 != 0 { ELSEWHERE } else { 0 };
         let _ = self.list_input(tick, spec, row);
         self.list_drawn(spec);
     }
@@ -192,7 +200,9 @@ impl Arena {
     /// and ends the list if it set `button_flags` & 1 (cleared); else the keys; else the right button or Esc, when
     /// the spec cancels: the buttons and Esc let go, none selected, the end.
     fn list_input(&mut self, tick: &Tick, spec: Spec, row: u8) -> Option<u16> {
-        if self.movement.buttons & 1 != 0 {
+        if self.movement.buttons & 1 == 0 {
+            self.list.pressed = 0;
+        } else {
             let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
             for i in 0..4 {
                 let r = spec.region(i).map(|v| v as i16);
@@ -202,6 +212,14 @@ impl Arena {
                     && y <= r[1].wrapping_add(r[3]);
                 if !inside {
                     continue;
+                }
+                // The handler of the region the mouse is in now, wherever the button went down: held on an arrow and
+                // moved over a row, it picks the row (quirk `list_drag_picks`; fixed, only the region it went down in).
+                if self.list.pressed == 0 {
+                    self.list.pressed = i as u8 + 1;
+                }
+                if self.list.pressed != i as u8 + 1 && !rrc_runtime::keeps("list_drag_picks") {
+                    return None;
                 }
                 match i {
                     0 => self.list_up(spec),
@@ -214,6 +232,9 @@ impl Arena {
                     return Some(self.list.rows[SELECTED]);
                 }
                 return None;
+            }
+            if self.list.pressed == 0 {
+                self.list.pressed = ELSEWHERE;
             }
         }
         let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
@@ -402,6 +423,13 @@ impl Arena {
             }
         }
         self.select(at);
+        // Selected, it is drawn so only once the button is let go, by the next round (quirk `list_click_drawn_late`;
+        // fixed, as it is pressed).
+        if !rrc_runtime::keeps("list_click_drawn_late") {
+            self.list_drawn(spec);
+            self.pointer_polled();
+            self.drawn.push(Drawn::Held);
+        }
         // +31FDB: update_mouse until the left button is let go, nothing drawn: the screen as the last round drew it,
         // the pointer where the button went down, a picture between ticks once the wait went through two refreshes'
         // reads (Rrecreate D269: `repairdear`'s counter list at tick 11, 149 refreshes with the pointer on NO).
@@ -445,5 +473,38 @@ impl Arena {
             y = bar[1].wrapping_add(bar[3]).wrapping_sub(self.list.thumb[H]);
         }
         self.list.thumb[Y] = y;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rrc_runtime::Simulation;
+
+    /// The class's list, its second row pressed: kept, nothing is drawn while the button is down; fixed, the row selected is.
+    #[test]
+    fn a_row_pressed_is_drawn_both_ways() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            eprintln!("skipped: no game (RRC_GAME)");
+            return;
+        }
+        let spec = Spec { at: 0x515A };
+        let pressed = || {
+            let mut a = Arena::start();
+            a.set_up_list(spec, 18, 12);
+            a.select(0);
+            let list = spec.region(3);
+            (a.mouse.x, a.mouse.y) = (list[0] + 9, list[1] + 18);
+            a.movement.buttons = 1;
+            a.mouse.bounds = vec![0, 319, 0, 199];
+            let inputs = rrc_platform::inputs(&[("mouse", &[0u8; 64])]);
+            let tick = Tick { number: 1, sync: "list_wait", inputs: &inputs, spun: None, next: None };
+            a.list_click(&tick, spec, 12);
+            assert_eq!(a.list.rows[SELECTED], 1);
+            a.drawn.iter().any(|d| matches!(d, Drawn::ListRows { rows, .. } if rows[SELECTED] == 1))
+        };
+        assert!(!pressed(), "drawn by the next round");
+        rrc_runtime::fix("list_click_drawn_late");
+        assert!(pressed(), "drawn as it is pressed");
     }
 }

@@ -29,6 +29,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   player's chances against fire, cold and shock, read from the data segment's variables at some levels (quirk
   `player_levels_from_variables`; the port had the program file's bytes there). The creatures' own are read from the draw
   buffer as each is made: the hook `creature_levels_read` gives them, in place of the tick's input.
+- **2026-12-27, what the person found in the release 3428e56a6**, each checked on the original first by a short session. The
+  original's own, now with switches and begun fixed: a drag let go over a list's row picks it (`classdrag`, quirk
+  `list_drag_picks`), or slides from one button to another (`sheetdrag`, `held_button_slides`); a right click at an empty name asks for it
+  again (`nameright`, `empty_name_asked_again`); a held arrow runs through the points, a wait at each (`pointshold`,
+  `points_run_while_held`); a row is drawn pressed only once the button is let go (`list_click_drawn_late`, a test). The port's, mended:
+  the main menu drawn with a pointer left from the list of saves (`loadcancel`, `loadmoved`); the class list slow under the mouse (its
+  list polled every second refresh, a press answered a round later, and a frame of the platform's: Rrecreate D305; 8 to 21 ms
+  from the mouse to the picture now, 24 to 54 before). **Not met again: a crash as a sword was put on.** Every item record of 172,164
+  made was put on, and some 2,700 random plays and a new game by hand ran through. A crash now leaves `arena-crash/` beside the
+  program (Rrecreate D304): ask for it, and `arena play --again DIR` here runs the pass that stopped. A spell numbered past
+  the records, which `record()` had ended the port by, reads as an empty one.
 - **2026-12-27, all 500 sessions played by the port alone at full speed**: as the original, three of them to the tick where a clock or
   a click takes them elsewhere (`kaelgate`, `kaeltemple`, `roomholiday`). One fault: Print with the log missing found nothing where the original finds the frame's leavings (`lognone`).
 - **2026-12-26, the places no session had run** (`rrc unrun`: 60 before, 39 after, each of those judged one no play reaches or

@@ -368,7 +368,18 @@ impl Arena {
         // the screen's next refresh begins, so the pass's end at its retraces' last refresh after it, on the screen's
         // own grid (Rrecreate D197's check found the next pass a frame late counted from the frame after the pass, and
         // a moment late counted as whole frames from the pass).
-        let retraces = std::mem::take(&mut devices.retraces);
+        let mut retraces = std::mem::take(&mut devices.retraces);
+        // A list box's two retraces a round (+31C8F) are its pace while an arrow or a key is held. With nothing held a round
+        // only moves the pointer, and goes with every refresh, as the other screens' do; and a press the last round read,
+        // which the next one's handlers answer, is answered at once.
+        if self.waits_at() == "list_wait" {
+            let held = devices.mouse.buttons != 0 || devices.keyboard.keys.iter().any(|&down| down != 0);
+            if self.movement.buttons & 1 != 0 && self.list.pressed == 0 {
+                retraces = 0;
+            } else if !held {
+                retraces = retraces.min(1);
+            }
+        }
         if retraces != 0 {
             let refresh = devices.passed * PIT_HZ / 1_000_000 / REFRESH_PIT + u64::from(retraces);
             devices.until = (refresh * REFRESH_PIT * 1_000_000).div_ceil(PIT_HZ);
@@ -638,9 +649,10 @@ mod tests {
         // The pass that took the key: the menu's fade, then the screen black.
         let at = shown.iter().position(|(_, pictures, _)| !pictures.is_empty()).expect("the menu's fade");
         let (fade, black) = (&shown[at].1, &shown[at].2);
-        assert_eq!(fade.len(), 8, "7 steps and their end, shown for none (D181)");
+        assert_eq!(fade.len(), 9, "the menu, 7 steps and their end, shown for none (D181)");
         assert!(fade.iter().all(|s| s.frame.pixels == menu.pixels), "the menu fades as it is");
-        assert!(fade[0].frame.palette != menu.palette && fade[0].refreshes == 3);
+        assert!(fade[0].frame.palette == menu.palette, "the menu until its first step is whole");
+        assert!(fade[1].frame.palette != menu.palette && fade[1].refreshes == 3);
         assert!(black.palette.iter().all(|&c| c == 0) && black.pixels.iter().all(|&p| p == 0));
         // Then the FLC's frames from its first, each its tick's screen.
         let mut flc = crate::flc_player::Player::open("SCROLL.FLC").expect("scroll.flc");

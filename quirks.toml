@@ -470,6 +470,16 @@ provenance = "agent"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 
 [[quirk]]
+name = "empty_name_asked_again"
+at = "ACD.EXE+140C9"
+what = "the name's entry ended with nothing typed, by Enter or the right button (+0A17E: ended as by Enter), is taken away with a dissolve and made again with another"
+fix = "with nothing typed, Enter and the right button do nothing"
+shown = "nameright tick 17: the screen"
+plain = "An empty name's box is taken away and shown again"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "encumbrance_byte_wraps"
 at = "ACD.EXE+16733"
 what = "+166D9 scales the load's share of the band past the limit, (the part past it x 256) / (the limit / 2), up to about 170, by 256 / 100 (+17474) and keeps the low byte in encumbrance (DS:05BD): past a share of 99 the value passes 255 and wraps, so a load heavier by more than about a fifth of the limit walks as if lighter"
@@ -698,6 +708,16 @@ plain = "Prices over 131071 gold wrap round"
 provenance = "agent"
 
 [[quirk]]
+name = "held_button_slides"
+at = "ACD.EXE+176CD"
+what = "a screen of buttons whose rounds don't wait for the mouse's buttons (DS:B7C4 & 4: the equipment page, the attributes) acts each round on the button the mouse is on now: held on the list's arrow and moved over an item, the item is selected or put on"
+fix = "only the button it went down on answers while it is held"
+shown = "sheetdrag tick 11: movement.buttons"
+plain = "A held button acts on whatever it is moved over"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "holiday_date_read_astray"
 at = "ACD.EXE+2EB70"
 what = "+2EB3C past day 158h (no holiday left in the year) jumps to +2EB70 before SI is set, so DX is the word at the caller's DS:SI; %nhd (+2E30E, the next holiday's date from tomorrow) multiplies it by 1440 for the date, so from day 344 on its text's date is read from DS:1770 plus the code's place in the text (the trie leaves SI there, +1BCB4's text being at [9030h]:1770h): the loaded province's record (DS:1429) at 347h on"
@@ -907,6 +927,26 @@ what = "the level-up's attributes page (+12B6C) is drawn only where DS:1299 is 0
 fix = "DS:1299 0 as the level-up begins: the page drawn each time"
 shown = "levelupagain tick 15: creating.page_there"
 plain = "The level-up screen stays black"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
+name = "list_click_drawn_late"
+at = "ACD.EXE+31FDB"
+what = "a list box's row clicked is selected, then the button waited for, and only the next round draws it selected: nothing is seen while the button is down"
+fix = "drawn selected as it is pressed"
+shown = "test listbox::tests::a_row_pressed_is_drawn_both_ways: kept, nothing drawn while the button is down; fixed, the row selected"
+plain = "A list's row lights up only when the click is let go"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
+name = "list_drag_picks"
+at = "ACD.EXE+31DC4"
+what = "a list box's round (+31DC4) runs the handler of the region the mouse is in now, not of the one the button went down in: held on an arrow and moved over a row, the row is selected, or, if it is the one already selected, chosen"
+fix = "only the region the button went down in answers while it is held"
+shown = "classdrag tick 16: list.rows[1]"
+plain = "Holding a list's arrow and moving onto a row picks it"
 fixed = true
 provenance = "agent"
 
@@ -1173,6 +1213,16 @@ shown = "weaponcritical tick 40: player.record.magic_defence_low"
 plain = "Your spell resistances are read from the wrong place"
 provenance = "agent"
 evidence = "weaponcritical tick 40: 3Fh, the y of the start dungeon on the world's map"
+
+[[quirk]]
+name = "points_run_while_held"
+at = "ACD.EXE+12CCE"
+what = "the attributes' arrows wait 20 refreshes and then move a point, each round while the button is held: a click held longer moves several points, one sooner than 0.29 s after the last none"
+fix = "a point a click, at once"
+shown = "pointshold tick 52: player.record.attributes[1]"
+plain = "Points run while the arrow is held, and lag on a click"
+fixed = true
+provenance = "agent"
 
 [[quirk]]
 name = "poison_period_element"

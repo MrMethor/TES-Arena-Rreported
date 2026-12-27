@@ -18,6 +18,8 @@ use crate::{Arena, unported};
 const DS: u32 = 0x3BA00;
 /// A spell's record, and in it its name's place and its cost.
 const RECORD: usize = 85;
+/// What a number past the records gives.
+static NO_RECORD: [u8; RECORD] = [0; RECORD];
 const NAME: usize = 0x34;
 const COST: usize = 0x32;
 /// The panel's list (DS:5AF4), its colours (+25B18) and its font (DS:102E, `teenyfnt.dat`).
@@ -117,7 +119,7 @@ impl Spells {
         })
     }
 
-    /// A spell's record by its number (`spell_record` +2A369).
+    /// A spell's record by its number (`spell_record` +2A369); an empty one past them all.
     pub(crate) fn record(&self, number: u8) -> &[u8] {
         let (records, at) = if number & 0x80 != 0 {
             (&self.own, usize::from(number & 0x7F) * RECORD)
@@ -128,7 +130,7 @@ impl Spells {
             crate::unported(
                 "a spell's number past its records: the original reads on (3276:0, 3276:2A80)",
             );
-            &[]
+            &NO_RECORD
         })
     }
 

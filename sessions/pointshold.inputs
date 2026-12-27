@@ -1,0 +1,38 @@
+# From power-on, cell's character (the person's report, 2026-12-27): the attributes' up arrow held 2 s, then clicked four times
+# 0.12 s apart; the down arrow clicked, then held a second.
+25000:{enter} {enter} {enter}
+62000:s
+76000:{esc}
+80000:{esc}
+84000:{esc}
+88000:{esc}
+96000:{enter}
+100000:tester{enter}
+107000:{click 320 125}
+113000:{click 320 100}
+116000:{click 290 45}
+121000:{click 320 127}
+127000:{click 320 100}
+133000:{click 320 100}
+136000:{click 320 100}
+141000:{click 320 100}
+148000:{click 320 100}
+150000:{click 30 186}
+156000:{click 30 186}
+163000:{click 320 100}
+186000:{click 320 100}
+187500:{click 16 61}
+189000:{mouse 86 58 0}
+190000:{mouse 86 58 1}
+192000:{mouse 86 58 0}
+193000:{mouse 86 58 1}
+193060:{mouse 86 58 0}
+193120:{mouse 86 58 1}
+193180:{mouse 86 58 0}
+193240:{mouse 86 58 1}
+193300:{mouse 86 58 0}
+193360:{mouse 86 58 1}
+193420:{mouse 86 58 0}
+195000:{click 86 68}
+196000:{mouse 86 68 1}
+197000:{mouse 86 68 0}

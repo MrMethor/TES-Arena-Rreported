@@ -1,0 +1,16 @@
+# From sheetequip's tick 3, its five items there (the person's report, 2026-12-27): the character sheet (F1), Next Page to the
+# equipment; the button pressed on the list's left arrow, held and moved onto the second row, let go there; again onto the
+# first row, and again onto it, then selected.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{mouse 26 128 0}
+509000:{mouse 26 128 1}
+509500:{mouse 120 68 1}
+510300:{mouse 120 68 0}
+511500:{mouse 26 128 1}
+512000:{mouse 120 57 1}
+512800:{mouse 120 57 0}
+514000:{mouse 26 128 1}
+514500:{mouse 120 57 1}
+515300:{mouse 120 57 0}

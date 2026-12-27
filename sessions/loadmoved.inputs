@@ -1,0 +1,11 @@
+# From power-on, the main menu's Load game, the mouse moved over the slot list, Esc back to the main menu, the mouse moved there
+# (the person's report, 2026-12-27).
+25000:{enter} {enter} {enter}
+62000:{click 320 30}
+65000:{mouse 200 90 0}
+66000:{mouse 400 120 0}
+67000:{keydown esc}
+67300:{keyup esc}
+70000:{mouse 400 121 0}
+71000:{mouse 300 150 0}
+72000:{mouse 200 100 0}
