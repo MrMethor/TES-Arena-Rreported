@@ -31940,3 +31940,4 @@
 {"t":1798378229,"cmd":"compare","args":["sheetdrag","--transplant","1","--fix","held_button_slides"],"ok":false,"sourced":1}
 {"t":1798378301,"cmd":"quirk","args":["--unshown"],"ok":true}
 {"t":1798378348,"cmd":"mods","ok":true}
+{"t":1798379483,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
