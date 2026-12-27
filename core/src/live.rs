@@ -243,6 +243,9 @@ impl Live for Arena {
         self.music_driver.runs()
     }
 
+    /// `between` runs the music driver alone: the song plays on under the settings' page (Rrecreate D310).
+    const MUSIC_ALONE: bool = true;
+
     /// The song's next services on a copy of the driver, each when its timer comes (`between`).
     fn ahead(&self, devices: &Devices, host: &Host, us: u64) -> Option<Vec<(u64, (u16, u8))>> {
         let mut driver = self.music_driver.clone();

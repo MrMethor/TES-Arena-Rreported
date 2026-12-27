@@ -19,8 +19,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 - **2026-12-27, the settings in the game** (the person's wish; Rrecreate D309): the platform draws the page, `app/src/look.rs`
   gives it Arena's fonts (FONT_D, FONT_A), stone and gold (POPUP11.IMG, OP.IMG, ARENARW.IMG, all read from the player's copy), and
-  the two gears: at 277,27 of the main menu, in its picture's ink, and at 296,13 of the pause screen, in its words' gold (C0h) with
-  their shadow (101, 77, 24, a pixel down and a pixel left). The core has no part in it. `arena-settings.exe` isn't
+  the two gears: at 277,27 of the main menu, in its picture's ink, and at 297,13 of the pause screen, as its arrows for the sound and
+  the music are (filled 158, 117, 12, lit from the top right, 215, 159, 7, its other edges 101, 77, 24). Each is given by the stage and
+  the modal the game is at: found by the picture alone, the pause screen's came up in pieces over a dark corner of the world's view.
+  The music goes on under the page (`Live::MUSIC_ALONE`, Rrecreate D310: Arena's `between` runs its driver and nothing else), and the
+  port on its own begins on the whole display without a console (an `arena.toml` already there keeps what it says). The core has no
+  part in the page. `arena-settings.exe` isn't
   in the package any more (the person's word). A switch's hover text is `explains` and
   `mended` in `quirks.toml`: what the code does wrong, with its numbers, in plain technical sentences (the person's word on the first
   draft: too vague and too alike); each was read against its `what` and `fix`. A test in `look.rs` holds every one to the page's

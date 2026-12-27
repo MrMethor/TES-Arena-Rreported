@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use arena_core::{Arena, Screen, game_file, main_menu};
+use arena_core::{Arena, Modal, Screen, Stage, game_file, main_menu};
 use rrc_platform::menu::look::{Colours, Font, Icon, Look, Picture, Style};
 use rrc_platform::mods::Now;
 
@@ -27,16 +27,18 @@ const COG: [&str; 15] = [
 ];
 /// The game's screen's width.
 const WIDTH: usize = 320;
-/// The game menu's gold, which its words are written in; and that a shade up and the stone's darkest.
+/// The game menu's gold, which its words are written in and its arrows' lit edges; and that a shade up and the stone's darkest.
 const GOLD: [u8; 3] = [215, 159, 7];
 const LIT_GOLD: [u8; 3] = [255, 184, 0];
 const DARK: [u8; 3] = [10, 10, 20];
-/// The shadow of the game menu's words.
-const WORDS_SHADOW: [u8; 3] = [101, 77, 24];
+/// What its arrows are filled with, and their edges in the shadow.
+const ARROW: [u8; 3] = [158, 117, 12];
+const ARROW_SHADOW: [u8; 3] = [101, 77, 24];
 
 #[derive(Default)]
 pub struct Settings {
-    icons: Vec<Icon>,
+    /// The main menu's and the game menu's.
+    icons: [Icon; 2],
 }
 
 impl Look<Arena, Screen> for Settings {
@@ -45,7 +47,7 @@ impl Look<Arena, Screen> for Settings {
         let (menu, stone) = (Img::read("OP.IMG")?, Img::read("POPUP11.IMG")?);
         let colours: Vec<u8> = game_file("PAL.COL")?.iter().skip(8).map(|c| c >> 2).collect();
         let pointer = game_file("ARENARW.IMG")?;
-        self.icons = vec![main_menu_s(), game_menu_s(&menu, &colours)];
+        self.icons = [main_menu_s(), game_menu_s(&menu, &colours)];
 
         let plate = |x, y| menu.part((x, y), (7, 6));
         let pictures = [
@@ -93,8 +95,12 @@ impl Look<Arena, Screen> for Settings {
         })
     }
 
-    fn icons(&self, _: &Now<Arena, Screen>) -> &[Icon] {
-        &self.icons
+    fn icons(&self, now: &Now<Arena, Screen>) -> &[Icon] {
+        match (now.state.stage, now.state.modal) {
+            (Stage::MainMenu, _) => &self.icons[..1],
+            (Stage::Game, Modal::GameMenu) => &self.icons[1..],
+            _ => &[],
+        }
     }
 }
 
@@ -145,18 +151,25 @@ fn cog((x, y): (i32, i32)) -> bool {
     row.zip(usize::try_from(x).ok()).is_some_and(|(row, x)| row.as_bytes().get(x) == Some(&b'#'))
 }
 
-/// The game menu's: the cog in its words' gold, with their shadow, a pixel down and a pixel left.
+/// The game menu's: the cog as its arrows for the sound and the music are, lit from the top right.
 fn game_menu_s(menu: &Img, palette: &[u8]) -> Icon {
-    let shadow = Style::nearest(palette, WORDS_SHADOW);
-    let of = |gold: [u8; 3]| {
-        let gold = Style::nearest(palette, gold);
-        Picture::of(16, 16, |x, y| {
+    let of = |colours: [[u8; 3]; 3]| {
+        let [fill, light, shadow] = colours.map(|colour| Style::nearest(palette, colour));
+        Picture::of(15, 15, |x, y| {
             let (x, y) = (x as i32, y as i32);
-            if cog((x - 1, y)) { Some(gold) } else { cog((x, y - 1)).then_some(shadow) }
+            let edge = |(i, j)| !cog((x + i, y + j));
+            cog((x, y)).then_some(if edge((0, -1)) || edge((1, 0)) {
+                light
+            } else if edge((0, 1)) || edge((-1, 0)) {
+                shadow
+            } else {
+                fill
+            })
         })
     };
-    let at = (296, 13);
-    Icon { at, picture: of(GOLD), lit: of(LIT_GOLD), over: menu.part(at, (16, 16)) }
+    let at = (297, 13);
+    let lit = [GOLD, LIT_GOLD, ARROW];
+    Icon { at, picture: of([ARROW, GOLD, ARROW_SHADOW]), lit: of(lit), over: menu.part(at, (15, 15)) }
 }
 
 /// The main menu's: the cog drawn in the picture's ink, a red stone in its middle.
@@ -196,6 +209,24 @@ mod tests {
         assert!(cog((6, 0)) && !cog((7, 7)) && !cog((-1, 7)) && !cog((7, 15)));
     }
 
+    #[test]
+    fn each_cog_is_on_its_own_screen_alone() {
+        let mut look = Settings::default();
+        (look.icons[0].at, look.icons[1].at) = ((277, 27), (297, 13));
+        let mut state = Arena { stage: Stage::MainMenu, ..Arena::default() };
+        let presentation = Screen::default();
+        let of = |state: &Arena| {
+            let icons = look.icons(&Now { state, presentation: &presentation, us: 0 });
+            icons.iter().map(|icon| icon.at).collect::<Vec<_>>()
+        };
+        assert_eq!(of(&state), [(277, 27)]);
+        state.stage = Stage::Game;
+        for (modal, at) in [(Modal::World, None), (Modal::GameMenu, Some((297, 13))), (Modal::Automap, None)] {
+            state.modal = modal;
+            assert_eq!(of(&state), at.into_iter().collect::<Vec<_>>(), "{modal:?}");
+        }
+    }
+
     /// With the game's files there (`RRC_GAME`): its page is made of them, and everything said on it has room.
     #[test]
     fn the_page_is_made_of_the_game_s_files() {
@@ -205,7 +236,10 @@ mod tests {
         let mut look = Settings::default();
         let style = look.style().unwrap();
         assert_eq!((style.font.height, style.title.height, style.font.width("a b")), (7, 11, 14));
-        assert_eq!(look.icons.len(), 2);
+        // The game menu's in the colours of its own arrow: the first of SOUND's, its middle, its lit edge and its other.
+        let (menu, cog) = (Img::read("OP.IMG").unwrap(), &look.icons[1].picture);
+        let arrow = [(54, 84), (56, 81), (52, 81)].map(|at| menu.part(at, (1, 1)).pixels[0]);
+        assert_eq!([cog.at(7, 2), cog.at(7, 0), cog.at(1, 8)], arrow);
         let abouts: Vec<_> = arena_mods::all().iter().map(|it| it.about()).collect();
         let bugs = rrc_platform::settings::bugs(<Arena as rrc_platform::Live>::QUIRKS).unwrap();
         assert_eq!(rrc_platform::menu::unfit(&style, &abouts, &bugs), Vec::<String>::new());
