@@ -2,8 +2,8 @@
 # Builds the port's two Windows releases on a Linux machine (a cloud session: notes/cloud.md), into dist/:
 #
 #   arena-port-REV-windows-x64.zip  the port to play: arena.exe alone (Rrecreate D226), which finds the game, unpacks
-#                                   its program and plays from power-on in a window with sound; and
-#                                   arena-settings.exe, the display's settings and the bugs' switches (Rrecreate D284).
+#                                   its program and plays from power-on in a window with sound. Its settings are in it (Rrecreate
+#                                   D309); the person had arena-settings.exe left out (2026-12-27).
 #   arena-live-REV-windows-x64.zip  the live comparison (Rrecreate M6.5): "Live test (M6.5).bat" plays the original
 #                                   in Clockwork's window and follows the port alongside, as play-live.cmd does.
 #
@@ -30,25 +30,21 @@ port_rev="$(git -C "$here" rev-parse --short HEAD)"
 rrecreate_rev="$(git -C "$rrecreate" rev-parse --short HEAD)"
 rev="$port_rev-rrecreate-$rrecreate_rev"
 
-(cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork -p rrc-settings --quiet)
+(cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork --quiet)
 (cd "$here" && cargo build --release --target "$target" -p arena-port -p arena-core --quiet)
 bin_rr="$rrecreate/target/$target/release"
 bin_port="$here/target/$target/release"
-say "built" "rrc.exe, clockwork.exe, arena-settings.exe ($rrecreate_rev), arena.exe, arena-core.exe ($port_rev)"
+say "built" "rrc.exe, clockwork.exe ($rrecreate_rev), arena.exe, arena-core.exe ($port_rev)"
 # The OPL3 emulator arena.exe links (Nuked OPL3 in Rust, LGPL): its licence goes with it.
 opl="$(cd "$here" && cargo metadata --format-version 1 --quiet | python3 -c '
 import json, os, sys
 m = json.load(sys.stdin)
 print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "nuked-opl3"))')"
-# What arena-settings.exe links: each crate and its licence, and its fonts' licences.
-settings_crates() {
-  (cd "$rrecreate" && cargo tree -p rrc-settings --target "$target" -e normal --prefix none -f '{p} {l}' --quiet) \
+# What arena.exe links: each crate and its licence.
+crates() {
+  (cd "$here" && cargo tree -p arena-port --target "$target" -e normal --prefix none -f '{p} {l}' --quiet) \
     | sed 's/ (\*)$//; s/ (\/[^)]*)//; s/ (proc-macro)//' | sort -u
 }
-fonts="$(cd "$rrecreate" && cargo metadata --format-version 1 --quiet | python3 -c '
-import json, os, sys
-m = json.load(sys.stdin)
-print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "epaint_default_fonts"))')/fonts"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -135,29 +131,26 @@ EOF
 
 # 1. The port to play (Rrecreate D226): arena.exe alone. Started, it finds the game where Steam put it or asks once,
 # unpacks its program and plays from power-on; nothing beside it is needed, and it makes only arena.toml (the game's
-# folder, and what arena-settings.exe sets) and saves\ beside itself.
+# folder, and what its settings set) and saves\ beside itself.
 one="$work/arena-port-$rev"
 mkdir -p "$one/licences"
 cp "$bin_port/arena.exe" "$one/"
-cp "$bin_rr/rrc-settings.exe" "$one/arena-settings.exe"
-settings_crates > "$work/crates.txt"
-crlf "$work/crates.txt" "$one/licences/arena-settings-crates.txt"
-for licence in "$fonts"/*.txt; do crlf "$licence" "$one/licences/arena-settings-fonts-$(basename "$licence")"; done
+crates > "$work/crates.txt"
+crlf "$work/crates.txt" "$one/licences/crates.txt"
 cp "$rrecreate/LICENSE" "$one/licences/rrecreate-MIT.txt"
 cp "$opl/LICENSE" "$one/licences/nuked-opl3-LGPL-2.1.txt"
 printf '%s\n' \
   "arena.exe is built on Rrecreate's runtime and platform, MIT (rrecreate-MIT.txt):" \
   "https://github.com/MrMethor/Rrecreate, commit $rrecreate_rev. Its OPL3 sound is Nuked OPL3 in Rust," \
   "nuked-opl3 0.1, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt): https://github.com/tgies/nuked-opl3-rs." \
-  "arena-settings.exe is Rrecreate's too, built on egui; arena-settings-crates.txt has what it links, each with its" \
-  "licence, and arena-settings-fonts-*.txt its fonts'." \
+  "crates.txt has every crate it links, each with its licence." \
   > "$work/notice1.txt"
 crlf "$work/notice1.txt" "$one/licences/README.txt"
 printf '%s\n' \
   "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \
-  "arena.exe            the game" \
-  "arena-settings.exe   fullscreen, resolution, the picture's shape, mods, the original's bugs (F12 opens it in the game)" \
+  "Start arena.exe. The settings (display, mods, the original's bugs) are in the game: the gear on the main menu and" \
+  "the pause screen, or F12 anywhere." \
   "" \
   "It needs your copy of Arena (CD 1.07, as on Steam) and asks for its folder once if it can't find it. Your saves" \
   "are in saves\\, your settings in arena.toml: delete it to start over." \

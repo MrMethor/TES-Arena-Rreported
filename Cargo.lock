@@ -52,6 +52,7 @@ version = "0.1.0"
 dependencies = [
  "arena-core",
  "arena-mods",
+ "rrc-platform",
 ]
 
 [[package]]
@@ -257,6 +258,12 @@ dependencies = [
  "miniz_oxide",
  "zlib-rs",
 ]
+
+[[package]]
+name = "font8x8"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "875488b8711a968268c7cf5d139578713097ca4635a76044e8fe8eedf831d07e"
 
 [[package]]
 name = "futures"
@@ -730,6 +737,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "rrc-platform"
 version = "0.1.0"
 dependencies = [
+ "font8x8",
  "minifb",
  "nuked-opl3",
  "rrc-runtime",

@@ -107,6 +107,10 @@ mod death;
 mod journey;
 mod worldmap;
 
+// What the settings' look is made of (Rrecreate D309): the game's files, and a screen of its own.
+pub use interface::main_menu;
+pub use texts::game_file;
+
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
 
@@ -7850,10 +7854,10 @@ fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
     Some(start..end + 1 + after)
 }
 
-/// The port, with these `mods` beside it (Rrecreate D303): a comparison's run, or played (from power-on, or `play --start DIR`,
-/// from where `rrc start` left the original).
-pub fn main(mods: rrc_platform::mods::Mods<Arena, Screen>) -> std::process::ExitCode {
-    rrc_platform::main("Arena", None, mods).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
+/// The port, with what is `beside` it (Rrecreate D303, D309): a comparison's run, or played (from power-on, or `play --start
+/// DIR`, from where `rrc start` left the original).
+pub fn main(beside: impl Into<rrc_platform::mods::Beside<Arena, Screen>>) -> std::process::ExitCode {
+    rrc_platform::main("Arena", None, beside).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
 
 /// A message box's look's colour that asks for the colour texts are drawn in as it is (DS:9288: `Drawn::TextBox`'s

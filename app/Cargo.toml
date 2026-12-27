@@ -12,3 +12,4 @@ path = "src/main.rs"
 [dependencies]
 arena-core = { path = "../core" }
 arena-mods = { path = "../mods" }
+rrc-platform = { path = "../../Rrecreate/platform" }

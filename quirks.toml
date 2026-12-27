@@ -5,6 +5,8 @@ what = "an Argonian's plain helm's extra on the figure (+139F0: mliz?.img, the h
 fix = "the picture drawn by +17619 with 0 (4): read into DS:9030's frame, no block"
 shown = "test sheet::tests::an_argonian_s_helm_block_both_ways: kept, each figure with mliz0.img leaves 24 paragraphs of the heap allocated; fixed, none"
 plain = "An Argonian's plain helm slowly uses up memory"
+explains = "Each time an Argonian is drawn in a plain helm (sheet, equipment, level-up), the background under it is saved to a new 384-byte block that is never freed. After enough of them allocations start to fail."
+mended = "no block is allocated."
 provenance = "agent"
 
 [[quirk]]
@@ -14,6 +16,8 @@ what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against
 fix = "category 0"
 shown = "bittenrace tick 153: spells.status[0]"
 plain = "Armour never protects against diseases"
+explains = "Bites from undead can carry a disease and armour gets a save against it. The save asks for armour category 4. Categories only go from 0 to 3, so it always fails."
+mended = "asks for category 0."
 provenance = "agent"
 evidence = "the asm: +2AE69, +18F13; hit-43 compares"
 
@@ -24,6 +28,8 @@ what = "A journey's arrival text (+04ACD) waits with message_wait alone (+16E76)
 fix = "the buttons' release waited for after the box (+08FC4), as a message box does"
 shown = "questback tick 51: movement.buttons"
 plain = "Closing the arrival text also clicks what is behind it"
+explains = "The arrival box waits for the mouse button to go down but not for it to come up again. The world then sees the same press as a new click and can open a door or a city gate under the pointer."
+mended = "waits for the release, like every other message box."
 provenance = "agent"
 evidence = "questback: the arrival box's click lets go on Winterhold's gate in view, out to the wilderness; questheartgive: on Eldenroot's palace door, in"
 
@@ -34,6 +40,8 @@ what = "an arrow is moved 200 along its angle (+2A0E3, +2A0EF), then +0FDEA writ
 fix = "the arrow starts 200 along its angle ahead of the view's place"
 shown = "bow tick 17: missiles.records[0].x"
 plain = "Your arrows start at your feet, not ahead of you"
+explains = "An arrow's start point is moved 200 units forward, then the old position is written back from the registers. Arrows spawn on top of you, about a square and a half too far back."
+mended = "the moved position is kept."
 provenance = "agent"
 
 [[quirk]]
@@ -43,6 +51,8 @@ what = "+238CB calls +12974 for the Oghma Infinium without setting CX, which the
 fix = "one level's draws (CX 1)"
 shown = "artifactlevel tick 15: random.seed"
 plain = "Oghma Infinium's level-up bonus depends on the mouse"
+explains = "The loop that rolls the Oghma Infinium's bonus points never sets its counter. It holds the pointer's x position from the last message box, so the generator is advanced that many times. The bonus is always 50."
+mended = "one roll, as for a normal level-up."
 provenance = "agent"
 
 [[quirk]]
@@ -52,6 +62,8 @@ what = "an aura's distance is of the monster's own coordinates, the routine read
 fix = "measures from the player"
 shown = "auraharm tick 9: random.seed"
 plain = "Monsters' auras almost never reach you"
+explains = "Aura range is computed from the monster's own coordinates, not from the difference between its position and yours. Only a monster next to the map's origin ever passes the check."
+mended = "uses the distance between the two of you."
 provenance = "agent"
 evidence = "the asm: +2A971; cell --fields compares"
 
@@ -62,6 +74,8 @@ what = "the automap's seen cells come back from the AUTOMAP file reversed in eac
 fix = "unpack the first cell from the byte's top two bits, as +2425E packed it"
 shown = "mainload tick 10: automap_seen[425]"
 plain = "The automap comes back scrambled"
+explains = "Explored squares are packed four to a byte, first square in the high bits. The unpacking starts with the low bits, which mirrors every group of four after a reload or when you return to a level."
+mended = "unpacks in the order it was packed."
 provenance = "agent"
 
 [[quirk]]
@@ -71,6 +85,8 @@ what = "a note in the automap's margin (its x word's bit 15, its x on the screen
 fix = "a margin note found by the click on its text, from its place to its width and 8 rows down; edited at its place"
 shown = "mapnote tick 51: the screen"
 plain = "Automap notes in the margin can't be edited"
+explains = "Notes in the margin store a screen position and a flag bit. The click test ignores the flag and compares it as a map column, about 21,800 columns off. The note can't be edited or deleted."
+mended = "margin notes are tested by their screen position."
 provenance = "agent"
 
 [[quirk]]
@@ -80,6 +96,8 @@ what = "+03546 makes a missing AUTOMAP file (or one not 20040h long) by writing 
 fix = "the new file's other entries zeros (key 0, nothing seen)"
 shown = "cell tick 750: the files (AUTOMAP.64)"
 plain = "A new automap can show stray squares"
+explains = "A missing AUTOMAP file is created by dumping a 64 KB buffer twice. In a new game that pointer is still 0, so the file gets the first 64 KB of RAM: interrupt table, BIOS data, DOS. Later levels can load it as notes."
+mended = "the unused entries are zeroed."
 provenance = "agent"
 
 [[quirk]]
@@ -89,6 +107,8 @@ what = "a note's cell from a click on the automap (+03745) takes the row as the 
 fix = "the row divided signed and floored: the rows just above the window, the cells' grid's, drawn when the window is scrolled to them"
 shown = "mapnote tick 85: the files (AUTOMAP.64)"
 plain = "A note placed just above the map ends up elsewhere"
+explains = "A note's row is (y - 40) / 3, unsigned. Clicking between y 35 and 39, just above the grid, gives row 21,843 or so. The note is never drawn but still takes one of the level's 64 slots."
+mended = "the division is signed."
 provenance = "agent"
 
 [[quirk]]
@@ -98,6 +118,8 @@ what = "a note's x word 0 marks it free (+032FE leaves it undrawn, +23FB3 writes
 fix = "a note free when its x word is 0 and its text empty, as a freed or never written one's: one at column 0 with a text is drawn, found and kept; a free one isn't found"
 shown = "test automap::tests::a_note_at_column_zero_is_free_both_ways: kept, a note at x 0 with a text is free; fixed, only a note at x 0 with its text empty"
 plain = "Notes in the map's first column are lost"
+explains = "An x of 0 marks a note slot as free, but 0 is also the leftmost column. Notes made there aren't drawn and the next note overwrites them."
+mended = "a slot is free only if its text is empty too."
 provenance = "agent"
 
 [[quirk]]
@@ -107,6 +129,8 @@ what = "a new note on the automap left empty (Enter with nothing typed) is writt
 fix = "an empty new note isn't written, as an emptied one is freed"
 shown = "mapnote tick 85: the files (AUTOMAP.64)"
 plain = "Empty automap notes use up space"
+explains = "Pressing Enter on an empty new note still saves it. Editing a note down to nothing does free its slot, creating an empty one doesn't. There are 64 slots per level."
+mended = "empty notes aren't saved."
 provenance = "agent"
 
 [[quirk]]
@@ -116,6 +140,8 @@ what = "A building's wall bashed open outside sets player_flags 800h (a lock's s
 fix = "800h taken off again when +043B1 does nothing"
 shown = "bashfar tick 8: player.flags"
 plain = "Bashing a wall from too far opens the next lock"
+explains = "Bashing a building sets an \"open\" flag first and checks the distance (220 units) after that. If you're too far away the flag stays on, and the next locked building opens without a roll."
+mended = "the flag is cleared when the check fails."
 provenance = "agent"
 
 [[quirk]]
@@ -125,6 +151,8 @@ what = "+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2
 fix = "the boss's own enemy's bytes ([1020h] + 40h × (its record + 1))"
 shown = "questtharnsecond tick 3: spells.timers[108]"
 plain = "The final boss's timers are given to another enemy"
+explains = "Jagar Tharn's starting effects have timers of 65535, 25, 65535 and 50. They're written to enemy slot 1 whatever slot he was created in, so another enemy may get them."
+mended = "written to the boss's own slot."
 provenance = "agent"
 
 [[quirk]]
@@ -134,6 +162,8 @@ what = "+0414E's chance for Open on a closed building (+04166: the player's leve
 fix = "the lock's level, +0402F's roll by the door's cell (1 to 10), as its text tells"
 shown = "test clicks::tests::a_closed_building_s_open_both_ways: kept, a house's lock of level 10 opens by the kind's chance; fixed, by the lock's, 40 less, it stays shut"
 plain = "Open on a building ignores how good its lock is"
+explains = "The Open spell's chance on a building is 5 x (your level - lock level), plus the spell's own. The lock level is never loaded: the register holds the building type, from 2 for a house to 7 for a mages' guild."
+mended = "uses the lock level (1-10) you are shown."
 provenance = "agent"
 
 [[quirk]]
@@ -143,6 +173,8 @@ what = "BX popped and CX left by +2A93F: a burn's period is the element and it l
 fix = "period 1, the spell's length"
 shown = "hit-30 tick 29: spells.status[2]"
 plain = "Burns last nearly forever"
+explains = "A burn gets its duration and interval from registers left over by earlier code. It ends up with 65535 minutes, about 45 days, and an interval equal to the element's number."
+mended = "the spell's duration, one tick a minute."
 provenance = "agent"
 evidence = "hit-30 compares"
 
@@ -153,6 +185,8 @@ what = "An item a creature carries from +201C9 (no kind asked, DS:101E FFh) roll
 fix = "the rolled material: plate, chain or leather (+203C3, +203E0, +203FD)"
 shown = "questmadgoddown tick 10: creatures[0].items[0].condition"
 plain = "Armour carried by creatures is always plate"
+explains = "Armour dropped by creatures rolls 1 of 3 materials. The result is then replaced by a pointer to the start of the armour list, which is plate."
+mended = "the roll picks leather, chain or plate."
 provenance = "agent"
 
 [[quirk]]
@@ -162,6 +196,8 @@ what = "class_may_use (+190B2) looks a class up in segment 3276's tables of 18 p
 fix = "a class past the 18 may carry any item"
 shown = "palaceslay tick 3: creatures[0].items[0].condition"
 plain = "Some monsters carry the wrong items"
+explains = "Whether a monster can carry an item is looked up in the class tables, which have 18 entries. A Lich is class 19. The lookup runs into the spell data and uses that as its list of allowed weapons."
+mended = "classes past 18 can carry anything."
 provenance = "agent"
 
 [[quirk]]
@@ -171,6 +207,8 @@ what = "read_inf sets DS:CB64, the ceiling's texture, only on a *CEILING line (+
 fix = "the page frame's first texture as an INF is read, so only its own *CEILING names another"
 shown = "wildstart tick 133: level.ceiling_texture"
 plain = "Some dungeons get the wrong ceiling picture"
+explains = "The ceiling texture is only set by a *CEILING line in the level's INF file. The start dungeon, the Vaults of Gemin and a few others have none and keep the texture slot of whatever level came before."
+mended = "reset to the first texture when a level loads."
 provenance = "agent"
 
 [[quirk]]
@@ -180,6 +218,8 @@ what = "A camera cell's sound (+0D3CC) is played at the entry's cell read back f
 fix = "the entry's cell as it was before its text's task"
 shown = "questheartsdown tick 32: the sound"
 plain = "One-time texts play their sound from the wrong place"
+explains = "One-time texts are disabled by setting their square to 65535, and the sound is played after that at the text's square. It comes from a corner of the map at minimum volume (20 of 127)."
+mended = "the square is read before it is cleared."
 provenance = "agent"
 
 [[quirk]]
@@ -189,6 +229,8 @@ what = "with no entry at the player's cell, AX is left the cell, which is taken 
 fix = "nothing shows"
 shown = "test clicks::tests::a_cell_without_its_text_both_ways: kept, a camera cell (128, 20) with a text and player_cell 1400h show the text last placed for 40 passes; fixed, nothing"
 plain = "Old texts can show again"
+explains = "On a square with no text the lookup returns the square's number, which is then used as the text type and can repeat the last text. Takes a column above 127, and no level in the game is that wide."
+mended = "no entry, no text."
 provenance = "agent"
 evidence = "the asm: +0C941 to +0C960, +0D39B, +006BE, +00634"
 
@@ -199,6 +241,8 @@ what = "weapon immunity (+2ACA8, +2ACEB), halving (+2AD35) and armour wear read 
 fix = "the defender, or the attacker for wear"
 shown = "strikefirst tick 21: creatures[2].hp"
 plain = "Weapon immunity looks at the wrong creature"
+explains = "Immunity to normal weapons, half damage and armour wear are all read from creature record 0. The creature you're hitting could be any other."
+mended = "reads the defender's record, and the attacker's for wear."
 provenance = "agent"
 evidence = "bitten, dungeon compare"
 
@@ -209,6 +253,8 @@ what = "a click on a chest its lock keeps shut (+0414E) rolls the player's chanc
 fix = "no roll there: pilfering's own roll (+29A3A) and the lock's text's (+23775) alone"
 shown = "chestpick tick 12: random.seed"
 plain = "Clicking a locked chest wastes a random roll"
+explains = "Clicking a locked chest rolls against the lock before checking if you're pilfering, then throws the result away. Uses up one random number per click and shifts every roll after it."
+mended = "no roll unless you're pilfering."
 provenance = "agent"
 
 [[quirk]]
@@ -218,6 +264,8 @@ what = "a chest picked (pilfering) looks its cell up among the cells pilfered (+
 fix = "the chest's cell (DS:CB5E's): a chest failed once is the click's failure at once (+29A57), as a door's and a building's are"
 shown = "chestpick tick 50: random.seed"
 plain = "A chest you failed to pick can be tried again"
+explains = "Locks you failed to pick are kept in a list and can't be tried again. For chests the search uses a pointer to your character record, so the chest is never found in it."
+mended = "searches for the chest itself."
 provenance = "agent"
 
 [[quirk]]
@@ -227,6 +275,8 @@ what = "an actor out of range is released (+0269E, status_release) whatever it i
 fix = "release only an actor whose data is a creature record's start"
 shown = "bodygone tick 13: creatures[1].hp"
 plain = "Citizens out of range damage other creatures' data"
+explains = "Citizens that walk out of range go through the cleanup for creatures. Their data field holds a random seed, it is used as an offset, and one byte is zeroed there: creature stats or part of the screen buffer."
+mended = "citizens skip that cleanup."
 provenance = "agent"
 
 [[quirk]]
@@ -236,6 +286,8 @@ what = "a citizen robbed of gold gives a draw of 4 (+06EEA with BX 4: 0 to 3) pl
 fix = "a draw of 5: 1 to 5 pieces, each text reached"
 shown = "pilfergold tick 48: clock.minute_timers[2]"
 plain = "Stealing from a citizen never gives five gold pieces"
+explains = "TEMPLATE.DAT has five results for robbing a citizen (1379 to 1383), for 1 to 5 gold. The roll is 0-3 plus 1, so the fifth is unused."
+mended = "rolls 1 to 5."
 provenance = "agent"
 
 [[quirk]]
@@ -244,7 +296,9 @@ at = "ACD.EXE+2B28F"
 what = "class 4Dh's critical chance with a weapon of 3276:6CC0's three kinds (+2B262) multiplies CX, the attacker's level, after +1921E, which isn't kept across the call there (+2B2A5's path pushes it): its loop's count left, 3 less the kind's place (a dagger 3, a short bow 2, a long bow 1), so the chance is 9%, 6% or 3% whatever the level"
 fix = "3 times the attacker's level"
 shown = "weaponclass4d tick 6: creatures[2].hp"
-plain = "One enemy class has the wrong critical chance"
+plain = "Archers' critical hit chance ignores their level"
+explains = "An Archer's critical chance with a dagger or bow is 3% per level. A subroutine overwrites the level with its loop counter, which fixes it at 9% for daggers, 6% for short bows and 3% for long bows."
+mended = "the level is saved across the call."
 provenance = "agent"
 
 [[quirk]]
@@ -253,7 +307,9 @@ at = "ACD.EXE+2AF4E"
 what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 to AL alone (add al,[si+6]; inc al): a damage whose low byte with them passes FFh loses the carry, 256 less"
 fix = "the level + 1 added to the whole damage word"
 shown = "weaponclass tick 27: creatures[2].hp"
-plain = "One enemy class's strongest blows turn weak"
+plain = "Rangers' strongest hits on monsters turn weak"
+explains = "Rangers add their level + 1 to damage against monsters. The addition is done on the low byte only: if it goes past 255 the carry is lost and the hit does 256 less."
+mended = "16-bit addition."
 provenance = "agent"
 evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF4E add al,[si+6], +2AF51 inc al, AH left"
 
@@ -263,7 +319,9 @@ at = "ACD.EXE+2AF40"
 what = "Class 0Eh's blow tests whether the defender is a monster (its flags' 1000h) at its record's offset in the creatures' segment (DS:1402) + 40Dh read through DS, the data segment: the word there, by the record (0: the player record's items[26]; 1: status_records[459]; 2: actors[14]'s look and flags; 6 and 7: the program's own texts and prices), not the defender's flags. Against the rat of record 2, a monster, it adds the level + 1 without testing the seven races."
 fix = "the defender record's own flags"
 shown = "weaponclass tick 39: creatures[2].hp"
-plain = "One enemy class can't recognise monsters"
+plain = "Rangers' bonus against monsters tests the wrong data"
+explains = "The Ranger's bonus against monsters first tests the target's \"monster\" flag. The offset is right but the segment isn't, so it tests unrelated bytes of the program's data, item texts and prices included."
+mended = "reads the target's record."
 provenance = "agent"
 
 [[quirk]]
@@ -272,7 +330,9 @@ at = "ACD.EXE+2AF59"
 what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 against a monster unless it is of DS:8298's seven races; +2AF54 tests the seven against AL, the damage's low byte, not the defender's race: the bonus is skipped when the damage's low byte is 7, 0Ah, 0Ch, 0Dh, 0Fh, 16h or 17h, whatever the monster"
 fix = "the defender's race (+4 of the record at DS:1402) tested against the seven"
 shown = "weaponclassraces tick 39: creatures[2].hp"
-plain = "One enemy class's bonus depends on its damage"
+plain = "Rangers' bonus against monsters depends on the damage"
+explains = "The Ranger's bonus excludes the undead (types 7, 10, 12, 13, 15, 22, 23). The damage is compared with that list, not the creature type. Against a rat you lose the bonus on a hit of exactly 7, 10, 12..."
+mended = "compares the creature type."
 provenance = "agent"
 evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF49 calls +2AF54 with AL the damage (+2AEF8's mul), and +2AF59 compares [bx+8298h] with AL"
 
@@ -283,6 +343,8 @@ what = "mouse_buttons calls a button let go a click (buttons_released), wherever
 fix = "a click is pressed and let go in the same place: on one button of the bar, or in the view's middle no farther than 12 pixels off; what was pressed in a screen is none"
 shown = "viewdrag tick 46: flags.world2"
 plain = "A click counts where the button is let go"
+explains = "Only the release of the mouse button counts as a click. Hold it to walk, let go over the bar, and that button is pressed. Closing the automap can also click something in the world."
+mended = "press and release must be on the same spot."
 fixed = true
 provenance = "agent"
 
@@ -293,6 +355,8 @@ what = "test_position checks the creatures with AX and BX as the test before lef
 fix = "each candidate is checked"
 shown = "ratslant tick 17: player.position.y"
 plain = "Only the first of several creatures blocks you"
+explains = "The creature collision test overwrites the registers with your position in them. After the first creature it compares garbage, so with several close together only one blocks you."
+mended = "the position is reloaded for each creature."
 provenance = "agent"
 evidence = "cell --fields compares"
 
@@ -303,6 +367,8 @@ what = "The contact met again (+1E959) draws its text (+1EA45, situations 0 and 
 fix = "The draw from the game's own seed (random_word with the data segment), the file's text unchanged"
 shown = "artifactagain tick 14: random.seed"
 plain = "The artifact's contact says the wrong words later"
+explains = "On a second meeting the contact's line is picked with the data segment still on ARTFACT2.DAT. The generator takes its seed from the file's text and changes two bytes of it, which puts odd letters in the dialogue."
+mended = "the segment is restored first."
 provenance = "agent"
 
 [[quirk]]
@@ -312,6 +378,8 @@ what = "When the artifact's contact gives up in the haggle (his patience gone, +
 fix = "His farewell once, his counter kept (as REJECT: +19D24, then +19F16)"
 shown = "artifactgiveup tick 65: random.seed"
 plain = "The artifact's contact says goodbye twice"
+explains = "When the contact runs out of patience his goodbye text is shown, then the haggle code for him runs the same routine again. Two texts, two clicks."
+mended = "shown once."
 provenance = "agent"
 
 [[quirk]]
@@ -320,7 +388,9 @@ at = "ACD.EXE+26C5D"
 what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"
 fix = "the program's tables at 3276:47D2"
 shown = "hit-42 tick 53: creatures[2].resistance"
-plain = "Creatures' levels come from leftover memory"
+plain = "Creatures' resistances come from leftover memory"
+explains = "Fire, cold and shock resistance of creatures come from tables by class and level. The offset is right, the segment is the creatures' own, and what's there is cached picture data."
+mended = "read from the program's tables."
 provenance = "agent"
 evidence = "hit-42: creatures[2].resistance E0h, picture data"
 
@@ -331,6 +401,8 @@ what = "A creature's missile (flags 800h) at a free position strikes the player 
 fix = "the missile's own cell compared with player_cell"
 shown = "questmadgodriddle tick 82: missiles.records[0].angle"
 plain = "Creatures' missiles can hit from the wrong square"
+explains = "A creature's missile hits when its square equals yours. In an open door the saved registers are popped in the wrong order, and on a platform the square is overwritten, so the test fails and it passes through you."
+mended = "compares the missile's own square."
 provenance = "agent"
 
 [[quirk]]
@@ -340,6 +412,8 @@ what = "A creature's missile (flags 800h) that stops at a wall or anything not f
 fix = "missile_hit none when a creature's missile stops at a position not free"
 shown = "spellmissed tick 47: spells.active[10]"
 plain = "Spells that hit a wall still strike you"
+explains = "The variable for what a missile hit isn't cleared when it stops at a wall. It still points at you, and the spell is applied at any distance."
+mended = "cleared when the missile hits a wall."
 provenance = "agent"
 
 [[quirk]]
@@ -349,6 +423,8 @@ what = "A creature walking into a shut door's stamp opens the door at DS:E8C2, t
 fix = "The door whose stamp is the last in the sub-cell walked into is the one opened; a sub-cell of B0h stamped by no door blocks"
 shown = "twodoors tick 27: actors[17].x"
 plain = "Creatures can open the wrong door"
+explains = "Collision looks at nine squares around a creature and remembers every door it passes, keeping only the last. That door is opened, even if the creature is walking into another one."
+mended = "opens the door it bumped into."
 provenance = "agent"
 
 [[quirk]]
@@ -358,6 +434,8 @@ what = "Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each ha
 fix = "the three handlers in turn, each cure kept to its flag"
 shown = "cureallpaid tick 41: the original's run after it, astray, where the port's goes on"
 plain = """A temple's "cure all" can miss something"""
+explains = "\"Cure all\" loops over three cures with its counter in a register that each cure overwrites with its return value. The second jump goes through a wrong table entry and can end up inside the item sorting code."
+mended = "the counter is saved."
 provenance = "agent"
 
 [[quirk]]
@@ -367,6 +445,8 @@ what = "The temple's Cure with two or three afflictions lists a row to cure all 
 fix = "the total (DS:12BF) paid"
 shown = "cureall tick 42: player.record.flags"
 plain = """A temple's "cure all" costs almost nothing"""
+explains = "The gold taken for \"cure all\" is the selected row's number in the list. The total shown is computed but never used."
+mended = "charges the total."
 provenance = "agent"
 
 [[quirk]]
@@ -376,6 +456,8 @@ what = "a tavern's job taken and past its last minute at the day's check (+1B338
 fix = "the codes take the expired job's record"
 shown = "jobexpired tick 24: the screen"
 plain = "An expired job's message can name another job"
+explains = "The text for an expired tavern job fills in its names from the last job record the program touched. The pointer isn't set to the job that expired."
+mended = "the pointer is set first."
 provenance = "agent"
 
 [[quirk]]
@@ -385,6 +467,8 @@ what = "the film of the player's death ends without a fade (+23040 returns past 
 fix = "its last picture is faded to black first"
 shown = "death tick 5: the screen"
 plain = "No fade after the death film"
+explains = "All films end with a palette fade to black except this one. Its routine returns straight after the last frame."
+mended = "fades like the others."
 fixed = true
 provenance = "agent"
 
@@ -395,6 +479,8 @@ what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is t
 fix = "below 13"
 shown = "spelldisease tick 11: spells.status[0]"
 plain = "Spells can give a disease that doesn't exist"
+explains = "Spells that cause disease roll 0-13 on a table of 13. A 13 reads the next byte, 79, which isn't a disease."
+mended = "rolls 0-12."
 provenance = "agent"
 evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
 
@@ -405,6 +491,8 @@ what = "Disintegrate (effect 07h, +2D191) compares its chance (+2D687's and the 
 fix = "the spell works at a roll below its chance, as +2D947's"
 shown = "spelldisintegrate tick 26: actors[17].state"
 plain = "Disintegrate works when it should fail"
+explains = "Every spell succeeds if its roll is below the chance. Disintegrate has the comparison reversed. With an 80% chance it works 20% of the time."
+mended = "same comparison as the other spells."
 provenance = "agent"
 
 [[quirk]]
@@ -414,6 +502,8 @@ what = "Disintegrate (+2D191) on a creature: +2D1A9 sets DS to the target's segm
 fix = "DS the data segment after the kill: the worked text shown and the game going on"
 shown = "spelldisintegrate0 tick 25: the original's run after it, astray, where the port's goes on"
 plain = "Disintegrate can hang the game"
+explains = "After the kill the data segment still points at the creature table. The status text gets written into a creature's record and the effect loop reads its handlers from there, which usually hangs the game."
+mended = "the segment is restored."
 provenance = "agent"
 
 [[quirk]]
@@ -423,6 +513,8 @@ what = "Disintegrate (+2D191) on the player sets its health FFFFh and ends it by
 fix = "the player's death (+26B14)"
 shown = "disintegrateself tick 11: clock.minutes"
 plain = "Disintegrate on yourself doesn't kill you properly"
+explains = "Cast on yourself it calls the death routine for creatures: health set to -1, items unequipped and marked as loot. The game over code isn't reached until something else hits you."
+mended = "calls the player's death routine."
 provenance = "agent"
 
 [[quirk]]
@@ -432,6 +524,8 @@ what = "After any special wall's handler (+043B1), active_npcs is set 0, so comm
 fix = "active_npcs cleared only when the handler left the place (world_flags & 80h)"
 shown = "door tick 13: actors[0].angle"
 plain = "Clicking a locked house moves every citizen"
+explains = "Clicking any building door sets the count of active citizens to 0, even if the door is locked. The next frame spawns a new set at random positions."
+mended = "only when you actually go in."
 provenance = "agent"
 
 [[quirk]]
@@ -441,6 +535,8 @@ what = "+157F1 looks a door up among only the first count entries of its town's 
 fix = "The door looked up among every door the list holds, so its own entry's place and draws are used"
 shown = "roomfewer tick 16: loot_kind"
 plain = "Some shops get another one's name and stock"
+explains = "Shops are looked up in the first N entries of the town's list, with N from the map files. Some towns have more doors than that. The lookup returns entry 0, the first tavern, for name and stock."
+mended = "searches every door found."
 provenance = "agent"
 
 [[quirk]]
@@ -450,6 +546,8 @@ what = "Buy drinks (+1D4C3): past the drinker's tolerance (the record's enduranc
 fix = "the price of the drink bought (DS:732F + DS:13C8)"
 shown = "drink tick 30: spells.status[6]"
 plain = "Drunkenness goes by the wrong drink"
+explains = "Tolerance is endurance / 25 (/ 12 for Bretons). Past it, that number is also used as the index of the drink that sets how drunk you get. From 10 up it reads beyond the list."
+mended = "uses the drink you bought."
 provenance = "agent"
 
 [[quirk]]
@@ -459,6 +557,8 @@ what = "+1D93F checks a drink drawn for the tavern's list against DS:9302's ten 
 fix = "Beer found drawn already as the others are: ten different drinks"
 shown = "drinkbeer tick 21: the screen"
 plain = "Beer can be on the list twice"
+explains = "Drinks already on the menu are remembered in a zero-terminated list. Beer is drink number 0, so adding it changes nothing and it can be rolled again."
+mended = "Beer is remembered like the rest."
 provenance = "agent"
 
 [[quirk]]
@@ -468,6 +568,8 @@ what = """"Drop what?" runs the equipment page's buttons as a screen of their ow
 fix = """Exit in "Drop what?" waits for the buttons' release before closing it, as its list's click does"""
 shown = "sheetdropwhat tick 30: buttons.flags"
 plain = 'Exit in "Drop what?" also closes the page'
+explains = "\"Drop what?\" and the equipment page have their Exit buttons in the same place. The first closes on the press without waiting for the release, and the page below takes the same press."
+mended = "waits for the release."
 provenance = "agent"
 
 [[quirk]]
@@ -477,6 +579,8 @@ what = "the text editor's start (+0A1B9) places the cursor by the click's pixel 
 fix = "each character's own width in turn, the cursor at most the text's length"
 shown = "test spellmaker::tests::the_name_s_cursor_both_ways: kept, the first character's width each step, past the text; fixed, each one's own, at most the text"
 plain = "Clicking in a text misplaces the cursor"
+explains = "Clicking into a text steps through it to find the letter, but adds the first letter's width on every step. It also doesn't stop at the end of the text."
+mended = "uses each letter's width and stops at the end."
 provenance = "agent"
 
 [[quirk]]
@@ -486,6 +590,8 @@ what = "the text editor's insert moves the text back to front (std, rep movsb) b
 fix = "the zero moves too"
 shown = "repairedit tick 33: the screen"
 plain = "Typing in the middle of a text can add garbage"
+explains = "Inserting a letter shifts the rest of the text right but leaves out the terminating zero. The text now ends at whatever byte comes next."
+mended = "the zero is moved with it."
 provenance = "agent"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 
@@ -496,6 +602,8 @@ what = "the name's entry ended with nothing typed, by Enter or the right button 
 fix = "with nothing typed, Enter and the right button do nothing"
 shown = "nameright tick 17: the screen"
 plain = "An empty name's box is taken away and shown again"
+explains = "Confirming an empty name dissolves the box and builds it again from scratch. Enter and the right button both do it."
+mended = "ignored while the name is empty."
 fixed = true
 provenance = "agent"
 
@@ -506,6 +614,8 @@ what = "+166D9 scales the load's share of the band past the limit, (the part pas
 fix = "the encumbrance held at 255 once the scaled share passes it"
 shown = "heavier tick 14: player.record.encumbrance"
 plain = "Carrying far too much suddenly weighs nothing"
+explains = "Overload is stored as a single byte. At about 19% over your limit the value passes 255 and starts again at 0, and you walk at almost normal speed."
+mended = "capped at 255."
 provenance = "agent"
 
 [[quirk]]
@@ -515,6 +625,8 @@ what = "+1F2C6, the main quest's ending, sets cinematic_song_kept (DS:803C) 1 be
 fix = "the ending's first cinematic starts wingame.xmi (the music let go, the song started, as +1EE04 does with the flag 0), which the others keep"
 shown = "questfiregem tick 18: music_driver.xmidi.table.vol_accum"
 plain = "The ending's own song is never played"
+explains = "WINGAME.XMI is named as the song of all three ending films. Each one is started with the \"keep current music\" flag set, so EVLINTRO.XMI plays through and the file is never used."
+mended = "the first film starts it."
 provenance = "agent"
 
 [[quirk]]
@@ -524,6 +636,8 @@ what = "+2D769 moves DI past the record's timers only if it has flags2: with the
 fix = "always past the player's"
 shown = "h-32 tick 53: spells.timers[228]"
 plain = "Silence on enemies ends after a minute"
+explains = "Timers for enemy effects are written one record further than they are read. Silence on a creature finds an empty timer at the next minute and expires."
+mended = "both use the same record."
 provenance = "agent"
 evidence = "h-32, h-47 compare"
 
@@ -534,6 +648,8 @@ what = "+28F72 looks the faced door up among only the first count entries of the
 fix = "Every door each list holds looked in, so the door is named as its service and noted"
 shown = "test places::tests::a_faced_door_past_its_list_s_count_both_ways: kept, a door past its list's count isn't found; fixed, it is"
 plain = "Some shops' doors aren't named or marked"
+explains = "The door in front of you is searched for in the first N entries of the tavern, temple and store lists. In towns with more doors than N the extra ones have no name and no automap note."
+mended = "searches the full lists."
 provenance = "agent"
 
 [[quirk]]
@@ -543,6 +659,8 @@ what = "%o (+2E492) and %tg (+2E8BE) write a dword at [1248h] after +2EBB3 has p
 fix = "the job's +0, +8 and +2Ah dwords summed into DS:1248 by %o, 0 by %tg; 3276:1248 left"
 shown = "palacedeliver tick 43: spells.general[4680]"
 plain = "Some job texts damage the game's data"
+explains = "The text codes %o and %tg store a number for %qf to use. They run with the wrong segment, so it lands in the data of spell 55 and %qf picks its name without it."
+mended = "stored in the right segment."
 provenance = "agent"
 
 [[quirk]]
@@ -552,6 +670,8 @@ what = "+14FFE divides the eighth attribute's value by 19h, then doubles the div
 fix = "twice the quotient"
 shown = "cell tick 35: player.record.fight_bonus"
 plain = "The luck bonus in a fight is the same for everyone"
+explains = "The luck bonus is 2 x (luck / 25). The code doubles the 25 after the division, not the result. Everyone gets 50 regardless of luck."
+mended = "doubles the result."
 provenance = "agent"
 evidence = "add bx,bx at +1500E; cell --fields compares"
 
@@ -562,6 +682,8 @@ what = "The main quest's first vision shows its first part (chaosvsn.flc) only w
 fix = "the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"
 shown = "vision2 tick 22: random.seed"
 plain = "The first vision is cut short past level 1"
+explains = "CHAOSVSN.FLC, the first half of the vision, only plays if your level is exactly 1. Level up before your first rest and you get VISION.FLC alone."
+mended = "plays whenever it's the first vision."
 provenance = "agent"
 
 [[quirk]]
@@ -571,6 +693,8 @@ what = "with no weapon in hand +18E50 leaves SI FFFFh, and the immunities (+2ACA
 fix = "with no weapon the immunities fail: bare hands don't strike such a monster"
 shown = "palaceslay tick 58: creatures[0].hp"
 plain = "Bare hands can hurt immune monsters"
+explains = "With no weapon equipped the item index is 65535. Reading flags and material at that offset gives two letters of the compiler's copyright string, material 107, which beats every immunity."
+mended = "bare hands fail the immunity check."
 provenance = "agent"
 
 [[quirk]]
@@ -580,6 +704,8 @@ what = "a creature put back into a flat gets the last woken flat's, whatever it 
 fix = "the flat it woke from"
 shown = "flatback tick 11: map[2192]"
 plain = "A sleeping creature can turn into another one"
+explains = "Creatures that go back to sleep turn into a static sprite again. Its number is kept in a single variable shared by all, set by the last creature that woke up."
+mended = "each creature keeps its own."
 provenance = "agent"
 evidence = "the asm: +025CE, +02675"
 
@@ -590,6 +716,8 @@ what = "On a map cell holding a flat (MAP1 8xxxh, its bytes unequal) at the grou
 fix = "a flat's cell wants its floor's height as an empty map cell does (+0FA06): the ground here"
 shown = "questdagothpiece tick 20: floor_state.target"
 plain = "Squares with objects can keep the wrong height"
+explains = "The floor height routine returns early on squares holding an object, leaving the target height of the previous square. Step on one from a dry chasm and you keep falling and climbing back. Dagoth-Ur's third level has one."
+mended = "uses the square's real floor height."
 provenance = "agent"
 
 [[quirk]]
@@ -599,6 +727,8 @@ what = "+06697, after a key or a button ends an FLC (a show's, a cinematic's), s
 fix = "every key let go waited for (repe scasd: until no key is down)"
 shown = "test story::tests::an_flc_s_key_wait_both_ways: kept, Enter down goes on at once; fixed, it waits (the wait itself not ported either way)"
 plain = "A key held can skip two cinematics"
+explains = "After a film is skipped the code should wait for all keys to be up. It scans the 128 key states in blocks of 4 and stops at the first empty block, so the held key also skips the next film."
+mended = "waits until every block is empty."
 provenance = "agent"
 
 [[quirk]]
@@ -608,6 +738,8 @@ what = "a free cell's random offsets (ACD.EXE+01B19) can wrap y past the level's
 fix = "a cell past the level's 128 rows is never free"
 shown = "wokenpast tick 18: random.seed"
 plain = "Creatures can be placed outside the map"
+explains = "The search for a free square adds random offsets that can go past row 127, the last one. It then tests memory behind the map and may accept it."
+mended = "rows past 127 are rejected."
 provenance = "agent"
 
 [[quirk]]
@@ -617,6 +749,8 @@ what = "Detect Magic on a potion merges it into an identified stack of its kind 
 fix = "the stack's whole count added (its +1 word, plus one)"
 shown = "potionmerge tick 31: player.record.items[1].count"
 plain = "Identifying a stack of potions leaves one"
+explains = "Identified potions are merged into the stack you already have. The code adds 1 to its count and deletes the other stack, however many were in it."
+mended = "adds the whole count."
 provenance = "agent"
 
 [[quirk]]
@@ -626,6 +760,8 @@ what = "the potions' haggle loads the guild's margins (DS:13CA, DS:13CB) and ove
 fix = "the guild's own margins, as the magic items' haggle takes them (+1CCCA)"
 shown = "potionhaggle tick 36: haggle_margins[1]"
 plain = "Every mages' guild haggles alike over potions"
+explains = "Haggling margins are rolled per guild from its level. For potions both are overwritten with 68 right before the haggle starts."
+mended = "keeps the guild's margins."
 provenance = "agent"
 
 [[quirk]]
@@ -635,6 +771,8 @@ what = "the guild's spells' list (+1C1BE) takes every spell with a name and a pr
 fix = "the spells the player knows (DS:050B's, DS:050A of them) left out of the list"
 shown = "guildspellhol tick 30: the screen"
 plain = "The mages' guild sells spells you know"
+explains = "The guild's spell list is filtered by guild level only. Your own spellbook isn't checked, so you can pay for the same spell twice."
+mended = "known spells are left out."
 provenance = "agent"
 
 [[quirk]]
@@ -644,6 +782,8 @@ what = "on the guild's holiday (DS:13C9 not FFh) Buy's price is the spell's own 
 fix = "the price the page shows: the holiday's cost doubled (DS:5818 x 2)"
 shown = "guildspellhol tick 34: the screen"
 plain = "Holiday spell prices differ from those shown"
+explains = "On the guilds' holiday the list shows the spell's cost times the holiday factor, doubled. Buy goes back to the base cost and skips both."
+mended = "charges the displayed price."
 provenance = "agent"
 
 [[quirk]]
@@ -653,6 +793,8 @@ what = "the guild's spell page (+181E3) allocates its block (DS:A890, 528h bytes
 fix = "the page's block freed as the page closes (+06C32), as the Spellmaker's is"
 shown = "test guild::tests::a_spell_page_s_block_both_ways: kept, 54h paragraphs a page stay the heap's, past its free after 78 pages; fixed, none"
 plain = "Looking at guild spells uses up memory"
+explains = "Every spell page opened in a guild allocates 1,344 bytes and doesn't free them. The heap is set up once at startup. From the free memory measured in a village guild, it runs out after about 78 pages."
+mended = "freed when the page closes."
 provenance = "agent"
 
 [[quirk]]
@@ -662,6 +804,8 @@ what = "in a mages' guild without magic items (DS:12BE 0) a caster's PICK ITEM i
 fix = "Spells runs the spells' handler (+1CB2A), as in PMS"
 shown = "test guild::tests::spells_where_no_magic_items_are_both_ways: kept, PICK ITEM PS's S runs the magic items' handler; fixed, the spells'"
 plain = '"Spells" opens magic items in some guilds'
+explains = "Guilds without magic items show a shorter menu: Potions, Spells. The choice still indexes the handler table of the full menu, where the second entry is Magic Items."
+mended = "uses the table for the shorter menu."
 provenance = "agent"
 
 [[quirk]]
@@ -671,6 +815,8 @@ what = "Buy adds the spell at DS:050B plus the count (DS:050A, a byte) without a
 fix = "a spell bought into a full book (A0h) is refused: the gold kept"
 shown = "guildspellfull tick 39: spells.known[160]"
 plain = "Too many spells bought damage your character"
+explains = "The spellbook has 160 slots and Buy doesn't check. Spell 161 is written over the fields after it in the character record, gold among them."
+mended = "refused when the book is full, no gold taken."
 provenance = "agent"
 
 [[quirk]]
@@ -680,6 +826,8 @@ what = "the mages' guild's stock file is named by moved_position's x plus its z 
 fix = "the file named by the guild's door's place, as the equipment store's (+214E2)"
 shown = "guild tick 56: the files (GL32.64)"
 plain = "A guild's stock depends on where you stand"
+explains = "The file holding a guild's stock is named after your x + z when you click the keeper. Step aside and you get another file, or a fresh stock."
+mended = "named after the guild's door."
 provenance = "agent"
 
 [[quirk]]
@@ -689,6 +837,8 @@ what = "a mages' guild's stock refuses a magic item whose key is already drawn, 
 fix = "an item is a duplicate only when its kind, type, group, enchantment and material are all another's"
 shown = "guild tick 56: the files (GL32.64)"
 plain = "Mages' guilds leave out some items as doubles"
+explains = "Duplicates are found by comparing one number per item, the sum of its type, group, enchantment and material codes. Different items can add up to the same value and get dropped."
+mended = "compares the fields one by one."
 provenance = "agent"
 
 [[quirk]]
@@ -698,6 +848,8 @@ what = "the guild's set-up (+1C679) reads its stock back when made less than a d
 fix = "the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as a stock made anew draws them, its items read back"
 shown = "guildagain tick 19: haggle_margins[1]"
 plain = "A guild's second visit in a day haggles oddly"
+explains = "Within a day the stock is read back from a file. That path skips setting the guild's level and haggling margins, which still hold values from the last haggle or some unrelated routine."
+mended = "both are recomputed from the stock's seed."
 provenance = "agent"
 
 [[quirk]]
@@ -707,6 +859,8 @@ what = "a haggle over a price past 65000 runs at half of it (+1998E: DS:65A5 1, 
 fix = "the price weighed paid doubled, as the deal shows it"
 shown = "sellhalved tick 26: player.gold"
 plain = "Very dear things sell for half the price"
+explains = "Above 65,000 gold the haggle runs at half the price, to fit 16 bits, and doubles it for display. If the price is accepted as is, the final payment isn't doubled."
+mended = "doubled at payment too."
 provenance = "agent"
 
 [[quirk]]
@@ -716,6 +870,8 @@ what = "a counter offer typed (six digits, +052F2's dword) is kept as its low wo
 fix = "the offer held at FFFFh"
 shown = "haggle4 tick 33: player.record.items[1].condition"
 plain = "Offers over 65535 gold count as small ones"
+explains = "You can type six digits, but the offer is stored in 16 bits. 70,000 becomes 4,464."
+mended = "capped at 65,535."
 provenance = "agent"
 
 [[quirk]]
@@ -725,6 +881,8 @@ what = "a haggle's price past 131071: its half (+1998E) kept as its low word (DS
 fix = "the half held at FFFFh (the price shown 131070)"
 shown = "sellwrapped tick 7: the screen"
 plain = "Prices over 131071 gold wrap round"
+explains = "Prices are halved to fit 16 bits. Above 131,071 even the half doesn't fit and wraps around, so the haggle starts from a much lower number."
+mended = "capped at 131,070."
 provenance = "agent"
 
 [[quirk]]
@@ -734,6 +892,8 @@ what = "a screen of buttons whose rounds don't wait for the mouse's buttons (DS:
 fix = "only the button it went down on answers while it is held"
 shown = "sheetdrag tick 11: movement.buttons"
 plain = "A held button acts on whatever it is moved over"
+explains = "On the equipment and attribute pages a held button is applied every frame to whatever is under the pointer. Hold the scroll arrow, slide onto an item, and it gets equipped."
+mended = "only the control you pressed reacts."
 fixed = true
 provenance = "agent"
 
@@ -744,6 +904,8 @@ what = "+2EB3C past day 158h (no holiday left in the year) jumps to +2EB70 befor
 fix = "the next year's first holiday, DS:33AD's first day (SI at DS:33AD)"
 shown = "rumorholiday tick 52: the screen"
 plain = "Late in the year, the next holiday is wrong"
+explains = "Past day 344 there's no holiday left in the year and the code jumps over the line that loads the pointer to the date. It reads one from the current province's data."
+mended = "uses next year's first holiday."
 provenance = "agent"
 
 [[quirk]]
@@ -753,6 +915,8 @@ what = "an hour's message of a palace's job (+1B228: an escort's last day, a job
 fix = "the codes take the record of the job whose hour it is"
 shown = "escortleavesother tick 7: the screen"
 plain = "A palace job's message can name another job"
+explains = "Hourly messages for palace jobs (last day, job ended) take their names from the last job record in use. With two jobs open, or right after a quest dungeon, that's often the wrong one."
+mended = "uses the job the message is for."
 provenance = "agent"
 
 [[quirk]]
@@ -762,6 +926,8 @@ what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 rea
 fix = "kinds above 3 take the last"
 shown = "usekind tick 10: spells.level"
 plain = "Some items have the wrong level"
+explains = "Item level comes from a 4-entry table indexed by item kind. Kinds above 3 read past its end."
+mended = "they use the last entry."
 provenance = "agent"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
@@ -772,6 +938,8 @@ what = "A worn magic item taken off takes its amount (+11h) off its attribute as
 fix = "The attribute 0 at least: the amount taken off without wrapping"
 shown = "magicworn tick 33: player.record.attributes[0]"
 plain = "Taking off an item can max a drained attribute"
+explains = "Removing an item subtracts its bonus as an unsigned byte. If the attribute was drained below the bonus while you wore it, the result wraps around and is clamped to the maximum."
+mended = "stops at 0."
 provenance = "agent"
 
 [[quirk]]
@@ -781,6 +949,8 @@ what = "+2F1E7, a worn magic item's attribute taken off while the player has a k
 fix = "Only the player's records in use (+28h the player's record, +3Bh not FFh)"
 shown = "itemoffstatus tick 34: spells.status[104]"
 plain = "Taking off an item changes others' drains"
+explains = "Removing an attribute item while you're drained also corrects the stored drain amount. It does this in every active drain on that attribute, creatures' included."
+mended = "only in your own."
 provenance = "agent"
 
 [[quirk]]
@@ -790,6 +960,8 @@ what = "A palace's job ended at the hour (+1B3A5) reads its town's province's re
 fix = "the current province's record (DS:0A46's) read again after"
 shown = "palaceendelsewhere tick 8: province_loaded"
 plain = "A job ended elsewhere loads the wrong province"
+explains = "A palace job that ends while you're elsewhere loads its province's data to update it and doesn't reload yours. Codes like %cn2 (nearest town) use the wrong province until something else reloads it."
+mended = "reloads the current province."
 provenance = "agent"
 
 [[quirk]]
@@ -799,6 +971,8 @@ what = "With DS:0A7E's eight endings all used, +1B3A5 moves the last seven one d
 fix = "the new ending written in the eighth"
 shown = "palacefull tick 8: jobs.endings[36]"
 plain = "With many jobs ended, one is forgotten"
+explains = "Results of palace jobs are kept in 8 slots. When full, the list shifts down by one and the new entry is written to slot 7. Slot 8 never changes again and one entry is lost every time."
+mended = "written to slot 8."
 provenance = "agent"
 
 [[quirk]]
@@ -808,6 +982,8 @@ what = "A palace's job ended (+1B3A5) takes an entry of DS:0A7E's eight (a free 
 fix = "the entry made FFh once its minute has come"
 shown = "palaceoldending tick 23: jobs.endings[0]"
 plain = "Ended jobs keep their places for good"
+explains = "A palace job's result expires after 100 days but its slot isn't released. The next job you finish at that place matches the old slot and is wiped the following day."
+mended = "the slot is freed."
 provenance = "agent"
 
 [[quirk]]
@@ -817,6 +993,8 @@ what = "a job's journey days (+1B534) read the place its +24h names with and al,
 fix = "the place taken with its five bits (and al,1Fh)"
 shown = "palacejob tick 14: jobs.palace[12]"
 plain = "Jobs to villages allow the wrong travel time"
+explains = "Travel time for a job masks the place number with 15, but there are 32 places per province. Villages are 16 to 31, so the time is that of the city or town 16 entries earlier."
+mended = "masked with 31."
 provenance = "agent"
 
 [[quirk]]
@@ -826,6 +1004,8 @@ what = "a job to a dungeon offered (+1AAEC) doubles the journey's days unless it
 fix = "the kind read from the job's record (DS:0F72)"
 shown = "palaceoffer tick 43: jobs.palace[12]"
 plain = "Dungeon jobs can give half the time"
+explains = "Dungeon jobs get double travel time except for one kind. By the time this is tested the job pointer has been replaced by the dungeon's name, and the kind is read from its 5th and 6th letters."
+mended = "reads the kind from the job."
 provenance = "agent"
 
 [[quirk]]
@@ -835,6 +1015,8 @@ what = "A palace's job to another town (+1AE51) makes that place's lists with +1
 fix = "the town's grid put back after the other place's lists"
 shown = "palacedeliver tick 23: town.grid[0]"
 plain = "Jobs to other towns mix up this town's plan"
+explains = "Creating a job in another town builds that town's plan in the buffer of the current one. Seed and counters are put back, the plan isn't, and the shop lists made next come out different."
+mended = "the plan is put back too."
 provenance = "agent"
 
 [[quirk]]
@@ -844,6 +1026,8 @@ what = "a job's place kind (+1B516) is a city's with the place at most 8 and a t
 fix = "the place below 8 a city's and below 16 a town's (jb)"
 shown = "test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 16 a town's; fixed, a town's and a village's"
 plain = "One town pays as a city, one village as a town"
+explains = "Places 0-7 are cities, 8-15 towns, 16-31 villages. The pay calculation tests <= 8 and <= 16, so the first town counts as a city and the first village as a town."
+mended = "tests < 8 and < 16."
 provenance = "agent"
 
 [[quirk]]
@@ -853,6 +1037,8 @@ what = """%tl of a job to a palace (+2E9EE, where it goes 6) takes the job's kin
 fix = "the kind of the job DS:0F72 points to"
 shown = "palacefetch tick 43: mouse.y"
 plain = "A job's text can name the wrong palace"
+explains = "For the text's %tl code the job's kind is read from the address of a pointer, not from the job behind it. The bits there belong to the staff pieces you've found. It can print \"Crypt\" for a palace."
+mended = "follows the pointer."
 provenance = "agent"
 
 [[quirk]]
@@ -862,6 +1048,8 @@ what = "the day's jobs (+1AC98) seed the generator with the BIOS's count of the 
 fix = "the count OR 1, as random_reseed's"
 shown = "palacedeliver tick 23: town.grid[0]"
 plain = "Some days' jobs are less random"
+explains = "The day's jobs seed the generator with the BIOS clock. It needs an odd seed: even ones shorten its cycle, and 0 (the first 55 ms after midnight) returns only zeros and can loop forever."
+mended = "the seed is forced odd, as elsewhere."
 provenance = "agent"
 
 [[quirk]]
@@ -871,6 +1059,8 @@ what = "A journey of more than 20 days draws five days either way (+277C8) and a
 fix = "The draw's days kept for every class: DS:1927 the sum before a ranger's fewer"
 shown = "journey2 tick 15: random.seed"
 plain = "Only rangers' long journeys vary in length"
+explains = "Trips over 20 days roll a variation of up to 5 days either way. The result is only stored inside the Ranger's travel bonus, so other classes always take the base time."
+mended = "stored for all classes."
 provenance = "agent"
 
 [[quirk]]
@@ -880,6 +1070,8 @@ what = "A journey's days (+147A9) read TERRAIN.IMG as +0742C loads it, the whole
 fix = "each pixel's own colour, the header skipped"
 shown = "journey tick 15: clock.minutes"
 plain = "Travel time reads the map slightly off"
+explains = "Travel speed uses the terrain colour from TERRAIN.IMG. The 12-byte file header isn't skipped and every lookup is 12 pixels too far left."
+mended = "the header is skipped."
 provenance = "agent"
 
 [[quirk]]
@@ -889,6 +1081,8 @@ what = """+1EB31 makes a plain artifact's +1 word 40h (an item that weighs nothi
 fix = "its +1 FFFFh as the coffer's, never a day"
 shown = "artifactkey tick 15: player.record.items[1].count"
 plain = "The Skeleton's Key fails on one day a year"
+explains = "The Skeleton's Key stores the day it was last used in a field that starts at 64, the marker for weightless items. On day 64 of the year a new key says it was already used today."
+mended = "starts at 65535, which is no day."
 provenance = "agent"
 
 [[quirk]]
@@ -898,6 +1092,8 @@ what = "keyboard_interrupt takes F0h, scan code set 2's release prefix, as a pre
 fix = "F0h is key 70h's release, as set 1 has it, and the next byte is its own"
 shown = "test live::tests::keys_set_their_states_and_queue_their_characters: F0h then 12h releases it kept, presses it fixed"
 plain = "One rare key confuses the keyboard"
+explains = "Scan code F0h is the release of key 70h, but the keyboard handler takes it as a prefix like E0h. The next key pressed is read as released."
+mended = "handled as an ordinary release."
 provenance = "agent"
 evidence = "rrc show ACD.EXE+071BC --asm: cmp al,0F0h at +071C8 sets [0ACB2h]; every other code is read as set 1 (code & 7Fh)"
 
@@ -908,6 +1104,8 @@ what = "a key used at a door (+28C90: +24DD1 with AH 0) has its message boxed (m
 fix = "a door's key message on the status line, whatever DS:12BC holds"
 shown = "cell tick 440: status.text"
 plain = "A key's message can come in a box"
+explains = "Using a key on a door prints to the status line, or to a message box if a certain variable isn't 0. Found keys, tavern rooms and the spell page all leave values in it."
+mended = "always the status line."
 provenance = "agent"
 
 [[quirk]]
@@ -917,6 +1115,8 @@ what = "while the key queue has overflowed, a press marks the last code kept ins
 fix = "its own code"
 shown = "test live::tests::a_press_past_a_full_queue_both_ways: past a full ring, F's press marks E down kept, F fixed"
 plain = "Many keys at once: the wrong one is remembered"
+explains = "When the key buffer is full, a new key press marks the last buffered key as down, not the one just pressed."
+mended = "marks the key that was pressed."
 provenance = "agent"
 evidence = "the asm: +071E9; live play only"
 
@@ -927,6 +1127,8 @@ what = "the key ring's full test (+07263) compares the pointer past the write wi
 fix = "the pointer past the write wrapped first, so the ring's 100th key sets the overflow flag"
 shown = "test live::tests::a_full_ring_from_its_start_both_ways: from the emptied ring, 100 E's and an F: kept, no overflow, count 101, F over the first E; fixed, the overflow at the 100th, count 99"
 plain = "Many keys at once: some are lost"
+explains = "The key buffer holds 100. The check for a full buffer compares the write position before wrapping it to the start, so it can miss, and key 101 overwrites the first."
+mended = "wrapped before comparing."
 provenance = "agent"
 evidence = "the asm: +07253 to +07273"
 
@@ -937,6 +1139,8 @@ what = "an attribute leech moves both records toward their base value: nothing m
 fix = "toward 0 and 255"
 shown = "hit-11 tick 30: creatures[2].attributes[0]"
 plain = "Spells that steal an attribute steal nothing"
+explains = "Attribute transfer moves both characters' values towards their base value. Undrained attributes are already there, so the change is 0."
+mended = "takes from the target and adds to the caster."
 provenance = "agent"
 evidence = "hit-11: creature 51, player 141 unchanged"
 
@@ -947,6 +1151,8 @@ what = "the message at a level gained with points left (DS:3E17) is drawn in the
 fix = "drawn in the sheet's tiles, as at the character's making"
 shown = "levelup tick 15: the screen"
 plain = "Wrong colours around the level-up message"
+explains = "The \"points left\" message uses the tile set of the game world with the palette of the character sheet, which turns its frame white, yellow and blue. Character creation uses the right one."
+mended = "uses the sheet's tiles."
 fixed = true
 provenance = "agent"
 
@@ -957,6 +1163,8 @@ what = "the level-up's attributes page (+12B6C) is drawn only where DS:1299 is 0
 fix = "DS:1299 0 as the level-up begins: the page drawn each time"
 shown = "levelupagain tick 15: creating.page_there"
 plain = "The level-up screen stays black"
+explains = "The attributes page is only drawn if a flag is 0. Other screens use the same flag and can leave it at 1, for instance when a spell kill earns the level in the first fight. You get a black screen with a working pointer."
+mended = "the flag is cleared first."
 fixed = true
 provenance = "agent"
 
@@ -967,6 +1175,8 @@ what = "a list box's round (+31C8F, two refreshes) runs its arrow's handler (+31
 fix = "a click moves by one row, however long it is held"
 shown = "classdrag tick 11: list.rows[1]"
 plain = "A held scroll arrow keeps scrolling"
+explains = "The arrow's handler runs on every pass of the list's loop while the button is down, once every 2 screen refreshes (10 in the equipment list). A normal click moves several rows."
+mended = "one row per click."
 fixed = true
 provenance = "agent"
 
@@ -977,6 +1187,8 @@ what = "a list box's row clicked is selected, then the button waited for, and on
 fix = "drawn selected as it is pressed"
 shown = "test listbox::tests::a_row_pressed_is_drawn_both_ways: kept, nothing drawn while the button is down; fixed, the row selected"
 plain = "A list's row lights up only when the click is let go"
+explains = "Clicking a row selects it, then waits for the button to be released before the list is redrawn. The highlight only appears after you let go."
+mended = "redrawn on the press."
 fixed = true
 provenance = "agent"
 
@@ -987,6 +1199,8 @@ what = "a list box's round (+31DC4) runs the handler of the region the mouse is 
 fix = "only the region the button went down in answers while it is held"
 shown = "classdrag tick 16: list.rows[1]"
 plain = "Holding a list's arrow and moving onto a row picks it"
+explains = "The list calls the handler of whatever the pointer is over at that moment. Press on an arrow, drag onto a row, and it's selected. If it was selected already, it's opened."
+mended = "only the control you pressed reacts."
 fixed = true
 provenance = "agent"
 
@@ -997,6 +1211,8 @@ what = "The equipment list's drawing (+13708) sets DS:1270 and DS:1272 to 0 each
 fix = "The selected row's entry marks kept through the list's drawing: Drop says the entry can't be dropped"
 shown = "sheetspellbook tick 24: buttons.index"
 plain = "A job's item can be dropped after scrolling"
+explains = "The list also has entries that aren't items, flagged on click. Redrawing it clears the flag. After a scroll, Drop treats the entry as an item and offers to drop an inventory slot that doesn't exist."
+mended = "the flag survives the redraw."
 provenance = "agent"
 
 [[quirk]]
@@ -1006,6 +1222,8 @@ what = "a list box's round (+31DC4, two refreshes) runs the handler of an arrow 
 fix = "a press moves once, however long the key is held, as a click on the arrows does"
 shown = "classlist tick 17: list.rows[1]"
 plain = "A held key keeps scrolling lists"
+explains = "Arrow keys, Page Up/Down, Home and End are polled as \"key is down\" every 2 refreshes, so a short tap runs them several times."
+mended = "once per key press."
 fixed = true
 provenance = "agent"
 
@@ -1016,6 +1234,8 @@ what = "a list row's colour code (1 and a byte, met in a segment's scan) sets th
 fix = "the colour set, the segment before the code dropped as the jump does, the scan going on after it with the registers as they were"
 shown = "test tests::a_list_row_s_colour_code_both_ways: kept, nothing of the row is drawn; fixed, the colour C0h and CD left for the list's draw"
 plain = "A coloured row in a list can lose a word"
+explains = "A colour code inside a row jumps to the wrong exit of the drawing loop. One word is left on the stack and the registers come back shifted by one, which breaks the rest of the list."
+mended = "the stack is kept balanced."
 provenance = "agent"
 evidence = "code: +32072 pushes six (si last); +320D1..+320DA has no pop si before +32123's pop di, dx, cx, bx, ax (the 0Ah, 0Dh and 8 paths pop si first)"
 
@@ -1026,6 +1246,8 @@ what = "a list box with no row to show (+31FE8: CX the rows from the top on, the
 fix = "no row drawn, as the count says"
 shown = "guildsoldout tick 79: the original's run after it, astray, where the port's goes on"
 plain = "An empty list draws garbage and takes very long"
+explains = "The drawing loop counts down from the number of rows. With 0 it wraps and runs 65,536 times, printing whatever strings follow in memory. In a sold-out mages' guild this crashed the game."
+mended = "nothing is drawn."
 provenance = "agent"
 
 [[quirk]]
@@ -1035,6 +1257,8 @@ what = "A game loaded in a town or the wilderness by day with an enemy awake: en
 fix = "no citizens made while an enemy isn't gone: the enemy keeps its pictures"
 shown = "savemonster tick 87: actors[0].angle"
 plain = "Loading a save with enemies near can crash the game"
+explains = "After loading, the enemy count is 0 until the next frame, so citizens spawn and their sprites replace the enemy's. The enemy's attack frame doesn't exist in them. Unpacking it hangs the game or exits with code 6."
+mended = "no citizens spawn while an enemy is active."
 provenance = "agent"
 
 [[quirk]]
@@ -1044,6 +1268,8 @@ what = "a game loaded from the game menu goes on in the place's own calls: as it
 fix = "the end is the loaded place's own"
 shown = "wildstartinn tick 22: player.state"
 plain = "Loading from the first dungeon can exit to a wrong place"
+explains = "A game loaded from the pause menu continues in the main loop of the place you were in. On leaving, that place's exit code runs. A building in the wilderness can put you into a town."
+mended = "runs the exit code of the loaded place."
 provenance = "agent"
 
 [[quirk]]
@@ -1053,6 +1279,8 @@ what = "the logbook's loop ORs the buttons it had into update_mouse's: a click s
 fix = "the buttons as they are"
 shown = "logbook tick 11: movement.buttons"
 plain = "A click in the logbook counts as held down"
+explains = "The logbook merges the new button state into the old one with OR, so a released button never clears."
+mended = "the state is replaced."
 provenance = "agent"
 evidence = "logbook compares"
 
@@ -1063,6 +1291,8 @@ what = "on a page with More..., a carry from logbook_poll (the bar's exit, Print
 fix = "a carry in the pages' poll closes the logbook, as from logbook_show's poll"
 shown = "logpages tick 17: clock.minutes"
 plain = "Exit needs two clicks in a long logbook"
+explains = "If the page has \"More...\", Exit, Esc and Print only leave the paging loop. A second loop then waits on the same page and needs its own click. Print sends the page twice."
+mended = "leaves both loops."
 provenance = "agent"
 
 [[quirk]]
@@ -1072,6 +1302,8 @@ what = 'A log of 2000 bytes or more is to lose its first entry before an entry i
 fix = "the log's first entry dropped as meant: the rest past its first * written back, then the entry appended"
 shown = "questebongive tick 81: the files (LOG.64)"
 plain = "A full logbook never drops old entries"
+explains = "Above 2,000 bytes the oldest entry should be cut. The routine builds the file's path twice (C:\\C:\\LOG.64), DOS can't create that, and the log just keeps growing."
+mended = "the path is built once."
 provenance = "agent"
 
 [[quirk]]
@@ -1081,6 +1313,8 @@ what = "with LOG.<save_slot> missing, logbook_show skips clearing DS:9030's fram
 fix = "a missing log's frame taken as cleared, as an empty log's: Print does nothing"
 shown = "lognone tick 12: flags.world"
 plain = "Printing an empty logbook prints garbage"
+explains = "Without a log file the text buffer isn't cleared, and other screens use the same memory. Print sends whatever is in it to the printer."
+mended = "the buffer is cleared."
 provenance = "agent"
 
 [[quirk]]
@@ -1090,6 +1324,8 @@ what = "a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:
 fix = "the item's flags | 2 (not identified)"
 shown = "questblackgateitem tick 3: creatures[0].items[0].flags"
 plain = "Loot from bodies is already identified"
+explains = "Magic items and potions get an \"unidentified\" flag when found. For loot from bodies it's written 1,024 bytes too far, where nothing reads it."
+mended = "written to the item's flags."
 provenance = "agent"
 
 [[quirk]]
@@ -1099,6 +1335,8 @@ what = "a body's potion taken (+24CB1): the player gets a copy of the whole stac
 fix = "the body's potion stack removed whole as it is taken"
 shown = "lootpotion tick 62: creatures[2].items[0].count"
 plain = "Potions taken from a body are doubled"
+explains = "Taking a stack of potions copies all of it to you, then removes a single one from the body. The remaining ones can be taken as well."
+mended = "the whole stack is removed."
 provenance = "agent"
 
 [[quirk]]
@@ -1108,6 +1346,8 @@ what = "a made dungeon's blocks (+02A73) append their LOCK and TRIG entries as t
 fix = "each LOCK's and TRIG's cell moved by the block's place (its column and row times 32), as TARG's"
 shown = "crypttexts tick 15: level.texts[2]"
 plain = "Random dungeons' locks are all in one corner"
+explains = "Random dungeons are assembled from blocks of 32x32 squares. Positions of treasure are shifted to where the block goes, those of locks and texts aren't. They all end up in the first block."
+mended = "shifted too."
 provenance = "agent"
 
 [[quirk]]
@@ -1117,6 +1357,8 @@ what = "a game loaded from the main menu runs within the menu, so its end (the p
 fix = "the game's end goes back through the game's main: the flag cleared, the intro, its song, the menu"
 shown = "menuloaddeath tick 11: music_driver.synth.note_event"
 plain = "No intro or music when a loaded game ends"
+explains = "A game loaded from the main menu runs inside the menu's own loop. When it ends you return to that loop and skip the intro, its music and the reset of the \"game over\" flag."
+mended = "returns to the main program."
 fixed = true
 provenance = "agent"
 
@@ -1127,6 +1369,8 @@ what = "a game loaded from the main menu goes into world_loop with a return into
 fix = "the first place's end is any other's: the automap written, the screen faded, the tasks let go"
 shown = "menuloadleave tick 18: town.leave_task"
 plain = "First exit after a menu load forgets the dungeon's map"
+explains = "Loading from the main menu enters the world past the usual start. When you first leave a place its exit code is skipped: automap not saved, no fade out, dungeon tasks still active."
+mended = "the exit code runs."
 provenance = "agent"
 
 [[quirk]]
@@ -1136,6 +1380,8 @@ what = "missile_picture returns for a spell of element 5 (no element) without se
 fix = "the missile flies at once (DX 1, as with a one-frame hand)"
 shown = "spellnoelement tick 21: missiles.records[0].delay"
 plain = "Some spells are delayed by the mouse's place"
+explains = "Spells without an element return early and leave the launch delay unset. It holds the height of the mouse cursor's picture, 12 in the view, so the missile hangs in place for 11 frames."
+mended = "delay of 1, launched at once."
 provenance = "agent"
 
 [[quirk]]
@@ -1145,6 +1391,8 @@ what = "%cn2 (+2DD43) takes +12388's id of the nearest place, the location's pro
 fix = "the id's province the location's, 8 in the Imperial Province"
 shown = "rumorimperial tick 52: province_loaded"
 plain = "Wrong nearest town around the Imperial City"
+explains = "Town ids are province x 32 + number. For the Imperial Province (8) that's 256 or more, and the code drops the high byte before dividing. It reads the names of province 0."
+mended = "the full id is used."
 provenance = "agent"
 
 [[quirk]]
@@ -1154,6 +1402,8 @@ what = "The new character's home is made by +15428, which looks at the location 
 fix = "the location's kind and province 0 before the home is made"
 shown = "menuloadnew tick 91: location.province"
 plain = "A new character's home can be wrong after another game"
+explains = "Your home is generated while the location type of the last game is still set. If that game ended in a dungeon, home becomes a dungeon entry with no name, the wrong province and the wrong climate."
+mended = "the location is reset first."
 provenance = "agent"
 
 [[quirk]]
@@ -1163,6 +1413,8 @@ what = "a new character's start clears the jobs with SI set where DI was meant (
 fix = "the taverns' jobs cleared as the palaces' are"
 shown = "newgamejobs tick 20: jobs.tavern[4]"
 plain = "New characters keep old tavern jobs"
+explains = "Starting a new character clears the palace jobs twice and the tavern jobs never, because the second clear uses the wrong pointer register."
+mended = "both lists are cleared."
 provenance = "agent"
 
 [[quirk]]
@@ -1172,6 +1424,8 @@ what = "read_inf sets DS:CB5C, the INF's noon light (no ceiling, the light noon'
 fix = "the noon light 0 as an INF is read, so only its own *CEILING sets it"
 shown = "questcorinth tick 19: flags.world"
 plain = "Some levels stay as bright as noon"
+explains = "Noon brightness is an optional number on the *CEILING line of an INF file. Levels without that line keep the previous value. Corinth stays as foggy as Elden Grove if you come from there."
+mended = "reset when a level loads."
 provenance = "agent"
 
 [[quirk]]
@@ -1181,6 +1435,8 @@ what = """The hour's check of a palace's escort (kind 3, +1B255) takes the day b
 fix = "within the day before, 19h once and the job kept; past the last minute, 1Ah and the job ended"
 shown = "escortleaves tick 7: spells.general[4680]"
 plain = "An escort leaves a day early, unwarned"
+explains = "The deadline check for escorts is reversed. The companion already leaves during the last day. The reminder meant for that day only shows once the deadline is past."
+mended = "reminder on the last day, leaves after it."
 provenance = "agent"
 
 [[quirk]]
@@ -1190,6 +1446,8 @@ what = "+26D73 meant to set a person's flags 800h (a shield worn) works on SI ad
 fix = "the record's own flags (+40Dh): 800h cleared, then set with a shield worn"
 shown = "stealcall tick 20: creatures[1].items[4].hands"
 plain = "People's shields don't count in a fight"
+explains = "When a human enemy wears a shield, a flag should be set in their record. The pointer has moved on to the items by then, so the write lands in the next record."
+mended = "set in their own record."
 provenance = "agent"
 
 [[quirk]]
@@ -1199,6 +1457,8 @@ what = "+26D19 tests a material's cuirasses as the word at DS:12AB + the materia
 fix = "each material's own cuirasses"
 shown = "personcuirass tick 83: the screen"
 plain = "People's chest armour is counted wrongly"
+explains = "Cuirasses are counted per material in bytes and read back as 16-bit words, so each material picks up the count of the next one. Affects the sprite, weapon and shield a person gets."
+mended = "read as bytes."
 provenance = "agent"
 
 [[quirk]]
@@ -1208,6 +1468,8 @@ what = "A person's blow without a weapon (+2AF66, with DS the creatures' segment
 fix = "the person's own worn gauntlets (an item present of class 1 and flags' class 0, worn): their hand's pair at DS:8270"
 shown = "personfists tick 2: player.record.hp"
 plain = "Bare-handed people don't use their gauntlets"
+explains = "Gauntlets raise the damage of bare hands. For human enemies the item search starts from your inventory's address, finds nothing and falls back to plain fists."
+mended = "searches their items."
 provenance = "agent"
 
 [[quirk]]
@@ -1217,6 +1479,8 @@ what = "a person's seed (+151F9) with no level given draws one (+1525F) and then
 fix = "the class given kept when the level is drawn"
 shown = "personlevelzero tick 3: actors[16].angle"
 plain = "People woken at level 0 get a random class"
+explains = "With no level given, the routine rolls one and falls through into the code that rolls a class. Human enemies in dungeons lose their fixed class if you are level 0."
+mended = "the given class is kept."
 provenance = "agent"
 
 [[quirk]]
@@ -1226,6 +1490,8 @@ what = "+1955D looks a person's class up among DS:5D78's four with SI and then r
 fix = "the record's level"
 shown = "personmaterial tick 46: creatures[0].items[0].condition"
 plain = "Some people's armour goes by the wrong level"
+explains = "A human enemy's chance for better armour is level x 10%. For four classes the level is read through a pointer into a class list and comes out of map data."
+mended = "reads the person's level."
 provenance = "agent"
 
 [[quirk]]
@@ -1235,6 +1501,8 @@ what = "a person's portrait's draw (+14F3F) runs with DS the creatures' segment,
 fix = "the draw on the game's generator, the map untouched"
 shown = "stealcall tick 20: map[1135]"
 plain = "Portraits can change a piece of the map"
+explains = "The roll for a person's portrait runs with the segment of the creature data. It uses four words of the level map as the generator's state and changes them."
+mended = "uses the normal generator."
 provenance = "agent"
 
 [[quirk]]
@@ -1244,6 +1512,8 @@ what = "a person's race bonus to its blow (+1532D) keeps its flag (the weapon no
 fix = "the flag in the data segment's DS:12B8, the record untouched"
 shown = "stealcall tick 32: creatures[4].items[24].price"
 plain = "A person's blow changes another's item"
+explains = "A temporary flag for the racial damage bonus is written with the wrong segment. It lands in the price of an item carried by enemy 4."
+mended = "kept in its own variable."
 provenance = "agent"
 
 [[quirk]]
@@ -1253,6 +1523,8 @@ what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests pl
 fix = "tested against bit 0: pilfering ended and its text cleared, nothing else"
 shown = "pilferflags tick 13: player.flags"
 plain = "Stealing isn't switched off when it should be"
+explains = "The mask is inverted: the code that ends pilfering tests every player flag except the pilfering one. It fails to turn it off, or clears the status line for no reason."
+mended = "tests the pilfering flag."
 provenance = "agent"
 
 [[quirk]]
@@ -1262,6 +1534,8 @@ what = "+26C29 reads the player's chances against fire, cold and shock (+60h, +6
 fix = "the program's tables at 3276:47D2"
 shown = "weaponcritical tick 40: player.record.magic_defence_low"
 plain = "Your spell resistances are read from the wrong place"
+explains = "Your resistance to fire, cold and shock comes from a table by class and level, read from the wrong segment. Levels 0-10 get zeros. At 11-15 it reads your last world map position and the province shown."
+mended = "reads the table."
 provenance = "agent"
 evidence = "weaponcritical tick 40: 3Fh, the y of the start dungeon on the world's map"
 
@@ -1272,6 +1546,8 @@ what = "the attributes' arrows wait 20 refreshes and then move a point, each rou
 fix = "a point a click, at once"
 shown = "pointshold tick 52: player.record.attributes[1]"
 plain = "Points run while the arrow is held, and lag on a click"
+explains = "The attribute arrows wait 20 screen refreshes (0.29 s) and then add a point, for as long as the button is held. Short clicks do nothing, long ones add several."
+mended = "one point per click, no delay."
 fixed = true
 provenance = "agent"
 
@@ -1282,6 +1558,8 @@ what = "BX popped before status_add: a poison's first period is the spell's elem
 fix = "the spell's number"
 shown = "h-20 tick 30: spells.status[4]"
 plain = "Poison's first moments run at the wrong rate"
+explains = "The interval until poison's first damage is taken from the wrong stack value, the spell's element number."
+mended = "uses the spell's interval."
 provenance = "agent"
 evidence = "h-20 compares"
 
@@ -1292,6 +1570,8 @@ what = "a screen's button pressed waits for the mouse's button to be let go (+17
 fix = "a button, an option or a row acts only if the mouse's button is let go on it"
 shown = "viewdrag tick 50: clock.minutes"
 plain = "A pressed button acts even if let go off it"
+explains = "After a button is pressed the code waits for the release and then runs the action without looking at the pointer again."
+mended = "the release has to be on the same button."
 fixed = true
 provenance = "agent"
 
@@ -1302,6 +1582,8 @@ what = "A guild's or a temple's keeper clicked runs the main quest's step twice:
 fix = "The set-up's call skipped when the click's ran the step: asked once per click"
 shown = "questno tick 27: random.seed"
 plain = "A refused favour is asked again at once"
+explains = "Clicking a guild or temple keeper runs the main quest check once for the click and once when their menu is set up. Refusing a favour brings the same question up again."
+mended = "one check per click."
 provenance = "agent"
 
 [[quirk]]
@@ -1311,6 +1593,8 @@ what = "A rain drop moved past the view's left edge has a column that wraps to F
 fix = "a drop at or left of the clip's left edge plus 8, taken as signed, set again as one at the edge"
 shown = "rain tick 5: random.seed"
 plain = "Rain thins out at the left of the view"
+explains = "Drops blown past the left edge get a negative column, compared as unsigned. They pass as on screen and are drawn at the right end of the row above until they reach the bottom."
+mended = "signed comparison, respawned at the top."
 provenance = "agent"
 
 [[quirk]]
@@ -1320,6 +1604,8 @@ what = "a screen of regions (the world map, a province's, the ten questions) fol
 fix = "only the region the button was pressed on acts, if it is let go on it"
 shown = "mapaway tick 9: movement.buttons"
 plain = "Map buttons act where the button is let go"
+explains = "The world map, province maps and the ten questions run the action under the pointer on release. Where the button was pressed isn't recorded, not even if that was on the screen before."
+mended = "press and release must match."
 fixed = true
 provenance = "agent"
 
@@ -1330,6 +1616,8 @@ what = "after drawing an animated record with speed and without flag 8 (+0C290),
 fix = "move by the sine and cosine tables at DS:B03C and DS:B13C indexed by the angle times 2 (SI), as the prepared index means"
 shown = "shop tick 11: actors[0].x"
 plain = "Some moving things drift the wrong way"
+explains = "Moving objects multiply their speed by the sine and cosine of their heading. The table index uses the wrong register, the record's address, and picks two fixed values from unrelated memory."
+mended = "indexed by the heading."
 provenance = "agent"
 evidence = "the asm: +0C29E to +0C2B5; rrc watch shop actors --tick 11: +0C2AE writes 1658"
 
@@ -1340,6 +1628,8 @@ what = "a repair taken back weighs the item on (+166D9 sets encumbrance by the l
 fix = "encumbrance as it was when the item isn't taken"
 shown = "repairfull tick 16: player.record.encumbrance"
 plain = "Repairs you can't take still weigh you down"
+explains = "The repaired item's weight is added before the check for a free slot. With a full inventory it stays at the smith, but you're slowed down until your load is computed again."
+mended = "restored if you can't take it."
 provenance = "agent"
 
 [[quirk]]
@@ -1349,6 +1639,8 @@ what = "the repair's deal (+1E436) makes the job's ready minute as the days time
 fix = "the days' minutes whole"
 shown = "repairlong tick 38: the files (RE61.64)"
 plain = "A very long repair is done early"
+explains = "The finish time is days x 1440, cut to 16 bits. 46 days is 66,240 minutes and wraps to 704, so it's done the same day."
+mended = "32-bit result."
 provenance = "agent"
 evidence = "uesp-glitches: 8192 days at a blacksmith's makes the repair immediate"
 
@@ -1359,6 +1651,8 @@ what = "the repair's terms keep a quotient's low word in a word: a tenth of the 
 fix = "each quotient held at FFFFh"
 shown = "repairdear tick 20: the screen"
 plain = "Very large repair prices wrap round"
+explains = "Price and days of a repair are computed by 32-bit division but only the low 16 bits of the result are kept. Very large quotes wrap around to small ones."
+mended = "capped at 65,535."
 provenance = "agent"
 
 [[quirk]]
@@ -1368,6 +1662,8 @@ what = "the repair's gold or days typed not all digits (+1619C) asks again from 
 fix = "the editor empty when asked again"
 shown = "repairgold tick 20: the screen"
 plain = "A refused repair number stays in the box"
+explains = "If the number typed isn't valid the prompt comes back without its buffer being cleared. New digits go in front of the old text."
+mended = "cleared before asking again."
 provenance = "agent"
 
 [[quirk]]
@@ -1377,6 +1673,8 @@ what = "a flat of one to rescue clicked does the first rescue job taken whose du
 fix = "the job's province (+25h >> 5) must be the location's too, as +1B919 looks"
 shown = "rescuedelsewhere tick 11: map[667]"
 plain = "With two rescue jobs, the wrong one can be done"
+explains = "A rescued person is matched to a job by dungeon number only. Numbers repeat in every province, so with two rescue jobs open the wrong one can be completed."
+mended = "checks the province too."
 provenance = "agent"
 
 [[quirk]]
@@ -1386,6 +1684,8 @@ what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or 
 fix = "this spell's level"
 shown = "spellabsorb tick 26: creatures[2].magic"
 plain = "Spell Shield goes by the last spell cast"
+explains = "Spell Shield, Mirror and one more defence use the global \"level of the last spell cast\" for their strength. Any other cast in between changes it."
+mended = "uses the spell's own level."
 provenance = "agent"
 evidence = "the asm: +2D8A9, +2D91D; no session has them"
 
@@ -1396,6 +1696,8 @@ what = "+29852 plays a door's sound as a riddle's answer opens its lock (+29911 
 fix = "the sound at the player's cell, as a lock opened by a key plays it (+28CCF)"
 shown = "questriddle tick 23: the sound"
 plain = "A riddle's door is heard from the wrong place"
+explains = "The position given for the door's sound is still the counter of the loop over the locks, a square next to the map's corner. Almost always played at minimum volume (20 of 127)."
+mended = "played at your position."
 provenance = "agent"
 
 [[quirk]]
@@ -1405,6 +1707,8 @@ what = "+29852's right answer, in a level without locks (level_lock_count 0), re
 fix = "the riddle's text taken all the same"
 shown = "riddlenolocks tick 23: level.texts[4]"
 plain = "Some riddles return after the right answer"
+explains = "After a right answer the code loops over the level's locks, then marks the riddle as solved. With 0 locks it returns before the second part."
+mended = "marked as solved either way."
 provenance = "agent"
 
 [[quirk]]
@@ -1414,6 +1718,8 @@ what = "A right click that gives up a waiting spell adds spell_cost_paid to the 
 fix = "the points given back once (spell_cost_paid cleared) and at most to the most"
 shown = "dartcancel tick 14: spells.cost_paid"
 plain = "Cancelling an item's spell gives spell points"
+explains = "Cancelling refunds the cost of the last spell you paid for. That value isn't cleared, and casting from an item doesn't set it, so every cancel gives points, even above your maximum."
+mended = "refunded once, up to your maximum."
 provenance = "agent"
 
 [[quirk]]
@@ -1423,6 +1729,8 @@ what = "a rest in a tavern's room (+160BF, +15CE9: +2917C) adds the health of DS
 fix = "the figure of the room had"
 shown = "roomrestlist tick 38: player.record.hp"
 plain = "A rented bed heals by the last list used"
+explains = "Rooms heal -1 to 3 extra points an hour, looked up by the row last selected in any list. It isn't set to your room first. From row 8 on it reads into text and can give 83 an hour."
+mended = "uses the row of your room."
 provenance = "agent"
 
 [[quirk]]
@@ -1432,6 +1740,8 @@ what = "a rest until healed in a tavern's room woken by an enemy returns without
 fix = "the room's file written with the hours left, as the rest for asked hours writes it"
 shown = "roomresthealwoken tick 36: the files (IN106.64)"
 plain = "Being woken in a tavern gives the hours back"
+explains = "\"Rest until healed\" returns without writing the room's file if an enemy wakes you. The hours slept are back the next time the file is read. Resting for a set number of hours does write it."
+mended = "written in both cases."
 provenance = "agent"
 
 [[quirk]]
@@ -1441,6 +1751,8 @@ what = "mouse_buttons compares the buttons with buttons_before, the last world p
 fix = "as a screen closes back to the world's pass, buttons_before is the buttons as it left them: nothing let go in it is a click after it"
 shown = "sheetdrop tick 22: mouse.before"
 plain = "Closing a screen also clicks what is behind it"
+explains = "Clicks are found by comparing the buttons with their state in the last world frame. A menu opened in between doesn't update that. A button held when it opened counts as a click after it closes."
+mended = "updated when a screen closes."
 fixed = true
 provenance = "agent"
 
@@ -1451,6 +1763,8 @@ what = "the choice between two side steps measures each one's own coordinates, t
 fix = "the distance to the view"
 shown = "dungeon tick 74: actors[15].x"
 plain = "Monsters step round things on the wrong side"
+explains = "To get around an obstacle a monster compares two side steps and takes the one closer to you. The distance is computed from the map's origin, so the choice has nothing to do with where you are."
+mended = "measured to your position."
 provenance = "agent"
 evidence = "the asm: +024BE; cell --fields compares"
 
@@ -1461,6 +1775,8 @@ what = "the sort of a list's names (+00B9C) leaves a list of one alone, and with
 fix = "the one row"
 shown = "whereisone tick 54: clock.minute_timers[2]"
 plain = "A list with one row can pick a wrong one"
+explains = "Lists are sorted through a buffer that also returns the row you pick. A list of one isn't sorted and leaves the buffer as it was. The row then comes from the first byte of some earlier text."
+mended = "always the one row."
 provenance = "agent"
 evidence = "the asm: +00B9F; sessions castone, whereisone"
 
@@ -1471,6 +1787,8 @@ what = "a room sneaked into (+1D62A) is rented for a day, its end a day's minute
 fix = "24 hours"
 shown = "sneakin tick 24: room.hours"
 plain = "A room sneaked into is yours almost forever"
+explains = "A sneaked room should last 24 hours. The code stores the expiry time in minutes as the number of hours left."
+mended = "24 hours."
 provenance = "agent"
 
 [[quirk]]
@@ -1480,6 +1798,8 @@ what = "The people standing in a town's streets (flats of its INF's kinds 17 to 
 fix = "In the snow (DS:BB09 82h or 2) the town's flats of those kinds are cleared from its map once it is made"
 shown = "snowvillage tick 14: map[5177]"
 plain = "People stand in the streets in the snow"
+explains = "There is code to remove the people standing in town streets when it snows. It runs before the town's blocks are loaded and reads the weather from the wrong segment, so nobody is ever removed."
+mended = "runs after loading, with the real weather."
 provenance = "agent"
 
 [[quirk]]
@@ -1489,6 +1809,8 @@ what = "A snow flake set again at the top in its pass (+0E2F8) falls 8, the fast
 fix = "The fall by the flake's place in the table (8 for the first 20, 6 for the next 30, 4 for the rest), as for the others"
 shown = "questback tick 47: drops[94]"
 plain = "New snow flakes fall too fast"
+explains = "Flakes fall at 8, 6 or 4 pixels depending on their number. On a respawn a division overwrites that number with the view's width and the flake gets speed 8."
+mended = "uses the flake's number."
 provenance = "agent"
 
 [[quirk]]
@@ -1498,6 +1820,8 @@ what = "a cinematic's speech is one recording cut into files, in a word's middle
 fix = "the next file joined to the last where it ends"
 shown = "test cinematic::tests::a_speech_s_next_chunk_both_ways: kept, no chunk is asked for while the last plays; fixed, the next is, at the last frame before the end"
 plain = "Gaps between the parts of a speech"
+explains = "Speeches are split into several VOC files, sometimes inside a word. The next file starts on the first film frame after the last one ended, which leaves 17 to 112 ms of silence (63 on average)."
+mended = "played back to back."
 fixed = true
 provenance = "agent"
 
@@ -1508,6 +1832,8 @@ what = "the game speed's wait jumps into its first spin before counting: game_sp
 fix = "pass_start_count put on game_speed times, a count a step"
 shown = "keys tick 39: clock.pass_start"
 plain = "The game speed's setting is one step short"
+explains = "The loop for the game speed setting jumps past its first count. A setting of n waits n - 1 times, and 1 is the same as 0."
+mended = "waits n times."
 provenance = "agent"
 evidence = "code: +04CE7 movzx cx,game_speed; jcxz; jmp +04CF4 (the spin) past +04CF0's inc; run: keys ticks 39 to 41 at speed 1, pass_start_count the last tick's timer_count, as at speed 0"
 
@@ -1518,6 +1844,8 @@ what = "the enemies' speeds are set for as many slots from the first as there ar
 fix = "all 8 slots"
 shown = "dungeon tick 226: actors[16].speed"
 plain = "Some enemies keep another enemy's speed"
+explains = "Speeds are set for the first N of 8 enemy slots, N being the number of active enemies. If the slots in use aren't the first ones, some enemies move at the speed of whoever had the slot before."
+mended = "set for all 8 slots."
 provenance = "agent"
 evidence = "dungeon compares"
 
@@ -1528,6 +1856,8 @@ what = "+2D947's and a cure's status texts test DX for the player's record after
 fix = "the player's own show"
 shown = "cure tick 66: status.text"
 plain = "Failed and cured spells never say so"
+explains = "\"Spell failed\" and the cure messages are only shown for the player. The register checked for that was overwritten by a division just before, so the test never passes."
+mended = "the register is kept."
 provenance = "agent"
 evidence = "the asm: +2D947; spellbook, h-20 compare"
 
@@ -1538,6 +1868,8 @@ what = "Delete Spell on the sheet's page (+16C77) takes DS:1296 one down and set
 fix = "DS:1296 one down with no floor, so Next shows the spell after the one deleted at its index"
 shown = "sheetspelldelete tick 28: resting.room"
 plain = "Deleting your first spell skips the next"
+explains = "Deleting lowers the selected index by one and calls Next. For the first spell the index would be -1 but is clamped to 0, and Next then lands on the spell after the right one."
+mended = "no clamping."
 provenance = "agent"
 
 [[quirk]]
@@ -1547,6 +1879,8 @@ what = "deleting the last spell on the sheet's page leaves DS:1296 at the new la
 fix = "the new last spell's page drawn (+16B26)"
 shown = "sheetspelldelete tick 36: resting.room"
 plain = "Deleting your last spell keeps its page up"
+explains = "After the last spell is deleted its page isn't redrawn. A second Delete asks for the old spell by name but removes the one now selected."
+mended = "redrawn with the new last spell."
 provenance = "agent"
 
 [[quirk]]
@@ -1556,6 +1890,8 @@ what = "a spell point transfer writes the most onto the most, so nothing keeps t
 fix = "the points kept to the most"
 shown = "spelltransfer tick 26: creatures[2].magic"
 plain = "Stolen spell points can pass your most"
+explains = "When stolen spell points exceed your maximum, the code copies the maximum over itself and leaves the current points alone."
+mended = "the points are cut to the maximum."
 provenance = "agent"
 evidence = "the asm: +2D44B to +2D453; no session has it"
 
@@ -1566,6 +1902,8 @@ what = "a spell waiting for its target cast in a town's streets, or a townsperso
 fix = "the chance 50 past level 5, as the floor means"
 shown = "spelltownlevel tick 45: crime.timer"
 plain = "Spells in town are seen at the wrong chance"
+explains = "Casting in a town is noticed with a chance of 100 - 10 x level, at least 50. The minimum is tested unsigned: above level 10 the negative value counts as huge and you're noticed every time."
+mended = "50% from level 5 up."
 provenance = "agent"
 
 [[quirk]]
@@ -1575,6 +1913,8 @@ what = "the equipment page's rounds don't wait for the buttons to be let go (DS:
 fix = "one switch a click: the button waited for after it"
 shown = "spellhold tick 14: movement.buttons"
 plain = "The Spellbook button flips while held"
+explains = "This page doesn't wait for button releases because its scroll arrows repeat. The Spellbook button repeats as well and switches the list back and forth on every pass."
+mended = "once per click."
 fixed = true
 provenance = "agent"
 
@@ -1585,6 +1925,8 @@ what = "the third list of an effect's kinds (+17F03: Heal's and Transfer's attri
 fix = "the cancel clears the effect, as the first two lists' do"
 shown = "spellmkcancel tick 59: the screen"
 plain = "Cancelling the attribute list picks one"
+explains = "Cancel returns 65535 as the row. For the attribute list this isn't checked and is reduced to the last row, usually Luck. Its page opens as if you had picked it."
+mended = "cancel clears the effect."
 provenance = "agent"
 
 [[quirk]]
@@ -1594,6 +1936,8 @@ what = "the made spell's cost (+183E9) multiplies the effects' total by the targ
 fix = "the whole product halved and the price doubled from it, each at most FFFFh"
 shown = "spellmkcost tick 98: the screen"
 plain = "Very strong spells can cost next to nothing"
+explains = "Cost is multiplied by the target's factor to 32 bits, but only the low 16 are used. Past 65,535 it wraps to almost nothing. The price, twice the cost, already wraps at 32,768."
+mended = "both are capped at 65,535."
 provenance = "agent"
 
 [[quirk]]
@@ -1603,6 +1947,8 @@ what = "Edit Effects' Delete sets the target back to the caster (DS:580A 0) only
 fix = "the target set back to the caster for either"
 shown = "spellmkedit tick 87: the screen"
 plain = "Deleting an effect can keep its target"
+explains = "The spell's target is raised when an effect needs it. Deleting resets it to \"caster\" only if there was a single effect, so a multi-effect spell stays at the more expensive target."
+mended = "reset in both cases."
 provenance = "agent"
 
 [[quirk]]
@@ -1612,6 +1958,8 @@ what = "the spell's flags (DS:580D, the record's +27h) are taken at the slot's o
 fix = "the spell's flags (DS:580D) for each"
 shown = "spellmkdesig tick 54: the screen"
 plain = "Some Spellmaker costs are wrong"
+explains = "Light and Designate as Non-Target have a switch stored in the spell's flags. The address has the effect's slot added to it, so in slots 2 and 3 other effects' data is read and overwritten."
+mended = "one address for every slot."
 provenance = "agent"
 
 [[quirk]]
@@ -1621,6 +1969,8 @@ what = "an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) 
 fix = "the table read at the effect's kind"
 shown = "spellmkleast tick 123: the screen"
 plain = "The Spellmaker allows some wrong targets"
+explains = "Some effects need a minimum target, looked up by effect type. The code uses a value from the first effect's numbers as the index. Destroy, for one, can get a target it shouldn't allow."
+mended = "indexed by type."
 provenance = "agent"
 
 [[quirk]]
@@ -1630,6 +1980,8 @@ what = "+18454 takes the most of the effects' least targets (DS:5A84) with FFFFh
 fix = "an effect with none left out of the most"
 shown = "spellmkfx tick 65: the screen"
 plain = "Spellmaker targets depend on effects' order"
+explains = "Effects with no minimum target are marked 65535, and the code takes the highest value of all effects. With Cure first and Transfer after it, the target is invalid and the cost factor goes to about 500."
+mended = "effects without a minimum are skipped."
 provenance = "agent"
 
 [[quirk]]
@@ -1639,6 +1991,8 @@ what = "the Spellmaker's Buy adds the spell made (its own record's number with 8
 fix = "a spell inscribed into a full book (A0h) refused: the gold and the spell kept"
 shown = "spellmkfull tick 63: spells.known[160]"
 plain = "Too many spells made damage your character"
+explains = "The spellbook has 160 slots and the Spellmaker doesn't check either. Spell 161 overwrites the fields after it in the character record, gold among them."
+mended = "refused when the book is full, no gold taken."
 provenance = "agent"
 
 [[quirk]]
@@ -1648,6 +2002,8 @@ what = "a status record whose record's +38h has none of the bits CCh is freed af
 fix = "not freed"
 shown = "luckfifty tick 12: spells.status[20]"
 plain = "Some long effects end at once"
+explains = "Effects are tested for four flag bits that every one was expected to have. If none is set the code hits a leftover debugger breakpoint and deletes the effect."
+mended = "not deleted."
 provenance = "agent"
 evidence = "the asm: +2F259; cell compares that it doesn't happen on its records"
 
@@ -1658,6 +2014,8 @@ what = "a status effect's kill writes BP through the FS +02858 left: at A836h in
 fix = "no write"
 shown = "hit-30 tick 32: floor[5139]"
 plain = "A death by poison changes a floor square"
+explains = "When an effect kills its target, a register is written through a segment pointer left over from earlier code. It hits one square of the level's floor data."
+mended = "the write is removed."
 provenance = "agent"
 evidence = "hit-30: floor[5139]"
 
@@ -1668,6 +2026,8 @@ what = "a status record's second period is what a multiplication left in DX; its
 fix = "1"
 shown = "h-20 tick 30: spells.status[24]"
 plain = "Some effects begin with a leftover number"
+explains = "The second interval of an effect is never set and contains the remainder of a multiplication. The modes it happens in don't use it, so there's no visible result."
+mended = "set to 1."
 provenance = "agent"
 evidence = "h-20, h-59 compare"
 
@@ -1678,6 +2038,8 @@ what = "a stolen item's record stays in the store's stock (+2164C copies it and 
 fix = "a magic record taken out of the stock as buying takes it"
 shown = "stealmagic tick 26: the files (EQ61.64)"
 plain = "Magic items can be stolen again and again"
+explains = "Buying a magic item takes it out of the shop's stock. Stealing gives you a copy and leaves the original there, so it can be stolen repeatedly."
+mended = "removed from stock."
 provenance = "agent"
 
 [[quirk]]
@@ -1687,6 +2049,8 @@ what = "a keeper's counter in any haggle (+19EB5: a store's, a tavern's room, a 
 fix = "only the contact's haggle (kinds 5 and 6) sets the bit"
 shown = "hagglesave tick 119: the files (SAVEENGN.02)"
 plain = "Shop haggling counts as the contact's"
+explains = "Every shopkeeper's counter offer sets a flag that belongs to the artifact quest and means \"the contact has made an offer\". Haggle anywhere before meeting him and he starts in the middle of the deal."
+mended = "only set by the contact."
 provenance = "agent"
 
 [[quirk]]
@@ -1696,6 +2060,8 @@ what = "%en in an equipment store (+2DFFC) loads DS from DS:1008's far pointer (
 fix = "DS:8A52 and 8A54 the entry's cell bytes, the lists' segment's memory untouched"
 shown = "sellworn tick 28: map[13153]"
 plain = "A shop's name in a text damages memory"
+explains = "The text code %en, a shop's name, saves the shop's position with the wrong segment loaded. The two words go into the level map, about 35 KB off."
+mended = "saved in the right segment."
 provenance = "agent"
 
 [[quirk]]
@@ -1705,6 +2071,8 @@ what = "a text's code for a store's name (%en) pushes DS and pops it only in an 
 fix = "the code comes back: the store is named, one of the town's drawn, or the job's"
 shown = "jeweller tick 48: the original's run after it, astray, where the port's goes on"
 plain = "A citizen who names a shop can crash the game"
+explains = "%en saves a segment on the stack and only restores it if you're inside an equipment store. Anywhere else the function returns to a garbage address."
+mended = "restored on every path."
 provenance = "agent"
 
 [[quirk]]
@@ -1714,6 +2082,8 @@ what = "a roll from 0 below the count of & marks: a template's last part is neve
 fix = "one more"
 shown = "talk tick 50: the screen"
 plain = "The last version of each text is never used"
+explains = "Variants of a text are separated by & and counted by the separators. Three variants have two, the roll is 0 or 1, and the last one is never chosen."
+mended = "the count is one higher."
 provenance = "agent"
 evidence = "cell --fields compares the roll"
 
@@ -1724,6 +2094,8 @@ what = "a blessing's donation is kept (DS:13D1) before it is compared with the d
 fix = "the excess over the day's earlier donation blesses when it is at least the least one"
 shown = "bless2 tick 52: player.week_bonus"
 plain = "A day's second donation never blesses"
+explains = "For a second donation within a day only the amount above the first should count. The new amount is stored over the old one before subtracting, so the difference is always 0."
+mended = "subtracted first."
 provenance = "agent"
 
 [[quirk]]
@@ -1733,6 +2105,8 @@ what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + co
 fix = "the location's own pixel, the header skipped (as +15732 reads the picture when the place is on the water)"
 shown = "journey tick 15: location.climate"
 plain = "Climates are read slightly off the map"
+explains = "A town's climate comes from its pixel in TERRAIN.IMG. The 12-byte header isn't skipped, so it reads 12 pixels to the left. About a fifth of all places have the wrong climate."
+mended = "the header is skipped."
 provenance = "agent"
 
 [[quirk]]
@@ -1742,6 +2116,8 @@ what = "a thief who failed (the store's sTeal +21617, the tavern's Sneak +1D601)
 fix = "BX the chance"
 shown = "sneak tick 24: map[1293]"
 plain = "Escaping after a theft ignores your skill"
+explains = "Your chance to get away is passed in a register across a message box, which leaves its own value (17) in it. You're caught 83% of the time at any skill."
+mended = "the chance is saved first."
 provenance = "agent"
 evidence = "the asm: +16D39 leaves the chance in BX, +1730C's mov bx,11h (+17394) before +05C86, which keeps it"
 
@@ -1752,6 +2128,8 @@ what = "A town's block MIF is numbered by a draw below its kind's count (DS:36FE
 fix = "the number drawn plus 1: every block of the kind's count built as often"
 shown = "exit tick 14: actors[0].angle"
 plain = "Some buildings are never used in towns"
+explains = "The block number is a roll from 0 to n - 1, with 0 used as 1. Block 1 is twice as likely and the last ones never appear: EQBD13, MGBD11, NBBD10 to 12, TPBD12, TVBD15, TSBD11, BSBD20."
+mended = "the roll plus 1."
 provenance = "agent"
 
 [[quirk]]
@@ -1761,6 +2139,8 @@ what = "a level's treasure (+24431) stops its tries when the level's piles reach
 fix = "the cap DS:4D76: half the level's TARG cells, at least 1"
 shown = "crypt tick 15: map[912]"
 plain = "A level's amount of treasure is wrong"
+explains = "The limit on treasure piles is half the number of treasure spots in the level. It's read from the wrong segment and gets a byte of texture data, 72 in random dungeons."
+mended = "reads the limit."
 provenance = "agent"
 
 [[quirk]]
@@ -1770,6 +2150,8 @@ what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for 
 fix = "BX FFFFh: a kind drawn, at the level asked"
 shown = "crypt tick 15: map[912]"
 plain = "A level's magic items are all of one kind"
+explains = "The item type isn't set and holds a number left over from the place's own setup: 5 in dungeons and houses, 9 for nobles, 3 in crypts, 2 in palaces. Items of a given type are also always made at level 20."
+mended = "rolled, at the level's own strength."
 provenance = "agent"
 
 [[quirk]]
@@ -1779,6 +2161,8 @@ what = "+2485A halves a village house's gold (2 to 10) with shr ax,1, whose carr
 fix = "the gold pile made whatever the roll"
 shown = "pilferopen tick 13: piles.records[28]"
 plain = "Half the gold in village houses is missing"
+explains = "Gold in a village house is a roll of 2-10, halved by a bit shift. The bit shifted out ends up in the carry flag, which the caller reads as \"failed\". Odd rolls (4 of 9) leave no gold."
+mended = "the flag is ignored."
 provenance = "agent"
 
 [[quirk]]
@@ -1788,6 +2172,8 @@ what = "+2954A sets CX to 1 before its test of the place's distance from the vol
 fix = "CX 0 within 80: volcano1.dfa (horizon_volcano 1), its bytes taken from the horizon's room"
 shown = "questebonvolcano tick 1: town.horizon.volcano"
 plain = "The volcano never shows at full size"
+explains = "VOLCANO1.DFA is for places within 80 map pixels of the volcano, VOLCANO2 for up to 150. The near case sets the same number as the far one. Ebonheart, at 63, shows the small picture."
+mended = "loads VOLCANO1 when near."
 provenance = "agent"
 
 [[quirk]]
@@ -1797,6 +2183,8 @@ what = "Volendrung's paralysis (+2B2EC) rolls a percentage against DS:0208, the 
 fix = "the roll against the defender's record's +64h"
 shown = "volendrung tick 21: spells.status[0]"
 plain = "Volendrung uses your resistance, not the enemy's"
+explains = "Volendrung's paralysis is rolled against a resistance from your own record. The code switches back to the player's segment before reading it."
+mended = "uses the target's resistance."
 provenance = "agent"
 
 [[quirk]]
@@ -1806,6 +2194,8 @@ what = "A coastal place's water quarters (+21CDC: DS:3882's mask by its MIF's na
 fix = "The water written into the grid's quarters (from F000h), the wilderness by the coast part sea"
 shown = "questback tick 53: wild.grid[2048]"
 plain = "The sea is missing near the coast"
+explains = "Coastal towns have a mask saying which quarters around them are sea. The water is written to the start of the buffer without the map's offset and never reaches the map."
+mended = "written into the map."
 provenance = "agent"
 
 [[quirk]]
@@ -1815,6 +2205,8 @@ what = "At a wilderness inn's door (+042D2, +1D988) player_state's 4000h isn't s
 fix = "the room's file read at a wilderness inn's door under the chunk's name the view is in (as it is written inside)"
 shown = "wildinnroom tick 207: loot_kind"
 plain = "A room rented in a wilderness inn is forgotten"
+explains = "The room file for a wilderness inn is saved under the map section's name but opened under the name of the last town's first tavern. A rented room is lost once you leave."
+mended = "the same name for both."
 provenance = "agent"
 
 [[quirk]]
@@ -1824,6 +2216,8 @@ what = "a town's raised walls (Axh, textures 33h..35h) are looked for among word
 fix = "a raised wall tested before the bytes' equality"
 shown = "gate tick 85: the files (WILD004.RMD)"
 plain = "Towns seen from outside lack raised walls"
+explains = "The wilderness copy of a town only keeps wall squares whose two bytes are equal. Raised walls always have two different ones and are skipped."
+mended = "raised walls are tested separately."
 provenance = "agent"
 
 [[quirk]]
@@ -1833,6 +2227,8 @@ what = "a town's walls kept as the wilderness's chunks (+21A2A) take their MAP2'
 fix = "each wall's own MAP2 word (GS:[SI-2])"
 shown = "gate tick 14: map2[8384]"
 plain = "Towns seen from outside have wrong wall heights"
+explains = "Each wall also has flags in the second map layer (MAP2). When a town's walls are copied, those are read after the pointer has moved on, so every wall gets the flags of the next square."
+mended = "read from the same square."
 provenance = "agent"
 
 [[quirk]]
@@ -1842,6 +2238,8 @@ what = "a woken creature's speed reads the record's attribute 4 through FS, whic
 fix = "the record's attribute"
 shown = "cell tick 477: actors[15].speed"
 plain = "A woken creature's speed depends on the floor"
+explains = "A waking creature's Speed is read through a segment register that the search for a free square left on the floor map."
+mended = "read from its record."
 provenance = "agent"
 evidence = "cell --fields compares"
 
@@ -1852,6 +2250,8 @@ what = "After a journey the province's map closes and +32446 puts back the world
 fix = "the world map's table put back with the rest (its own regions for the rest of its round)"
 shown = "journey tick 16: buttons.index"
 plain = "The world map keeps the province's buttons"
+explains = "When the province map closes, the world map's button state is restored but not its table of button areas. For the rest of that frame clicks are tested against Travel and Back."
+mended = "the table is restored too."
 provenance = "agent"
 
 [[quirk]]
@@ -1861,6 +2261,8 @@ what = "The minute's zero-attribute check (+26864) tests the creatures' records 
 fix = "the creatures tested while the player lives (JNE)"
 shown = "zerokill tick 18: actors[18].frame"
 plain = "Creatures drained to zero don't die"
+explains = "Once a minute anything with an attribute at 0 dies. For creatures the check is skipped while you're alive, a reversed jump."
+mended = "runs while you're alive."
 provenance = "agent"
 
 [[quirk]]
@@ -1870,4 +2272,6 @@ what = "The minute's zero-attribute check (+26864) harms a creature with a zero 
 fix = "DS kept the creatures' segment round the harm (as +2D06B and +2F0E8 keep it)"
 shown = "zerokilltwo tick 18: actors[16].frame"
 plain = "Of two creatures drained to zero, one dies"
+explains = "Killing a creature changes the data segment, and the loop over the other enemies carries on in the wrong one. It checks, and may \"kill\", unrelated data."
+mended = "the segment is restored after each kill."
 provenance = "agent"

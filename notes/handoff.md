@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-27, the settings in the game** (the person's wish; Rrecreate D309): the platform draws the page, `app/src/look.rs`
+  gives it Arena's fonts (FONT_D, FONT_A), stone and gold (POPUP11.IMG, OP.IMG, ARENARW.IMG, all read from the player's copy), and
+  the two gears: at 277,27 of the main menu, in its picture's ink, and at 296,13 of the pause screen, in its words' gold (C0h) with
+  their shadow (101, 77, 24, a pixel down and a pixel left). The core has no part in it. `arena-settings.exe` isn't
+  in the package any more (the person's word). A switch's hover text is `explains` and
+  `mended` in `quirks.toml`: what the code does wrong, with its numbers, in plain technical sentences (the person's word on the first
+  draft: too vague and too alike); each was read against its `what` and `fix`. A test in `look.rs` holds every one to the page's
+  room: `RRC_PROGRAM=.rrc/ghidra/ACD.EXE RRC_GAME=... cargo test --release -p arena-port`.
 - **2026-12-27, what the person found in the release c7e649b4d**: scroll arrows that go on while held, and a press moved
   elsewhere and let go that opens a menu, mostly in play. Both are the original's (sessions `bardrag`, `viewdrag`,
   `sheetaway`, `mapaway`): registered as `list_arrows_run_while_held`, `click_counts_where_let_go`,
