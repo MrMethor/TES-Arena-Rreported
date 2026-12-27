@@ -24,6 +24,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   Left running while held: the Spellmaker's figures, the automap's compass and the game menu's volumes. The sessions found
   two faults of the port's too: the status from the bar drawn 26 pixels low and over the weapon (it is centred on the view
   and drawn before the weapon), and the automap's quill shown at a new place as the map closes.
+- **2026-12-27, the lag now and then the person found in it** (Rrecreate D306): a level's load asked for about 250 files, up to three
+  times, each through the whole folder and GLOBAL.BSA's 2,500 names (45 to 65 ms a frame here, 163 in the Windows build's first pass
+  in a town). The game's files are now read into memory as play begins and the archive's members found by an index (`texts::archive`);
+  and the world's pass is made as the timer interrupts (`Live::due`), not at the window's next frame: 54.9 ms apart, where it was 42
+  or 57. A session played alone says its long frames (`.rrc/played-fast/SESSION/long.txt`), the release by `play --long FILE`.
 - **2026-12-26, the carried memory compared** (Rrecreate D301): what `mapping.toml` only carries is now compared as a session ends.
   It showed the creatures' records' segment never set by the port's own start (`creatures_allocated`) and four things a game saved
   kept as they came: the walk's direction (DS:05DE), the level's name (DS:C294), its texts' numbers (DS:C8A7) and the view's

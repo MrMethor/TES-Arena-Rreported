@@ -5,7 +5,7 @@
 //! chunk, which read_level_chunks reads). The loader (ACD.EXE+0EC03) keeps the texts in EMS one after
 //! another, each ended by a 0, in their order in the file: a lookup skips as many as the cell's entry says.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, OnceLock};
 
 use rrc_runtime::original::{file, program};
@@ -542,35 +542,50 @@ pub fn game_file(name: &str) -> Result<Vec<u8>, String> {
     if let Ok(bytes) = file(name) {
         return Ok(bytes);
     }
-    // Read once: the original keeps it open, and reading 16 MB for each member would be time it never took.
-    static BSA: OnceLock<Result<Vec<u8>, String>> = OnceLock::new();
-    let bsa = BSA.get_or_init(|| file(ARCHIVE)).as_ref().map_err(String::clone)?;
-    let count = usize::from(u16::from_le_bytes([bsa[0], bsa[1]]));
-    let directory = bsa
-        .len()
-        .checked_sub(count * 18)
-        .ok_or("GLOBAL.BSA is shorter than its directory")?;
-    let mut offset = 2;
-    for entry in bsa[directory..].chunks_exact(18) {
-        let size = u32::from_le_bytes([entry[14], entry[15], entry[16], entry[17]]) as usize;
-        if self::name(&entry[..12]).eq_ignore_ascii_case(name) {
-            let mut bytes = bsa
-                .get(offset..offset + size)
-                .ok_or("a member past GLOBAL.BSA's end")?
-                .to_vec();
-            if encrypted(name) {
-                let key = program().bytes(KEY, 8);
-                for (i, b) in bytes.iter_mut().enumerate() {
-                    *b ^= (i as u8).wrapping_add(key[i & 7]);
-                }
-            }
-            return Ok(bytes);
+    let (bsa, members) = archive().as_ref().map_err(String::clone)?;
+    let Some(member) = members.get(&name.to_ascii_uppercase()) else {
+        return Err(format!(
+            "{name}: neither in the game's folder nor in GLOBAL.BSA"
+        ));
+    };
+    let mut bytes = bsa
+        .get(member.clone())
+        .ok_or("a member past GLOBAL.BSA's end")?
+        .to_vec();
+    if encrypted(name) {
+        let key = program().bytes(KEY, 8);
+        for (i, b) in bytes.iter_mut().enumerate() {
+            *b ^= (i as u8).wrapping_add(key[i & 7]);
         }
-        offset += size;
     }
-    Err(format!(
-        "{name}: neither in the game's folder nor in GLOBAL.BSA"
-    ))
+    Ok(bytes)
+}
+
+/// GLOBAL.BSA and where each of its members is, by its name in capitals: the first of a name, as the original's search
+/// finds it.
+type Archive = (Vec<u8>, HashMap<String, std::ops::Range<usize>>);
+
+/// The archive, read once: the original keeps it open, and reading its 16 MB for each member, or going through its 2,500
+/// names, would be time the port needn't take.
+fn archive() -> &'static Result<Archive, String> {
+    static BSA: OnceLock<Result<Archive, String>> = OnceLock::new();
+    BSA.get_or_init(|| {
+        let bsa = file(ARCHIVE)?;
+        let count = usize::from(u16::from_le_bytes([bsa[0], bsa[1]]));
+        let directory = bsa
+            .len()
+            .checked_sub(count * 18)
+            .ok_or("GLOBAL.BSA is shorter than its directory")?;
+        let mut members = HashMap::new();
+        let mut offset = 2;
+        for entry in bsa[directory..].chunks_exact(18) {
+            let size = u32::from_le_bytes([entry[14], entry[15], entry[16], entry[17]]) as usize;
+            let name = self::name(&entry[..12]).to_ascii_uppercase();
+            members.entry(name).or_insert(offset..offset + size);
+            offset += size;
+        }
+        Ok((bsa, members))
+    })
 }
 
 /// Whether a member's extension (its last three characters) is one of the two encrypted.

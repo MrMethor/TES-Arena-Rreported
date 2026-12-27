@@ -203,6 +203,18 @@ impl Live for Arena {
         Next::Tick(sync.into(), inputs)
     }
 
+    /// The timer's next interrupt, which the world's loop, a cinematic's frames and the story's steps go by; or the end of
+    /// the retraces waited (Rrecreate D306).
+    fn due(&self, devices: &Devices, us: u64) -> Option<u64> {
+        if us < devices.until {
+            return Some(devices.until);
+        }
+        if !matches!(self.waits_at(), "play" | "cinematic" | "show") {
+            return None;
+        }
+        Some(((interrupts(us) + 1) * BIOS_DIVISOR * 1_000_000).div_ceil(PIT_HZ))
+    }
+
     /// A wait in the pass's middle (a message box's, a key or a click; Rrecreate D273): polled again when a key, the
     /// queue or the mouse is otherwise than its last poll found it, or once it waited the retraces between its polls (a
     /// held button's handler acts each time), or past the pass's work (a level loaded, Rrecreate D274). None of them waits
@@ -396,9 +408,13 @@ impl Arena {
         // the time elapsed, so the count moves where the original's did (Rrecreate D194's check found it a count
         // behind where an interrupt came between the pass and the platform's frame), in µs, as a boundary may come
         // within the sync point's millisecond (Rrecreate D197).
-        let boundaries = |us: u64| us * PIT_HZ / BIOS_DIVISOR / 1_000_000;
-        Some(base.wrapping_add(boundaries(host.us).saturating_sub(boundaries(us)) as u16))
+        Some(base.wrapping_add(interrupts(host.us).saturating_sub(interrupts(us)) as u16))
     }
+}
+
+/// How many times the timer interrupted by `us` µs from power-on.
+fn interrupts(us: u64) -> u64 {
+    us * PIT_HZ / BIOS_DIVISOR / 1_000_000
 }
 
 /// The BIOS's count of the day (0:046C, at its 18.2 Hz, 0 again after 1800AFh), from the host's time of day.
@@ -620,6 +636,23 @@ mod tests {
     /// Played live from power-on, Start New Game as the window shows it (Rrecreate D205): the main menu faded to
     /// black in its pass (+0111A's +16EF2: 7 steps, then black), then the story's `scroll.flc` from its first frame, a
     /// frame a tick, in order.
+    /// The world's loop is looked at as the timer's next interrupt comes, 54.9 ms after the last, and a menu at the window's
+    /// frames (Rrecreate D306).
+    #[test]
+    fn the_window_looks_again_as_the_timer_interrupts() {
+        let (state, mut devices) = (Arena::default(), Devices::default());
+        assert_eq!(state.waits_at(), "play");
+        let mut us = 0;
+        for n in 1..2000 {
+            let due = state.due(&devices, us).unwrap();
+            assert_eq!((interrupts(due - 1), interrupts(due)), (n - 1, n));
+            assert!((54_925..=54_926).contains(&(due - us)), "{}", due - us);
+            us = due;
+        }
+        devices.until = us + 14_286;
+        assert_eq!(state.due(&devices, us), Some(us + 14_286), "a retrace waited for first");
+    }
+
     #[test]
     fn played_live_the_story_starts_from_the_menu_s_fade_and_the_flc_s_first_frame() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.rrc/start/cell-0");

@@ -1,7 +1,9 @@
 {
   "recorded": "0303cdc2cad65f5b55d5f4e0f69d8790b795eb771106882af7e09be2b285f7fe",
-  "port": "d9a411a1ed5f117e74db7ed87f2cf20c1b0a5e1bf16abdec272b8b4040c4b8a0",
-  "pace": "9afe4f58dbc53b7b393acf0257e0da43f3cb6dbb43b503c45b5bf63311729e1c",
+  "port": "546d47cc95fad58a543c3f2223c17864899dd65e61d4b0ee66287d25d0c1148f",
+  "pace": "7bd58c3ca206694b05258777582c063a414a30f01816e6b3a644456e2b918d4f",
   "ticks": 69,
-  "differs": []
+  "differs": [
+    "not played: [port] command failed (exit status: 101):"
+  ]
 }
