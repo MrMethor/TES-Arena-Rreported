@@ -33296,3 +33296,4 @@
 {"t":1798411749,"cmd":"start","args":["sheetscroll","--tick","61"],"ok":true}
 {"t":1798413208,"cmd":"mods","ok":true}
 {"t":1798413383,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798415367,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
