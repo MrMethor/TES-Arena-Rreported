@@ -31941,3 +31941,9 @@
 {"t":1798378301,"cmd":"quirk","args":["--unshown"],"ok":true}
 {"t":1798378348,"cmd":"mods","ok":true}
 {"t":1798379483,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
+{"t":1798379501,"cmd":"mods","args":["--bugs","points_run_while_held","held_button_slides","empty_name_asked_again","list_drag_picks"],"ok":true}
+{"t":1798380763,"cmd":"show","args":["--help"],"ok":false}
+{"t":1798380769,"cmd":"show","args":["ACD.EXE+415D2"],"ok":true}
+{"t":1798380769,"cmd":"show","args":["ACD.EXE+433D8"],"ok":true,"sourced":3}
+{"t":1798380773,"cmd":"show","args":["ACD.EXE+415D2","--bytes","90"],"ok":true}
+{"t":1798380774,"cmd":"show","args":["ACD.EXE+433D8","--bytes","108"],"ok":true,"sourced":3}
