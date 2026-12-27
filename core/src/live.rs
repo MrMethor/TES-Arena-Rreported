@@ -6,9 +6,11 @@
 
 use rrc_platform::{Host, Live, MouseDriver, Next};
 use rrc_runtime::Inputs;
+use rrc_runtime::actions::Pc;
 use rrc_runtime::original::program;
 
-use crate::Arena;
+use crate::buttons::Screen;
+use crate::{Arena, Modal};
 
 /// The PIT's input clock and the BIOS's divisor: INT 08h comes 1193182 / 65536 times a second.
 const PIT_HZ: u64 = 1_193_182;
@@ -117,6 +119,18 @@ impl Live for Arena {
 
     fn waits_at(&self) -> &'static str {
         Arena::waits_at(self)
+    }
+
+    /// A list's own arrows: a list box's keys (`+31E19`), and the equipment's list's buttons' (`+133D4`, `+1338A`: the
+    /// keypad's - and +).
+    fn wheel(&self) -> Option<[Pc; 2]> {
+        match (Arena::waits_at(self), self.innermost()) {
+            ("list_wait", _) => Some([Pc::GreyKey(0x48), Pc::GreyKey(0x50)]),
+            ("button_wait", Some(Screen::Equipment | Screen::DropWhat)) if self.modal == Modal::Sheet => {
+                Some([Pc::Key(0x4A), Pc::Key(0x4E)])
+            }
+            _ => None,
+        }
     }
 
     /// A show's or a cinematic's frames, waits of a live play's own, lead where the original's pass does (Rrecreate D274).

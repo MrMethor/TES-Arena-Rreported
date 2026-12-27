@@ -33283,3 +33283,14 @@
 {"t":1798406752,"cmd":"mods","ok":true}
 {"t":1798407061,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798408583,"cmd":"suspects","args":["cellfast"],"ok":true}
+{"t":1798410333,"cmd":"compare","args":["wildedge","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798410338,"cmd":"compare","args":["wild","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798410343,"cmd":"compare","args":["viewdrag","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798410352,"cmd":"compare","args":["whereis","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798410353,"cmd":"compare","args":["exit","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798410439,"cmd":"compare","args":["wildstart","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798411615,"cmd":"start","args":["classlist","--tick","4"],"ok":true}
+{"t":1798411688,"cmd":"start","args":["sheetscroll","--tick","1"],"ok":true}
+{"t":1798411695,"cmd":"start","args":["storefull","--tick","7"],"ok":true}
+{"t":1798411729,"cmd":"start","args":["storefull","--tick","1"],"ok":true}
+{"t":1798411749,"cmd":"start","args":["sheetscroll","--tick","61"],"ok":true}

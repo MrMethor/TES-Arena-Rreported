@@ -17,6 +17,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-27, the stutter still there in the release 8f0d56b49, and the wheel** (Rrecreate D311). The game's thread waited for the
+  display (GDI scaled each new picture on it) and now and then for the sound's buffer: the platform's, mended there (the graphics card
+  on Windows, `card = false` in `arena.toml` for the processor). `arena-stutter.txt` beside the program is what the player sends if it
+  still does. The core had no part: over all 509 sessions the passes come 54.9 ms apart, and the only long frames in the world are a
+  level's load. The mouse's wheel is the lists' own arrows (`Live::wheel`: every list box, and the keypad's - and + on the
+  equipment's list); tried in the class list, the store's and the sheet's, on Linux and under Wine.
 - **2026-12-27, the settings in the game** (the person's wish; Rrecreate D309): the platform draws the page, `app/src/look.rs`
   gives it Arena's fonts (FONT_D, FONT_A), stone and gold (POPUP11.IMG, OP.IMG, ARENARW.IMG, all read from the player's copy), and
   the two gears: at 277,27 of the main menu, in its picture's ink, and at 297,13 of the pause screen, as its arrows for the sound and
