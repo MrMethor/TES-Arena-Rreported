@@ -29,6 +29,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   player's chances against fire, cold and shock, read from the data segment's variables at some levels (quirk
   `player_levels_from_variables`; the port had the program file's bytes there). The creatures' own are read from the draw
   buffer as each is made: the hook `creature_levels_read` gives them, in place of the tick's input.
+- **2026-12-27, all 500 sessions played by the port alone at full speed**: as the original, three of them to the tick where a clock or
+  a click takes them elsewhere (`kaelgate`, `kaeltemple`, `roomholiday`). One fault: Print with the log missing found nothing where the original finds the frame's leavings (`lognone`).
 - **2026-12-26, the places no session had run** (`rrc unrun`: 60 before, 39 after, each of those judged one no play reaches or
   noted `unported`): 24 sessions, which found six faults of the port's and one bug of the original
   (`room_rest_bonus_last_list`); `notes/systems.md`'s last two entries. A fault in a carried item (`flat_frames`) is in no

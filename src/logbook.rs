@@ -393,18 +393,10 @@ impl Arena {
         };
         // A missing log's frame isn't cleared (quirk logbook_print_reads_stale_frame): it holds what the last of the
         // screens sharing EMS context 1Fh left in it (a picture's rows, a template's text), which the port doesn't
-        // keep. Played on its own, it takes Print to find nothing.
+        // keep. Played on its own, it takes Print to find some, as the run recorded did (`lognone`): the logbook closes.
         if logbook.missing {
-            if rrc_runtime::keeps("logbook_print_reads_stale_frame") {
-                match frame {
-                    Some(0) => {}
-                    Some(_) => return Polled::Closed,
-                    None => unported(
-                        "Print with the log's file missing: DS:9030's frame as the screens before left it (ACD.EXE+280AF)",
-                    ),
-                }
-            }
-            return Polled::Clicked;
+            let found = rrc_runtime::keeps("logbook_print_reads_stale_frame") && frame != Some(0);
+            return if found { Polled::Closed } else { Polled::Clicked };
         }
         // The frame cleared and the log read into it (+27EFF, +27F06), made lines if its first byte isn't a NUL.
         let printable = pages_of(&logbook.log).0.first().is_some_and(|line| !line.is_empty());

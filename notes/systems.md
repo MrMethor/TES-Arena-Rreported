@@ -413,7 +413,8 @@ it closes. Clockwork's PRN is its NUL device, so no write fails and "Error while
 the page read back, the text at (A0h,50h) in 10h) isn't reached. A missing log leaves the frame as the screens that
 share context 1Fh left it, so Print prints what is there and closes if its first byte isn't a NUL (quirk
 `logbook_print_reads_stale_frame`, shown by `lognone`: the hook `logbook_frame` gives a comparison that byte; the port
-doesn't keep the memory, so played on its own it notes it and Print finds nothing; the start dungeon's log is an empty file, not a missing one). Closing: the palette black, the screen back,
+doesn't keep the memory, so played on its own it takes Print to find some, as that run did, and closes; the start dungeon's
+log is an empty file, not a missing one). Closing: the palette black, the screen back,
 DS:0D39 | 80h (`interface_state`), so `command_keys` +04C83 runs `interface_redraw` in the same pass: the
 mouse to the view's middle (159, 61), world_flags | 2000h (the port's `interface_redraw`, which the load's
 `level_entered` uses too).

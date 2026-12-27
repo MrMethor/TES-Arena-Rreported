@@ -31753,3 +31753,11 @@
 {"t":1798326080,"cmd":"record","args":["zerokill"],"ok":true}
 {"t":1798326080,"cmd":"record","args":["zerokilltwo"],"ok":true}
 {"t":1798326426,"cmd":"session","args":["--help"],"ok":false}
+{"t":1798328313,"cmd":"compare","args":["lognone","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798330265,"cmd":"work","args":["--played","--jobs","4","--lines","80"],"ok":false}
+{"t":1798330355,"cmd":"compare","args":["lognone","--transplant","1"],"ok":true,"session":"lognone","end":"match"}
+{"t":1798330362,"cmd":"compare","args":["lognone","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798330370,"cmd":"compare","args":["lognone","--transplant","1","--fix","logbook_print_reads_stale_frame"],"ok":false,"sourced":3}
+{"t":1798330445,"cmd":"compare","args":["lognone","--transplant","1"],"ok":true,"session":"lognone","end":"match"}
+{"t":1798330452,"cmd":"compare","args":["lognone","--transplant","1","--fix","logbook_print_reads_stale_frame"],"ok":false,"sourced":3}
+{"t":1798330520,"cmd":"work","args":["--played"],"ok":true}

@@ -3,9 +3,9 @@
 //! (ACD.EXE+28F80) steps the position along an angle with the sine table.
 //!
 //! The movers take their speed from where the mouse is in their zone of the view (`move_zones`, a 3 x 3
-//! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Ported so far:
-//! the arrow keys (with Ctrl, strafing), the mouse zones and their movers, walking, turning and
-//! strafing, collisions (`collision.rs`) and the floor (`floor.rs`). Not yet: jumping.
+//! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Here are
+//! the arrow keys (with Ctrl, strafing), the mouse zones and their movers, walking, turning, strafing and
+//! jumping; collisions are `collision.rs`'s and the floor `floor.rs`'s.
 
 use rrc_runtime::actions::Action;
 

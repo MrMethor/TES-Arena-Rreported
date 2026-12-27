@@ -1,9 +1,7 @@
 {
-  "recorded": "4ba364304287896e3c16dcc5eddef555f9568026db20cce46d5f24d95779f6b2",
-  "port": "f5306420a55500dfa95ffc0250842e59c7fe4476eaef1eefe2dd1a87b19e38a6",
+  "recorded": "b956b76d96bd2c95b2d255ad8bc2f1ae4693cb926c0c4da8195ebafd49dd77ff",
+  "port": "9b1ce6bc0eea2bc854054b10d9b53341198fee19efb38cac12f4682faa6a806a",
   "pace": "b3e1ffa2e81df4309f7e1208a7accceb36b72df4378ab17c074bfbbaef3689ad",
   "ticks": 45,
-  "differs": [
-    "not played: the trace of death lacks level.ceiling_texture (ACD.EXE+48564): rrc record death"
-  ]
+  "differs": []
 }
