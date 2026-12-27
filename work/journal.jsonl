@@ -31761,3 +31761,4 @@
 {"t":1798330445,"cmd":"compare","args":["lognone","--transplant","1"],"ok":true,"session":"lognone","end":"match"}
 {"t":1798330452,"cmd":"compare","args":["lognone","--transplant","1","--fix","logbook_print_reads_stale_frame"],"ok":false,"sourced":3}
 {"t":1798330520,"cmd":"work","args":["--played"],"ok":true}
+{"t":1798336505,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at fbb9436 started 1798331444"}
