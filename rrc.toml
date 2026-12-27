@@ -40,8 +40,10 @@ scope = ["a-16", "a-26", "a-35", "automap", "bitten", "brk", "cast", "cell", "cu
     "mapbackcamp",
 ]
 imports = false
-# The port (src/main.rs); rrc compare runs it with `run` and its options.
-command = ["cargo", "run", "--quiet", "--release", "--"]
+# The port (core/src/lib.rs); rrc compare runs it with `run` and its options.
+# The core alone (core/), which every comparison runs; and the program with the mods (app/), which rrc mods plays.
+command = ["cargo", "run", "--quiet", "--release", "-p", "arena-core", "--"]
+app = ["cargo", "run", "--quiet", "--release", "-p", "arena-port", "--"]
 
 [original]
 program = "ACD.EXE"

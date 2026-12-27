@@ -76,7 +76,7 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   30 to 32; a right-button drag of 64 mickeys or more starts a swing whose direction, of (x, -y), picks the
   first frame (DS:67CA for kinds 7 to 9); five frames, the fourth tries every actor within 191 units and
   48/512 of the facing, from the view's position (14 units behind the player, `+0A919`).
-- A bow (`weapon_kind` 6, `arrowhlf.cfa`; `src/combat.rs` `bow`, session `bow`): readied, with the right button held
+- A bow (`weapon_kind` 6, `arrowhlf.cfa`; `core/src/combat.rs` `bow`, session `bow`): readied, with the right button held
   and the mouse in no mover's zone (`input_flags` 0x40), an arrow each `bow_cooldown` ((100h - speed) / 16 + 4
   passes, `+0393D`): `arrow_launch` (`+2A06F`) takes the first missile record whose life is 0 (no bound past the
   12), flat 1Bh, +12h FFFEh (no spell record), +16h 400h (its pictures four times), at `moved_position` turned by
@@ -132,7 +132,7 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
 
 ## Clicks and the view's part in the game
 
-- `src/clicks.rs`: a click in the view (ACD.EXE+289DE: the faced wall, the door with its lock and message box), the
+- `core/src/clicks.rs`: a click in the view (ACD.EXE+289DE: the faced wall, the door with its lock and message box), the
   view's pick (ACD.EXE+22DBB) and the command keys' action on it (ACD.EXE+1F4AC, +2998C).
 - The 3D view's part in the game is found by walking it in the step as the view does, unpainted
   (`Arena::view_walks`; `view::Walk` with `Painter::paint` false collects a `view::Found`): the floor half's walk's

@@ -164,7 +164,7 @@ impl Missiles {
 
 /// A spell the click at a place or on the caster threw, and the moved position then (`spell_thrown`).
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct PendingCast {
+pub struct PendingCast {
     pub spell: u16,
     pub x: u16,
     pub z: i16,

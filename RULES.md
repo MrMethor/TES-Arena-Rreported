@@ -23,3 +23,6 @@
   first build both packages at the commit it is to count (`tools/package-windows.sh`), check them and send them to the
   person, saying what was checked and that the census is still to run; then start it (`rrc work --run --at HEAD`). No
   census without a release before it. What the census finds goes into the next release.
+- The port is a core, its mods and a program (the person, 2026-12-27; Rrecreate D303): `core/` is the faithful port and never
+  depends on a mod; what is added goes in `mods/`, beside the core and not on top of it; with every mod off the game is the plain
+  port, a saved game loads without them, and every mod can be switched on and off during play, with no exception.

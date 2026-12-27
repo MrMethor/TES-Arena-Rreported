@@ -28,7 +28,7 @@ pub const ACTIONS: &[Action] = &[
     Action { name: "pixelation", pc: Pc::Key(0x3E), what: "pixelation toggled (F4)" },
     Action { name: "where", pc: Pc::Key(0x3C), what: "the player's place as a message (F2)" },
     Action { name: "f3", pc: Pc::Key(0x3D), what: "F3: DS:05E4's bits 1 and 2, and a message" },
-    Action { name: "jump", pc: Pc::Key(0x24), what: "jump (J: +283C9; the jump itself not ported)" },
+    Action { name: "jump", pc: Pc::Key(0x24), what: "jump (J: +283C9)" },
 ];
 
 pub const FORWARD: &Action = &ACTIONS[0];

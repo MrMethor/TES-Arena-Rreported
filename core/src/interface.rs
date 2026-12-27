@@ -17,8 +17,8 @@ const STRIP_SIZE: (usize, usize) = (32, 7);
 /// The compass's pictures, read once.
 #[derive(Clone, Default)]
 pub struct Compass {
-    slider: Vec<u8>,
-    frame: Vec<u8>,
+    pub slider: Vec<u8>,
+    pub frame: Vec<u8>,
 }
 
 impl Compass {
@@ -75,7 +75,7 @@ pub fn place_clicks(modes: [u16; 2]) -> Option<Vec<u8>> {
 /// header (+4 its width, +6 its height, +0Ah its pixels' size) and its pixels, stored.
 #[derive(Clone, Default)]
 pub struct KeyPictures {
-    pictures: Vec<u8>,
+    pub pictures: Vec<u8>,
 }
 
 impl KeyPictures {
@@ -119,14 +119,14 @@ impl KeyPictures {
 /// its place and size (`screen_pointer`), and the screen under it (`pointer_under`, rows of its width).
 #[derive(Clone, Default)]
 pub struct ScreenPointer {
-    picture: Vec<u8>,
-    on_bar: bool,
-    drawn: bool,
-    at: (usize, usize),
-    size: (usize, usize),
-    under: Vec<u8>,
+    pub picture: Vec<u8>,
+    pub on_bar: bool,
+    pub drawn: bool,
+    pub at: (usize, usize),
+    pub size: (usize, usize),
+    pub under: Vec<u8>,
     /// Drawn into the buffer (a screen's poll, `+077EC`, which the buffer's copy shows), not on the screen.
-    in_buffer: bool,
+    pub in_buffer: bool,
 }
 
 /// Its picture's name in the program.
@@ -444,7 +444,7 @@ fn named(at: u32) -> Vec<u8> {
 /// the top bit.
 #[derive(Clone)]
 pub struct Font {
-    bytes: Vec<u8>,
+    pub bytes: Vec<u8>,
 }
 
 impl Font {
@@ -527,8 +527,8 @@ impl Font {
 /// their boxes, the detail's bar.
 #[derive(Clone)]
 pub struct Menu {
-    picture: Vec<u8>,
-    font: Font,
+    pub picture: Vec<u8>,
+    pub font: Font,
 }
 
 impl Menu {
@@ -596,7 +596,7 @@ const CLEARED: u8 = 0;
 /// empty centred on x A0h in its row (from y 4, 14 apart), over the row cleared from x 5, 136h x 6.
 #[derive(Clone)]
 pub struct SlotList {
-    picture: Vec<u8>,
+    pub picture: Vec<u8>,
 }
 
 impl SlotList {
@@ -624,12 +624,12 @@ impl SlotList {
 /// each drawing of the text puts back first (`+059A4`). Its rows run on past the screen's right into the next.
 #[derive(Clone, Default)]
 pub struct EditBox {
-    at: (u16, u16),
-    size: (u16, u16),
-    under: Vec<u8>,
+    pub at: (u16, u16),
+    pub size: (u16, u16),
+    pub under: Vec<u8>,
     /// Its font (its name's place) and its text's colour (DS:9288).
     pub font: u32,
-    colour: u8,
+    pub colour: u8,
 }
 
 /// The save screen's editor's text's colour (DS:9288, `+26063`), and its font (the menu's, DS:102C).
@@ -741,8 +741,8 @@ const COLOUR_CODE: u8 = 0x09;
 /// The text box (`+0965A`) in its tiles.
 #[derive(Clone)]
 pub struct TextBox {
-    tiles: Vec<u8>,
-    size: (u16, u16),
+    pub tiles: Vec<u8>,
+    pub size: (u16, u16),
 }
 
 impl TextBox {

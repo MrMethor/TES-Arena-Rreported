@@ -7,8 +7,8 @@
 #   arena-live-REV-windows-x64.zip  the live comparison (Rrecreate M6.5): "Live test (M6.5).bat" plays the original
 #                                   in Clockwork's window and follows the port alongside, as play-live.cmd does.
 #
-# The live one holds bin\ (arena.exe, the port; rrc.exe; clockwork.exe) and port\ (the port's books, its rrc.toml
-# running bin\arena.exe), so neither Rust nor Ghidra is needed: rrc gives the port the game's program as Clockwork
+# The live one holds bin\ (arena-core.exe, the port's core alone, Rrecreate D303; rrc.exe; clockwork.exe) and port\ (the
+# port's books, its rrc.toml running bin\arena-core.exe), so neither Rust nor Ghidra is needed: rrc gives the port the game's program as Clockwork
 # unpacks it (Rrecreate D224). REV is this port's commit and Rrecreate's. Nothing of the game is in either (D33, D82):
 # all of it is read from the person's own copy on their machine.
 #
@@ -22,7 +22,7 @@ target=x86_64-pc-windows-gnu
 dist="$here/dist"
 say() { printf '%-10s%s\n' "$1" "$2"; }
 
-if [ -n "$(git -C "$here" status --porcelain -- src Cargo.toml Cargo.lock standalone.json quirks.toml)" ]; then
+if [ -n "$(git -C "$here" status --porcelain -- core mods app Cargo.toml Cargo.lock standalone.json quirks.toml)" ]; then
   say "refused" "the port's code has changes not committed: a release is of a commit"
   exit 1
 fi
@@ -31,10 +31,10 @@ rrecreate_rev="$(git -C "$rrecreate" rev-parse --short HEAD)"
 rev="$port_rev-rrecreate-$rrecreate_rev"
 
 (cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork -p rrc-settings --quiet)
-(cd "$here" && cargo build --release --target "$target" --quiet)
+(cd "$here" && cargo build --release --target "$target" -p arena-port -p arena-core --quiet)
 bin_rr="$rrecreate/target/$target/release"
 bin_port="$here/target/$target/release"
-say "built" "rrc.exe, clockwork.exe, arena-settings.exe ($rrecreate_rev), arena.exe ($port_rev)"
+say "built" "rrc.exe, clockwork.exe, arena-settings.exe ($rrecreate_rev), arena.exe, arena-core.exe ($port_rev)"
 # The OPL3 emulator arena.exe links (Nuked OPL3 in Rust, LGPL): its licence goes with it.
 opl="$(cd "$here" && cargo metadata --format-version 1 --quiet | python3 -c '
 import json, os, sys
@@ -61,23 +61,23 @@ crlf() { sed 's/$/\r/' "$1" > "$2"; }
 kit() {
   local into="$1"
   mkdir -p "$into/bin" "$into/port" "$into/licences"
-  cp "$bin_rr/rrc.exe" "$bin_rr/clockwork.exe" "$bin_port/arena.exe" "$into/bin/"
+  cp "$bin_rr/rrc.exe" "$bin_rr/clockwork.exe" "$bin_port/arena-core.exe" "$into/bin/"
   git -C "$here" archive HEAD -- rrc.toml mapping.toml quirks.toml suspects.toml sources.toml knowledge sessions \
     notes RULES.md AGENTS.md .gitattributes .gitignore | tar -x -C "$into/port"
-  # The port's command: the built arena.exe beside rrc.exe (found there, and on PATH), not cargo.
-  local cargo='^command = \["cargo", "run", "--quiet", "--release", "--"\]$'
+  # The port's command: the built arena-core.exe beside rrc.exe (found there, and on PATH), not cargo. Its mods aren't here.
+  local cargo='^command = \["cargo", "run", "--quiet", "--release", "-p", "arena-core", "--"\]$'
   grep -q "$cargo" "$into/port/rrc.toml" || {
     say "refused" "rrc.toml's [port] command isn't the one this script rewrites"
     exit 1
   }
-  sed -i "s/$cargo/command = [\"arena.exe\"]/" "$into/port/rrc.toml"
+  sed -i "s/$cargo/command = [\"arena-core.exe\"]/; /^app = /d" "$into/port/rrc.toml"
   cp "$rrecreate/clockwork/LICENSE" "$into/licences/clockwork-GPL-2.0.txt"
   cp "$rrecreate/LICENSE" "$into/licences/rrecreate-MIT.txt"
   cp "$opl/LICENSE" "$into/licences/nuked-opl3-LGPL-2.1.txt"
   printf '%s\n' \
     "bin\\clockwork.exe is Clockwork, Rrecreate's emulator, under the GNU GPL version 2 (clockwork-GPL-2.0.txt)." \
     "Its source: https://github.com/MrMethor/Rrecreate (clockwork/), commit $rrecreate_rev; what came from other" \
-    "emulators is listed in that repository's THIRD_PARTY.md. rrc.exe, and the runtime arena.exe is built on, are" \
+    "emulators is listed in that repository's THIRD_PARTY.md. rrc.exe, and the runtime arena-core.exe is built on, are" \
     "MIT (rrecreate-MIT.txt); its OPL3 sound is Nuked OPL3 in Rust, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt)." \
     > "$work/notice.txt"
   crlf "$work/notice.txt" "$into/licences/README.txt"
@@ -157,12 +157,12 @@ printf '%s\n' \
   "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \
   "arena.exe            the game" \
-  "arena-settings.exe   fullscreen, resolution, the picture's shape, the original's bugs" \
+  "arena-settings.exe   fullscreen, resolution, the picture's shape, mods, the original's bugs (F12 opens it in the game)" \
   "" \
   "It needs your copy of Arena (CD 1.07, as on Steam) and asks for its folder once if it can't find it. Your saves" \
   "are in saves\\, your settings in arena.toml: delete it to start over." \
   "" \
-  "More options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--loads]" \
+  "More options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--mod MOD]... [--loads]" \
   "[--ips N] [--controls FILE]; arena.exe play --actions lists the actions for a controls file." \
   > "$work/readme1.txt"
 crlf "$work/readme1.txt" "$one/README.txt"
@@ -233,8 +233,8 @@ The first time it finds your copy of the game where Steam put it, else asks (the
 C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and checks it is the CD 1.07
 version (rrc game, kept in port\\rrc.local.toml: delete it to choose again). rrc unpacks its ACD.EXE once with
 Clockwork for the port, which reads the original program's tables (in rrc's cache, %USERPROFILE%\\.cache\\rrecreate).
-Neither Rust nor Ghidra is needed: bin\\ has rrc.exe, clockwork.exe and the port, arena.exe; port\\ has the port's books
-(its mapping, knowledge, sessions and quirks), its rrc.toml running bin\\arena.exe.
+Neither Rust nor Ghidra is needed: bin\\ has rrc.exe, clockwork.exe and the port's core, arena-core.exe; port\\ has the
+port's books (its mapping, knowledge, sessions and quirks), its rrc.toml running bin\\arena-core.exe.
 
 Each play is a new session, port\\sessions\\live-YYYYMMDD-HHMM.session and .toml, with its census and follow.log in
 port\\.rrc\\play\\NAME\\. A play is evidence (the playbook's rules 15 to 17): copy those two session files into the

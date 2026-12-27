@@ -70,12 +70,12 @@ pub struct Driver {
     pub opl: Vec<(u16, u8)>,
     /// The pass's services and calls not yet made, in the order the run made them, and how many it made so far.
     #[serde(skip)] // not fed: set at each pass's start (`begin`)
-    runs: VecDeque<Run>,
+    pub runs: VecDeque<Run>,
     #[serde(skip)] // not fed: set at each pass's start (`begin`)
-    made: usize,
+    pub made: usize,
     /// Played live: the pass's services and calls as they came, for it to be run again by (Rrecreate D273).
     #[serde(skip)] // not fed: set at each pass's start (`begin`)
-    log: Vec<Run>,
+    pub log: Vec<Run>,
 }
 
 impl Driver {

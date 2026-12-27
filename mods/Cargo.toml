@@ -1,0 +1,11 @@
+[package]
+name = "arena-mods"
+description = "The Arena port's mods: what it has beside the original's game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+arena-core = { path = "../core" }
+rrc-runtime = { path = "../../Rrecreate/runtime" }
+rrc-platform = { path = "../../Rrecreate/platform" }

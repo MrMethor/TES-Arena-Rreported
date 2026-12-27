@@ -306,7 +306,7 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 
-## The automap (ported and drawn: `src/automap.rs`; sessions `automap`, `wildmap`, `mapnote` match in every field, frame, sound and file)
+## The automap (ported and drawn: `core/src/automap.rs`; sessions `automap`, `wildmap`, `mapnote` match in every field, frame, sound and file)
 
 `automap_key` (+2587A, M) takes the pointer off (+0541E), calls `automap` (+02CFE) and then clears `pointer_drawn` bit 0
 (the map's button clicked: no pointer on the bar until the zones' next pass; session `kaelkey`). `automap`: DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
@@ -386,7 +386,7 @@ edited and a click on it makes another (`automap_margin_note_never_found`); x 0 
 (`automap_note_empty_kept`). The bytes after a note's zero are written as DS:1044 holds them, which the files'
 comparison checks.
 
-## The world map's key (`src/travel.rs`; session `travel`)
+## The world map's key (`core/src/travel.rs`; session `travel`)
 
 `world_map_key` (+257DF, Shift M; the bar's map button with a button released): `travel_allowed` (+257AF)
 refuses unless world_flags & 4 or DS:1A81 (a program constant, 0): "You cannot travel from here." (DS:5D0D);
@@ -397,7 +397,7 @@ DS:C994 1, +25866, world_flags | 80h). No session reaches the world map: the sta
 session in a town or the wilderness first (a save loaded there, which the port doesn't follow yet).
 Prior art: OpenTESArena `WorldMapUiState`, `ProvinceMapUiState`.
 
-## The logbook (`src/logbook.rs`; sessions `logbook`, `logpages`)
+## The logbook (`core/src/logbook.rs`; sessions `logbook`, `logpages`)
 
 `logbook_key` (+256C3, L; the bar's button 5): the screen kept, `logbook.img`, update_mouse and +077EC, then
 `logbook_show` (+27EB8): EMS context DS:1030 (1Fh) mapped, `LOG.<save_slot>` (`logbook_file_name` +28013: two
@@ -437,7 +437,7 @@ same pass). The pages' count and the lines left come out the same, so the loop's
 page, a page turned onto nothing) aren't reached. `log.$$$` is the presentation's (mapping's `[[file]]`).
 Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button).
 
-## Rest (`src/rest.rs`; sessions `rest`, `healed`)
+## Rest (`core/src/rest.rs`; sessions `rest`, `healed`)
 
 - `rest_key` (+25606, R; the bar's button 7) calls `rest_allowed` (+25625): refused, a message box (DS:5CD2 with
   `active_enemies`; DS:5CF8 on a boat, world_flags2 & 10h, or in a town, world_flags & 4, outside the wilderness);
@@ -523,7 +523,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   ranges (INT 33h 7, 8) and, with the game's mouse outside, its position at their middle (INT 33h 4), the program's
   own changes to the driver (`Mouse::set_bounds`, through the runtime's `mouse::MouseRanges`, Rrecreate D133).
 
-## Random encounters (`src/encounters.rs`)
+## Random encounters (`core/src/encounters.rs`)
 
 - `+1A1BA` runs from the minute's event (location kind 0, or with world_flags & 4 clear in a town or while not
   `peaceful`) and from the hour's (in the wilderness or while `peaceful`): none with NPCs or enemies active,
@@ -586,7 +586,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
 - world_loop's `+0A3F9` (+0A5D1): the clip the view's rectangle (DS:C39C) again, DS:C3D6 its middle column (plus
   DS:CB86) and `bob_height` its middle row, to which the walk's steps add.
 
-## A new game and a level's load (`src/new_game.rs`, `src/inf.rs`; session `cell` from power-on)
+## A new game and a level's load (`core/src/new_game.rs`, `core/src/inf.rs`; session `cell` from power-on)
 
 - The main menu's New game, after the creation (+0113E): the cinematic +1ED99 (template 578h), +2204C once (DS:3B07
   bit 0): the creatures' records (8 of 20F0h bytes all, DS:1042), DS:1B94's 101 words (i x 28F5Ch's high words),
@@ -647,7 +647,7 @@ deleted, the program's end). **The game menu's NEW GAME** (`+25A47`, session `ne
 next pass's top leaves the place (`+0A453`), the loop over places returns at the flag (`+00CDF`), start_game too, and
 the game's main clears it (`+010B0`) and runs the main menu with its intro, as after a death.
 
-**How a loaded place ends** (2026-12-26, `src/places.rs` `Caller`, `LOADED_FRAMES`; mapped as `place_frames`, the return
+**How a loaded place ends** (2026-12-26, `core/src/places.rs` `Caller`, `LOADED_FRAMES`; mapped as `place_frames`, the return
 addresses at SS:0BFA, and `menu_return`, 1094h under the main menu's load and 10AEh in a game begun new). What runs as a place
 is left is what called the pass: the loop over places (`+00CAD`), which goes on at `+00ED5` by DS:4BD0 (`town.entered`), or
 `start_game` for a new game's start dungeon (`+00C98`), which has no `+00ED5`. A load by the game menu leaves those calls as they
@@ -666,7 +666,7 @@ menu's screen of buttons begins its first round by waiting for the button to be 
 **Save files' floor:** the file holds the floor's cells without the page frame (`+0A665` writes with `-[9030h]` added,
 `+0A72E` adds it back). The port had this wrong both ways until 2026-11-08 and only agreed with itself.
 
-## The player's death and a game loaded after it (2026-12-10; `src/death.rs`, `src/new_game.rs`, `src/saving.rs`; session `death`)
+## The player's death and a game loaded after it (2026-12-10; `core/src/death.rs`, `core/src/new_game.rs`, `core/src/saving.rs`; session `death`)
 
 - The death by a blow (`+26B14` from `bite`): the record's flags | 100h, `world_flags` | 80h (the loop left at the
   pass's end), the status records on the player let go and the flags' low byte cleared (`+2EC54`, its `+2EC7D`
@@ -778,7 +778,7 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
   no-spells flag): `strike`, `hit-N` (the far spells at the session's level), `h-N` (at level 30), `t-N` (touch: the click
   at the rat, x 181, y 111), `a-N` (area), `w-3` (Wanderlight), `pass`, `pit`, `lock` (below). The list is sorted by name.
 
-## The creatures' spells (2026-11-22; `src/creatures.rs`, `src/missiles.rs`, `src/wake.rs`; session
+## The creatures' spells (2026-11-22; `core/src/creatures.rs`, `core/src/missiles.rs`, `core/src/wake.rs`; session
 `questgrovepiece`)
 
 - A creature made (`+1A62E`) has its spells' count (+366h) and its first spell (+367h, the type's `spell_list`): the
@@ -1215,7 +1215,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   13154 when the map is at 6D5Eh (after the character sheet read it back), and the block before the map at 73DFh (the
   village's store first entered, nothing reads it there: noted).
 
-## Treasure (2026-11-20; roadmap phases 6 and 9, `src/making.rs`)
+## Treasure (2026-11-20; roadmap phases 6 and 9, `core/src/making.rs`)
 
 - A level's treasure (`+24330`, from `level_entered`'s dungeon path with DS:4C91 FFh): the piles (DS:0FF2 of them,
   `pile_table` at EMS context 6's 9030:A000, 200 of 1Ch bytes; the one being made at DS:4BF6, kept between tries) get,
@@ -1293,7 +1293,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   so, the health its most and back; else the attributes' screen (as the creation's, DS:12BA 1, player_state | 10h)
   with 3 + a draw below 4 bonus points a level (DS:129C, DS:9686), its buttons' wait `button_wait` (the session's
   tick 2), the attributes made (+12947 and back), `record_derive`.
-- Ported (`src/levelup.rs`): the minute splits at the level check (`minute_event` None, the rest `minute_rest`), the
+- Ported (`core/src/levelup.rs`): the minute splits at the level check (`minute_event` None, the rest `minute_rest`), the
   pass resumed after the screen (`Rest.after_level_up`). +17773 starts `fanfare1.voc` (DS:4F18, +23CCB) and boxes
   DS:4F25 in DS:102C's font, DS:1036's tiles, colour 60h. The screen keeps the palette and the screen (+0A611) and
   lets the map go (the scene draws the view from the kept one), takes off the worn magic items that change an
@@ -1325,7 +1325,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   keeps while the level is written away (`level_up.map2`, as its map and floor: a town's upper walls); the points-left
   box (`+12A7A`) is centred on the screen, in DS:1036's tiles (marble, not marble2).
 
-## Loot (2026-11-20; roadmap phase 6, `src/loot.rs`)
+## Loot (2026-11-20; roadmap phase 6, `core/src/loot.rs`)
 
 - A body clicked within reach (`+29B6A`, from the enemy's pick: no flag 4000h, its state C5h or the gone flat's):
   a creature holding its cell's item (`held_items`, DS:0622) lets it go: item 7Bh its text on the player's cell,
@@ -1405,7 +1405,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The offer (`+1A85E`: `+1A890` for a tavern, `+1A8D9`, `+1A9F9`: `+1B680`'s text by DS:0AB0, `+1B691`, the template
   `+1BCB4` and its codes `+2DA2A`, a Yes/No) is next; then the tavern's menu.
 
-## The tavern (2026-11-21; roadmap phase 5, `src/tavern.rs`)
+## The tavern (2026-11-21; roadmap phase 5, `core/src/tavern.rs`)
 
 - `tavern_menu` (+1D27C): DS:137F 4; the room's state cleared (+1DA55); the jobs offered at this door (+1A890:
   state 2, +10h the door) offered by `+1A9F9`, which runs twice (`+1A85E`'s, `+1D952`'s): the keeper's word
@@ -1474,7 +1474,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Not ported yet: sneaking into a room (+1D5D9: `+16D39`'s check, then the guards' `+03F6E`), the rooms' files'
   clean-up (+1D9F1), the jobs taken checked as a tavern is visited (+1A8D9), the escort's person (+15169).
 
-## The temple (2026-11-21; roadmap phase 5, `src/temple.rs`)
+## The temple (2026-11-21; roadmap phase 5, `core/src/temple.rs`)
 
 - `temple_menu` (+1DB98): DS:137F 5; `+1DF9F`: the keeper's picture and `%tem` (the presentation's), the main quest's
   piece (`+1F2A1`, not ported), the jobs (`+1A85E`: none offered at a temple; the taken ones done here, `+1A8D9`, not
@@ -1503,7 +1503,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   stops in the pass that pays, so no comparison can show the switch; the port notes the path (`unported`).
 - Not ported: the temple's screens' drawing.
 
-## The world map and the journey (2026-11-21; roadmap phase 8, `src/worldmap.rs`, `src/journey.rs`)
+## The world map and the journey (2026-11-21; roadmap phase 8, `core/src/worldmap.rs`, `core/src/journey.rs`)
 
 - `world_map_key` (+257DF, Shift M) refuses as before (`travel.rs`), else lets the view's memory go (`+0A611`: the
   level's map and floor null while the map shows, as mapped) and runs `world_map` (+26F70): a screen of regions
@@ -1615,7 +1615,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
   without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.
 
-## Repair (2026-11-27; roadmap phase 5, `src/repair.rs`; sessions `repair`, `repairwait`, `repairback`, `repairlong`, `repairgold`, `repairfull`, `repairdear` match whole)
+## Repair (2026-11-27; roadmap phase 5, `core/src/repair.rs`; sessions `repair`, `repairwait`, `repairback`, `repairlong`, `repairgold`, `repairfull`, `repairdear` match whole)
 
 - The jobs are DS:76E3's five entries of 18h bytes: +0 in use, +1 the minute the job is ready (a dword against
   `game_minutes`), +5 the item's 19 bytes as it was (worn flag and all). The store's set-up reads its `re` file into
@@ -1651,7 +1651,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:198C in the bar, +16671), then the weight (+212A1, +166D9): fixed with the repair (no session reaches either).
 
 
-## The haggle (2026-11-28; roadmap phase 5, `src/haggle.rs`; sessions `haggle`, `haggle2`, `haggle3`, `haggle4`, `potionhaggle`, `roomhaggle`, `sellhaggle` match whole)
+## The haggle (2026-11-28; roadmap phase 5, `core/src/haggle.rs`; sessions `haggle`, `haggle2`, `haggle3`, `haggle4`, `potionhaggle`, `roomhaggle`, `sellhaggle` match whole)
 
 - `+19960` (DH the kind: 1 the store buying, 2 the guild, 3 the tavern's room, 4 the store selling; 5 and 6 others,
   not ported) sets its terms as it begins: the price (past 65000 halved, `+1998E`, DS:65A5 1: see below), the margins (BX and CL, kept in
@@ -1692,7 +1692,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   half (quirk `haggle_halved_price_paid_half`; fixed, doubled as shown). The odd unit the half loses is the design's
   rounding. The artifact's contact's price (30 × the artifact + 500) never reaches it.
 
-## Theft and the crime (2026-11-27; roadmap phase 5, `src/theft.rs`, `src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
+## Theft and the crime (2026-11-27; roadmap phase 5, `core/src/theft.rs`, `core/src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
 
 - The mages' guild's Steal (+1C56A, 2026-11-28; sessions `guildsteal`, `guildstealm` match whole, `guildcaught` to
   the guild's people woken): with magic items PICK ITEM ("PM", as a warrior's buy), else the potions; the same roll
@@ -1765,7 +1765,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   call (`+03F21`: "Halt!" and the guards 15 passes on); sound 9 at its cell; the text in the status line for 1Eh
   passes. One blow, whatever the weapon. Matching whole, the guards' arrival included.
 
-## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
+## People (2026-11-28; `core/src/people.rs`, `core/src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
 - A person's record (`+14F05`): a 16-byte seed in a buffer of its own (`+151F9`, on the game's generator): the level
   (given, else a roll of 100 against DS:419A's three shares, and then the class drawn too, the class given or not:
@@ -1876,7 +1876,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Not ported: a cuirasses' test that depends on DS:12AD's count from before (the port doesn't keep it). The crime's
   second call (`+03F3B`, "Halt!") is ported since (the spells' sessions, `hitcitizen`).
 
-## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
+## The mages' guild (2026-11-21; roadmap phase 5, `core/src/guild.rs`)
 
 - A guild's keeper (the INF's keeper flat) clicked runs `guild_menu` (+1C07E, through DS:869F's table, kind 7). Its
   set-up (`+1C679`): the holiday (DS:13C9), the main quest's piece and the jobs as at a temple, the stock: its file
@@ -1986,7 +1986,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   into the first own record without a name, its number with 80h into the book (quirk `spellmaker_spells_past_book`),
   the gold less the price, SPELLS.<slot> written (`spells_written` +2A3BB), the spell cleared.
 
-## The main quest (2026-11-21; roadmap phase 10, `src/quest.rs`, `src/rest.rs`, `src/talk.rs`)
+## The main quest (2026-11-21; roadmap phase 10, `core/src/quest.rs`, `core/src/rest.rs`, `core/src/talk.rs`)
 
 - Its state is DS:0F76 to 0F7F (`main_quest`, mapped): 0F76 the vision due, 0F77 the staff's pieces found, 0F78 the
   piece's place no longer asked for, 0F79 the favour taken, 0F7A the vision shown, 0F7B the favour asked, 0F7C the
@@ -2430,7 +2430,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   room of its own. Session `questpiece` (by edits in the room facing it; the click high in the view, the piece
   floats) matches in fields, frames and sound: the quest's bytes cleared, two pieces, `player_state` | 8000h,
   `player_flags` | 100h, the experience 1000 × (level + 1) more, 55Ch told.
-- The snow (`src/snow.rs`, DS:BB09 82h; DS:E05E mapped as `drops`): its 100 flakes set as a level loads and as the
+- The snow (`core/src/snow.rs`, DS:BB09 82h; DS:E05E mapped as `drops`): its 100 flakes set as a level loads and as the
   interface is drawn (`+0E322`, three words each, in the whole screen's clip), and each pass outdoors (world_loop's
   `+0A3A2`) their fall (`+0E26B`: a word each, and one more for each set again at the top; quirk
   `snow_respawn_falls_fastest`). Their drawing is the presentation's.
@@ -2446,7 +2446,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `wild_coast_written_below_grid`), so the grid keeps its drawn chunks.
 - Not ported: the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the staff's dungeons (`+23851`).
 
-## The text engine's codes (2026-11-22; roadmap phase 10, `src/codes.rs`, `src/template.rs`)
+## The text engine's codes (2026-11-22; roadmap phase 10, `core/src/codes.rs`, `core/src/template.rs`)
 
 - `+1BCB4` makes a template's text: the key's entry (DS:137A), a variant (`+1BF3E`), filtered (`+1BF83`: carriage
   returns dropped, a line feed a space, a space before another dropped, letters, digits, `%` and `!.?',_-:` kept),
@@ -2483,7 +2483,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Not ported yet: a citizen's `%n`, `%nt` (a tavern's name), `%di`, `%tem` in the wilderness or inside with
   `player_state` & 4000h, a palace's and a dungeon's `%tl`.
 
-## Jobs done (2026-11-22; roadmap phase 10, `src/jobs.rs`, `src/tavern.rs`)
+## Jobs done (2026-11-22; roadmap phase 10, `core/src/jobs.rs`, `core/src/tavern.rs`)
 
 - `+1A85E` (a tavern's, a temple's, a mages' guild's set-up; a palace's ruler clicked): DS:0AB0 0; unless
   `player_state` & 4000h, the jobs offered at this door queued (a tavern's `+1A890`, a palace's `+1A8BB`), then the
@@ -2512,7 +2512,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper
   clicked: template 61h, 19 gold) matches in every field to its end (55 ticks).
 
-## A palace's job made (2026-11-29; roadmap phase 10, `src/jobs.rs`)
+## A palace's job made (2026-11-29; roadmap phase 10, `core/src/jobs.rs`)
 
 - The day's jobs (`+1AC98`): a draw below 20 under the player's level (DS:01AA) and a free palace record (DS:0E6E, 4
   of 34h, `+1B4BC`): DS:0F72 it, its time (`+1B4CF`: the day's noon), the seed, `+1ADA2`; then no taverns' jobs that
@@ -2538,7 +2538,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   in the village it enters (its seed 82CE2h; place 21's next, 22 & 0Fh = 6, a city) and matches whole; its switch
   `job_journey_place_low_bits` shown by it (the last minute 28 days after its time, 8 of them the journey's).
 
-## The palace's ruler's jobs (2026-11-29; roadmap phase 10, `src/ruler.rs`)
+## The palace's ruler's jobs (2026-11-29; roadmap phase 10, `core/src/ruler.rs`)
 
 - The ruler's flat clicked (`+1F5D8`) without the main quest's step runs `+1A85E`: DS:0AB0 0; unless `player_state` &
   4000h, `+1A8BB` queues the first palace's job offered (state 2: any of the four, wherever it was made) with its key
@@ -2702,7 +2702,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   counted; the box answered) matches whole (21 ticks): "Even before you arrived, I heard from the peasants outside
   the city-state that Balthelor the great Lich was dead...", 4000 gold.
 
-## A palace's job of kind 0: delivered to another town (2026-11-29; `src/jobs.rs`, `src/codes.rs`)
+## A palace's job of kind 0: delivered to another town (2026-11-29; `core/src/jobs.rs`, `core/src/codes.rs`)
 
 - `+1ADF7`: its kind (`+1B4B0`); +2Eh the faction it goes to (`+1AE19`: DS:6CE8's thresholds 1 2 6 8 10 12 15 20, a
   draw below the last, `+1B597`); `+1AE51`; +6 what is delivered (`+1AFC3`: DS:6CE2's 5 9 12 18 20); its last minute
@@ -2761,7 +2761,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the menu then left with E) matches whole. The box's first dissolve step was caught by no refresh of the
   original's (its retrace wait, `+06BDE`, began inside a retrace): Rrecreate D240 finds such a picture between two.
 
-## A palace's job ended (2026-11-29; roadmap phase 10, `src/days.rs`, `src/jobs.rs`)
+## A palace's job ended (2026-11-29; roadmap phase 10, `core/src/days.rs`, `core/src/jobs.rs`)
 
 - Each hour (`+01622`), `+1B228` (DS:8A56 0 while it runs) takes the palaces' jobs taken (state 1) by their kind
   (DS:1244): a 3 (an escort) within the day before its last minute (+0Ch) gets 1Ah and is ended, and past it 19h,
@@ -2816,7 +2816,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   high byte before dividing by 32: in the Imperial Province (8) the name and place (DS:8A52, 8A54) are province 0's
   (quirk `nearest_place_imperial_as_province_0`).
 
-## The codes' job (DS:0F72; 2026-11-30, `src/jobs.rs`)
+## The codes' job (DS:0F72; 2026-11-30, `core/src/jobs.rs`)
 
 - `+2EAA3` gives a text's codes their job's record: DS:0F3E's (the kept one) while DS:8A56 is 1 and its state has
   bit 0, else DS:0F72's, a word holding a data segment offset (`jobs.record`, mapped; saved in SAVEENGN at 0DCEh;
@@ -2849,7 +2849,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the map for each. Closed without a journey, `+045A9` reads the level back (`+0A6B5`); with one, `+04586` too, the
   screen cleared after it (its pictures left out by the port).
 
-## The artifacts (2026-11-30; roadmap phase 10, `src/artifacts.rs`)
+## The artifacts (2026-11-30; roadmap phase 10, `core/src/artifacts.rs`)
 
 - A citizen's General rumor whose percent draw is at most twice the level and one (20 at most) goes to `+1FDE3`: an
   artifact set up (`+1E6DA`), else 9Fh. `+1E6DA`: none while an item of a kind from 80h is held (`+1E72A`) or with
@@ -2996,7 +2996,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   carries the file (`liquid_pages.read`); the port draws from them until its own pages change (a read or a
   recolouring). `artifactmapdown`'s tick 3 had shown it: 5 pixels of the background at x 319.
 
-## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
+## A rescue (a palace's job of kind 5; 2026-11-30, `core/src/jobs.rs`, `core/src/store.rs`)
 
 - On its dungeon's last level (`+1B9C1`): a target drawn on the job's seed and taken (`+1BA3C`); beside it
   (`+1BAC0`: DS:6DF4's eight offsets in turn, the first map word 0; with none it would read on past the
@@ -3038,7 +3038,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   a theft's item, an artifact's (`+1EB31`, `+195C3`). Nothing the port has reads it after its maker; the port keeps
   none of it.
 
-## A capture (a palace's job of kind 4; 2026-11-30, `src/attack.rs`, `src/jobs.rs`)
+## A capture (a palace's job of kind 4; 2026-11-30, `core/src/attack.rs`, `core/src/jobs.rs`)
 
 - Its last level (`+1B919`) puts the job's monster (+30h) on a target drawn on the job's seed and the one to capture
   (+2Fh, a class: 18h and more) on one drawn on the seed turned left 4.
@@ -3076,7 +3076,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+18E1A`); the magic (`+19498`): for classes 0 to 3 the first worn of category 2 with bits 4 and 5 of +0Eh 2, of a
   kind below 80h; 15 for a ring 85h worn, and the +4 of 8Ah, 8Bh, 8Ch worn. Each its +4.
 
-## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
+## The palace (2026-11-22; roadmap phases 3 and 10, `core/src/places.rs`, `core/src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);
   else as a service's (`+04270`): DS:191F 1 (its greeting due), DS:137A 0 (the greeting's template 0, its letter
@@ -3107,7 +3107,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   answered by Space) matches in every field to its end (90 ticks): the item brought, DS:0F7B 1 and 0F7F 0. Its
   screens differ from its first province map on (`+271D8`, "The world map and the journey").
 
-## A citizen's talk's lists and boxes (2026-11-26; `src/talk.rs`, sessions `questwhere`, `whereis` match whole)
+## A citizen's talk's lists and boxes (2026-11-26; `core/src/talk.rs`, sessions `questwhere`, `whereis` match whole)
 
 - After its ASK box the talk makes DS:102C's font current (`+1F7EE`, `+1F814`): its lists and every box after are in
   the menu font (rows 9 high, DS:B7F4), and `+1BCB4`'s boxes keep it even with DS:137F FFh.

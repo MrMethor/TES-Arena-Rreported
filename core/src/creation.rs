@@ -811,9 +811,9 @@ impl Arena {
 }
 
 /// A question as the screen shows it: its answers' kinds, and its lines (DS:1294 how many; `+2260C` draws the first 8).
-struct Question {
-    kinds: [u8; 3],
-    lines: Vec<Vec<u8>>,
+pub struct Question {
+    pub kinds: [u8; 3],
+    pub lines: Vec<Vec<u8>>,
 }
 
 /// Question `number` in question.txt as the questions asked before it left the file (their answers' marks

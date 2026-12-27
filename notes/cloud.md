@@ -94,7 +94,7 @@ rule 12). The person confirmed them for every cloud session on 2026-11-27: no st
   NAME`, `kept NAME` (a clean census standing for its comparison), `compared NAME`, `new NAME` (a difference new to it,
   with the commits that reached it), `taken` at the end.
 - **A census of the working copy** (`rrc work --run` without `--at`, as at a day's end with `--all`): nothing changes
-  the port's code while it runs (`src/`, `Cargo.toml`: "the port's code changed while it ran" stops it). Notes, the
+  the port's code while it runs (`core/`, `Cargo.toml`: "the port's code changed while it ran" stops it). Notes, the
   journal, scripts and CI's files aren't its code (D227). `rrc work --run` records what the knowledge left stale
   itself: never record sessions in a hand-made loop.
 - **Other heavy jobs** (a recording, a build, a flow test) aren't run beside a census: the census takes 3 of the 4

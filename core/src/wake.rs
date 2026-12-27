@@ -962,12 +962,12 @@ fn adjusted(kind: u8) -> u8 {
 
 /// What a kind's tables give its actor (ACD.EXE+1A62E's DS:0FF3, 0F74, 0DBE).
 #[derive(Default)]
-struct Kind {
-    z: i16,
+pub struct Kind {
+    pub z: i16,
     /// Its pictures' scale (DS:0DBE, × /256).
-    scale: u16,
+    pub scale: u16,
     /// Colours the view remaps it with (0: none).
-    palette: (u8, u8),
+    pub palette: (u8, u8),
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

@@ -1,0 +1,14 @@
+[package]
+name = "arena-port"
+description = "The Elder Scrolls: Arena, ported: the program to play, its core and its mods"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "arena"
+path = "src/main.rs"
+
+[dependencies]
+arena-core = { path = "../core" }
+arena-mods = { path = "../mods" }

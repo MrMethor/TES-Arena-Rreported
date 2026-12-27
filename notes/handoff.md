@@ -83,7 +83,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **2026-12-25, the same at full speed** (the person's second rule, Rrecreate D276): what the original only waited lasts as
   long on any PC, its passes in the world keep their rate (that of its own wait, not of the recording: above), what its PC was slow at
   takes no time (`arena play --loads` gives it back). `rrc compare SESSION --played --fast` judges it, and is the check for a change to anything a person sees or
-  waits for. A pass takes as long as what it drew took (`src/work.rs`, `Presentation::work`, D275) and reads the devices at
+  waits for. A pass takes as long as what it drew took (`core/src/work.rs`, `Presentation::work`, D275) and reads the devices at
   its end (D277). Of 19 sessions, one of each kind of screen, 17 play whole; `boat`'s open ground is 13% too long a pass
   (its floor counted dearer than it was), and `kaelgate` is ten minutes of walking, which the keys alone lead elsewhere.
   Found in the port by it: a fade (`transitions::fade`) begins with the screen as it was for three refreshes, as `+05E50`
@@ -787,7 +787,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `drinks_beer_listed_again`, `cure_all_priced_by_row`, `cure_all_counter_clobbered` (72 in all). `rrc suspects` looked
   through every session (no new findings); `--fix` tried on the sessions that reach each unshown switch: ten shown, 32
   left (each wants its bug's condition: `drinks_beer_listed_again` a tavern whose seed draws Beer, in another town).
-- Then (2026-11-27, a third cloud session): the store's Repair (`+1DFEC`, `src/repair.rs`, `notes/systems.md`
+- Then (2026-11-27, a third cloud session): the store's Repair (`+1DFEC`, `core/src/repair.rs`, `notes/systems.md`
   "Repair"): new jobs, their terms and the three counter questions with the gold or the days typed, a job not ready,
   one taken back, the inventory full; seven sessions (`repair`, `repairwait`, `repairback`, `repairlong`,
   `repairgold`, `repairfull`, `repairdear`; 124 in the scope), all matching whole, files included. Four bugs
@@ -796,18 +796,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   all, 46 shown).
   On the way: the bar's editor sits on the line after its question (`bar_editor` takes the lines), and the store's
   buying checks the gold before the weight as the original does (+21251).
-- Then theft (`src/theft.rs`, `notes/systems.md` "Theft and the crime"): the store's sTeal and the tavern's Sneak into
+- Then theft (`core/src/theft.rs`, `notes/systems.md` "Theft and the crime"): the store's sTeal and the tavern's Sneak into
   a Room, their success, their failure and the crime begun (the people gone, the house emptied, `crime_timer` and
   `crime_call` mapped; the guards' call itself, `+03F0C` with `+14D00`'s human creatures, noted, as `steal` ends before
   it); five sessions (`steal`, `stealok`, `stealaway`, `sneak`, `sneakin`: 130 in the scope, all matching whole, the
   seeds set by scenario edits to choose the rolls); three bugs registered (`theft_escape_by_box_register`, shown by
   two; `steal_magic_stays_in_stock`, which wants a store of level 7 or more; `sneak_room_hours_from_end`, shown);
   `repairedit` shows `editor_insert_keeps_zero`. 78 registered, 49 shown.
-- Then the haggle's counter offers (`src/haggle.rs`, `notes/systems.md` "The haggle"): the store's buying and
+- Then the haggle's counter offers (`core/src/haggle.rs`, `notes/systems.md` "The haggle"): the store's buying and
   selling, the guild's potions and magic items, the tavern's room; seven sessions (`haggle` to `haggle4`,
   `potionhaggle`, `roomhaggle`, `sellhaggle`; 137 in the scope), all matching whole; `haggle_offer_low_word`
   registered and shown (79 registered, 50 shown).
-- Then people (`src/people.rs`, `notes/systems.md` "People"): a person's record (`+14F05`), the crime's guards
+- Then people (`core/src/people.rs`, `notes/systems.md` "People"): a person's record (`+14F05`), the crime's guards
   (`+14D00`), a person's animation and blow; `stealcall` (138 in the scope) matches whole through the guards' first
   blow. Four bugs registered on the way, three shown: `person_portrait_roll_in_map` (a draw with DS on the creatures'
   segment reads and writes the level's map), `people_shield_flag_past_record`, `person_race_flag_in_record`,
@@ -835,7 +835,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   port has no heap), `guild_spell_holiday_price_base`, `guild_spell_bought_again`, `guild_spells_past_book`, and
   `guild_stock_terms_left` (a stock read back within a day keeps the last writer's DS:13CC and margins; since
   2026-12-25 DS:13CC is the mapped `scratch_level`, each of its 21 writers ported, and `guildagain` shows the switch).
-- Then the Spellmaker (`guild_spellmaker` +1C14D, `src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
+- Then the Spellmaker (`guild_spellmaker` +1C14D, `core/src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
   screen, the name, the effects (their lists, the panels with their figures, links and switches, the 17 cost kinds),
   Edit Effects, the target, the element, New and Buy (the own record, the book, SPELLS written): `spellmaker`,
   `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (155 in the scope). The
@@ -848,10 +848,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `spellmaker_least_target_index` (Destroy added into a freed second slot with the third's first figure 4 or more),
   `spellmaker_flags_by_slot` (Light's switch in a later slot writes an effect's byte: the page then shows a garbage
   effect), `spellmaker_attribute_cancel` (noted as not ported where kept).
-- Then the palaces' jobs (`src/jobs.rs`; notes/systems.md, "A palace's job made"): the day's jobs make one by a
+- Then the palaces' jobs (`core/src/jobs.rs`; notes/systems.md, "A palace's job made"): the day's jobs make one by a
   draw under the level, its record (`+1ADA2`) and kind 6 (a monster slain in its lair: its monster, last minute and
   reward); the other kinds noted not ported. `palacejob` (a level 20 player into the village) matches whole (156 in
-  the scope) and shows `job_journey_place_low_bits`; `job_place_kind_off_by_one` shown by a test (`jobs::tests`). The ruler's offer (`src/ruler.rs`:
+  the scope) and shows `job_journey_place_low_bits`; `job_place_kind_off_by_one` shown by a test (`jobs::tests`). The ruler's offer (`core/src/ruler.rs`:
   the question 0Eh, the offer, the lair named and its dungeon marked on the province's map, `+27B7A`; codes `%mn`,
   `%mt`, `%tq`, `%qc`; DS:193D kept as `destination_province`) matches in `palaceoffer`, which
   shows `job_offer_days_kind_from_name`; a job's kind is the BIOS clock's at the town's entry (one count another
@@ -885,7 +885,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   kind is made, offered and ended. Left of the jobs: the journeys to another town's building for a fetch or an escort
   (the same paths as `palacegoes` and `palaceguild`), the equipment list's job entries (`+1BB46`, sheet.rs), the
   palace's job rumor (`+1FD37`: C4h, C5h + its kind) and the main quest's rumor (`+1FDE3`).
-- The artifacts (notes/systems.md, "The artifacts", `src/artifacts.rs`): the rumor sets one up and tells its contact
+- The artifacts (notes/systems.md, "The artifacts", `core/src/artifacts.rs`): the rumor sets one up and tells its contact
   (`artifactrumor`), the contact's tavern entered (`artifacttavern`), the contact met at the keeper, his offer in the
   bar's pages and REJECT (`artifactcontact`), and ACCEPT: the price paid, the deal's pages, the map's dungeon named,
   logged and marked (`artifactaccept`), too little gold for it (`artifactpoor`), the contact met again after that
@@ -942,26 +942,26 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   entered and left, the streets walked (`exit`, `door`, `shop`, `shopout`, `streets` match; `notes/systems.md`, "The
   game's loop over places"). Phase 7, the wilderness (`notes/systems.md`, "The wilderness"): `gate` (the village left
   by its gate), `wild` (walked) and `wildedge` (the window moved a chunk north by an edit) match in every field. Phase
-  9, made dungeons (`src/made.rs`): `crypt` (a wilderness dungeon's door clicked) matches but `view.flat_look`;
-  its treasure (`src/making.rs`: +24330, the item makers) matches. Phase 5 began (`src/store.rs`): `store` (the
+  9, made dungeons (`core/src/made.rs`): `crypt` (a wilderness dungeon's door clicked) matches but `view.flat_look`;
+  its treasure (`core/src/making.rs`: +24330, the item makers) matches. Phase 5 began (`core/src/store.rs`): `store` (the
   keeper clicked, MENU OPTIONS), `buy` (B, Weapon, the Dagger, YES, YES: 1 gp) and `sell` (the shortsword for 3)
   match; the stock is drawn and kept in its `eq` file. Phase 6: `levelup` (the first new level, its screen, points
-  spent, Done) matches; loot (`src/loot.rs`): a body (`t-8`, `t-53`) and a pile (`pile`) match. Phase 3: `tavern`
+  spent, Done) matches; loot (`core/src/loot.rs`): a body (`t-8`, `t-53`) and a pile (`pile`) match. Phase 3: `tavern`
   (a tavern entered) matches; inside, the keeper first offers a job (quests, phase 10).
 - Done since (2026-11-21): the town's lists (`+157FF`), the day's jobs (`+1AC98`, saved and cleared as the original
-  does), the tavern (`src/tavern.rs`: the keeper's job offered, refused or taken; MENU OPTIONS; a room rented,
-  `room`; rested in, `roomrest`), the temple (`src/temple.rs`: `temple`, `heal2`; the blessing), loot (`pile`, the
-  bodies). The job offer's Yes or No box's text is filled by the codes engine since 2026-11-22 (`src/codes.rs`):
+  does), the tavern (`core/src/tavern.rs`: the keeper's job offered, refused or taken; MENU OPTIONS; a room rented,
+  `room`; rested in, `roomrest`), the temple (`core/src/temple.rs`: `temple`, `heal2`; the blessing), loot (`pile`, the
+  bodies). The job offer's Yes or No box's text is filled by the codes engine since 2026-11-22 (`core/src/codes.rs`):
   `offer` and `room` match in every field.
-- Done too (2026-11-21): the world map and the journey (`src/worldmap.rs`, `src/journey.rs`: `journey` and
+- Done too (2026-11-21): the world map and the journey (`core/src/worldmap.rs`, `core/src/journey.rs`: `journey` and
   `journey2` match to their end; `notes/systems.md`, "The world map and the journey"), and the days' events
-  (`src/days.rs`), the holiday told and the arrival's text (`journey` extended into Falcrenth: it matches to tick
+  (`core/src/days.rs`), the holiday told and the arrival's text (`journey` extended into Falcrenth: it matches to tick
   16; at 17, the new town's first pass, `actors[0].frame` differs, the next item there).
 - Done (2026-11-21, later): `map2` mapped (every scope session recorded again), the world loop left past its sync
-  point (+0A453: `journey` matches to its end), the mages' guild (`src/guild.rs`; notes/systems.md, "The mages'
+  point (+0A453: `journey` matches to its end), the mages' guild (`core/src/guild.rs`; notes/systems.md, "The mages'
   guild": its menu, stock, potions, magic items, Detect Magic; sessions `guildin`, `guild`, `potion`, `magic`,
   `identify`).
-- Done (2026-11-21, later still): the citizens' talk (`src/talk.rs`: `npc_click` +1F70E, ASK ABOUT's Who are you?,
+- Done (2026-11-21, later still): the citizens' talk (`core/src/talk.rs`: `npc_click` +1F70E, ASK ABOUT's Who are you?,
   Where is... and Rumors; sessions `talk`, `whereis`, `rumors`), the people drawn and picked in the view (+0C1D0),
   the template codes' state effects (`template.rs`: the trie, the four nesting handlers), the town's lists made
   again after a transplant outdoors.
@@ -970,7 +970,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `vision`, from `wild` at level 1 by an edit); the main quest's row in a citizen's Where is... (`talk.rs`
   `quest_place`, +1EED3; session `questwhere`, the vision marked seen by edits of DS:0F76 and 0F7A at tick 1: the
   player's block is carried, `saved.engine`, so an edit after the transplant's tick doesn't reach the port).
-- Done (2026-11-21, after): the main quest's step at its guild (`src/quest.rs`; notes/systems.md, "The main
+- Done (2026-11-21, after): the main quest's step at its guild (`core/src/quest.rs`; notes/systems.md, "The main
   quest": +1EED3 and +1EFBF, the favour's pages and Y or N, the logbook's entry +27E3A, the dungeon marked in
   CITYDATA +27B7A; sessions `queststep`, `questno`; quirk `quest_step_run_twice_at_keeper` shown); the quest's
   bytes mapped (`main_quest`, every scope session recorded again); a choice box's font its caller's; `%pcn`;
@@ -986,7 +986,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `guild_door`, (53, 11); the keeper at (12, 8); by day only).
 - Done (2026-11-22): to Labyrinthian (`questlab`, its screen `+29612`) and its piece (`questpiece`): the main
   quest's second piece, its whole cycle from the vision to the piece now sessions that match.
-- Done (2026-11-22): the text engine's codes (`src/codes.rs`; notes/systems.md, "The text engine's codes": the
+- Done (2026-11-22): the text engine's codes (`core/src/codes.rs`; notes/systems.md, "The text engine's codes": the
   engine `+2DA2E`, the job offers' handlers, `%oth`, the name generator `+1214B` from NAMECHNK.DAT); the job offer's
   box in DS:102C's font (`offer`, `room` match in every field); talks' and the quest's texts filled the same way.
 - Done (2026-11-22): the place's codes (`%t`, `%rf`, `%tem`, `%en` ...), greetings and holidays filled; a palace's
@@ -1063,10 +1063,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - `rrc` and `clockwork` are Rrecreate's `target/release` (the main checkout, `../Rrecreate`), and so is the port's
   `rrc-runtime`: after pushing a runtime change, fast-forward that checkout or the port won't see it. Build there:
   `cargo build --release -p rrc -p clockwork` (a running `rrc record` or `clockwork serve` locks the exes).
-- The port: `cargo build --release` here; `rrc compare` runs it (`[port] command` in `rrc.toml`). `cargo test
-  --release`: tests that read the program's tables find it themselves (Rrecreate D91).
+- The port: `cargo build --release` here builds the program (`arena`); `rrc compare` runs the core alone (`arena-core`,
+  `[port] command` in `rrc.toml`). `cargo test --release --workspace`: tests that read the program's tables find it themselves (Rrecreate D91).
 - A census of the working copy (`rrc work --run` without `--at`) runs `cargo run` on the code as it is, and rrc
-  refuses a run whose code changed under it (Rrecreate D167): nothing of `src/` changes while one runs. A census at a
+  refuses a run whose code changed under it (Rrecreate D167): nothing of `core/` changes while one runs. A census at a
   commit (`--at HEAD`, D247) runs on its own copy in the cache, so the work goes on beside it: no hand-made worktree
   any more.
 - Its code was never run through rustfmt and has older clippy warnings: run rustfmt (`--config-path
@@ -1074,14 +1074,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The port's shape
 
-- `src/main.rs`: the state (mapped by `mapping.toml`) and `step`, one pass in the original's order (`rrc pass
+- Three crates (Rrecreate D303, its `docs/porting.md`, "A port's parts"): `core/`, the faithful port, which knows nothing of the
+  mods; `mods/`, what the port has beside the original's game, a file to each; `app/`, the program with both. The state and the
+  presentation, all their types and fields, are open to the mods (`pub`); a function of the core is opened when a mod needs it.
+- `core/src/lib.rs`: the state (mapped by `mapping.toml`) and `step`, one pass in the original's order (`rrc pass
   SESSION --tick N` shows it). `Modal` says which screen a pass is in; `step` sends every non-play tick to `click()`,
   which dispatches by the modal. One module a subsystem (`notes/state.md`, `notes/systems.md`, `notes/view.md` say
   what each does).
 - Each function names the original's ID in its doc comment (`/// walk (ACD.EXE+28F80)`): `rrc compare` uses it to
   point at the port's code for a divergence (D73).
 - Paths not ported call `unported("...")` with the original's address (`rrc_runtime::note`, D115): those notes are
-  the list of what is left out (`grep -n 'unported("' src/*.rs`; `rrc compare SESSION --notes`; `rrc work` counts the
+  the list of what is left out (`grep -n 'unported("' core/src/*.rs`; `rrc compare SESSION --notes`; `rrc work` counts the
   ones sessions take). Keep no other list.
 - A screen's wait is a gated sync point (D48); the port asks `Gates::hit` whether a hit counts (D129), goes round as
   the original did (D130: `Inputs::more_rounds`, `Tick::spun`), and a gate compares what the pass last read (D132).

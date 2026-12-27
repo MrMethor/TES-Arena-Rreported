@@ -12,7 +12,7 @@ target/release/arena.exe play --start .rrc/start/cell-0
 ```
 
 - From a dungeon snapshot instead: `rrc start cell --tick N` with N at or after the world's first tick.
-- The keys of the world are the game's actions (`src/actions.rs`, Rrecreate D162): `arena play --actions` lists them
+- The keys of the world are the game's actions (`core/src/actions.rs`, Rrecreate D162): `arena play --actions` lists them
   with the host's keys that do them, and `arena play --controls FILE` binds them to others (`forward = W, Up`); each
   still reaches the port as the key the original reads, so play under any controls is the comparisons' program. The
   screens' keys (a list's arrows, Enter, Esc to leave a screen) and the Shift of Shift M are read as keys.
@@ -87,7 +87,7 @@ session's end: 3 min 50 s), and `prove` then finds it the session's run (2026-12
 
 ## Sound
 
-- The digitized sounds are the port's (`src/sound.rs`, Rrecreate D121): `play_sound` (+23BCA) by the level's INF
+- The digitized sounds are the port's (`core/src/sound.rs`, Rrecreate D121): `play_sound` (+23BCA) by the level's INF
   `@SOUND` list (a sound's number to its VOC) or, for 20h, the creatures' list (DS:43D7) at `ambient_sound`; dropped
   while the driver still plays one, which a comparison gives through the hook `sample_status` (ACD.EXE+23C2C) and a
   live platform from its mixer.

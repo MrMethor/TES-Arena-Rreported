@@ -195,13 +195,13 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (`+0B15B`), 15 a page from DS:C8F0's (A86A counts them from 1, A868 the offset). With `world_flags2` & 400h
   only the marked ones are read; the others keep what EMS held. `+0B174` puts the light tables in each page at
   F000h: NORMAL.LGT's 13 (DS:1A6D's file, which `+00B89` reads and `+0AAA2` copies to DS:CCC2's block), then 3
-  all of DS:C3C6. The port's `src/textures.rs`.
+  all of DS:C3C6. The port's `core/src/textures.rs`.
 - The faces' list (`+0B210`, `+0B327`, ring of 50-byte records at DS:CD76's far pointer, DS:CB8C long, BAC8
   of them from BB06) is off in the cell session: DS:CB8C = 0 (`+0A561` allocates none) and DS:BA80 = 1, so
   each face is drawn as it comes. Otherwise `+0B4F5` takes out faces the nearer ones cover (each corner
   inside a nearer wall's sure rectangle sets a bit of its +12h; all four: gone) and `+0B358` draws them,
   walls through `+0AB37`, flats (8765h at +16h) through `+0C0CE` / `+0D18E`, caps (8766h at +1Ah) `+0FF26`.
-- The floor and the ceiling (`src/planes.rs`): `+0D4B4`'s halves. The floor's: `+0DEA8` first (with
+- The floor and the ceiling (`core/src/planes.rs`): `+0D4B4`'s halves. The floor's: `+0DEA8` first (with
   `liquid_seen` nonzero and DS:C8F2 not negative, the frame `water_frame` (one on, of 5, each such pass; a door's
   way out draws the building's view at the loop's top and the level's first, so two: `ViewStart`'s `before`,
   questagamanus's tick 17) of `+0DFDB`'s animation, waterani.rci for liquid 1 or outdoors, else lavaani.rci, into the half's rows; with
@@ -228,14 +228,14 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
-  its header's x, y; colour 0 left out). The port's `src/interface.rs`.
+  its header's x, y; colour 0 left out). The port's `core/src/interface.rs`.
 - `flat_frames` (2026-11-22, crypt's lockstep): the start-up's flats write theirs (`+22014`), world_loop's end
   clears it from `flat_base` (`+0A460`), and `read_inf` writes each flat it loads (`+0BED8`; `DS:CCC0` counts every
   flat). Reading a level again (`world_flags2` & 400h) it loads only the flats `+0F366` marked (DS:A2DE on: the
   first two, a town's 1Dh and 1Eh, a floor cell's low byte less 1, a kind 8 wall cell's low byte; all in the
   wilderness) and not named with a `-`: the others keep what they held (0 after world_loop's end), so an animated flat no map cell uses draws still and
   leaves `view_flat_look` as the last one set it. Mapped: a transplant brings it.
-- The flats (`src/view.rs`, `Walk::flat`): a map cell of kind 8 (`+0CC63` → `+0CF96`: with its high byte's bit
+- The flats (`core/src/view.rs`, `Walk::flat`): a map cell of kind 8 (`+0CC63` → `+0CF96`: with its high byte's bit
   1 a creature's place, the wake hook, nothing drawn) or a floor cell with a low byte (`+0C9FF` → `+0CFBA`, ES
   the floor: the record tested by the map's low byte, the flat the floor's, one less with a wall above and
   the walls' height up; a raised platform's `+0FCB9`). `+0CFBA`: in the walls' walk a record whose first
@@ -255,7 +255,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   the renderer: to port with the creatures). The INF's `@FLATS` lines are the flats in order (`+0F22D`:
   options Y, H, N, F, and another, into the record; `*` keywords mark the next), their files read whole
   into EMS (`+0BED8`); some name no file (`rat.dfa`).
-- Raised platforms (`Walk::box_side`, `Walk::cap`, `src/polygons.rs`): a cell without bit 15 whose bytes
+- Raised platforms (`Walk::box_side`, `Walk::cap`, `core/src/polygons.rs`): a cell without bit 15 whose bytes
   differ (`+0CE76`). Its bottom `box_heights`[high & 7] (+10h bytes outdoors, +10h more with `world_flags2` &
   200h), its top that plus `box_heights`[24 + ((high >> 3) & 0Fh)] (+20h bytes with 200h): `box_heights` is
   DS:CB94, the INF loader's copy of DS:CC04 (scaled by `*CEILING`'s second number / 256, and × C0h / 256 with
@@ -316,7 +316,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 
 ## What the presentation draws
 
-- The presentation (`Screen`, `src/main.rs`) draws, in the original's order: the floor's half (`src/planes.rs`,
+- The presentation (`Screen`, `core/src/lib.rs`) draws, in the original's order: the floor's half (`core/src/planes.rs`,
   `+0D4B4`: its background, then the cells' walk under its rows, `view::Walk::floor`, at twice the view's
   distance with `world_flags` & 20h clear, which draws the pits' sides, `Walk::pits` = `+0D0A1` with the
   level's `chasm_walls`, then its rows, which cover them but where the floor is a chasm), the ceiling's half,
@@ -324,7 +324,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   again as the view meets each side, and a swinging door's turn, `+0D344`) (`view::Walk::walls`: `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`,
   `+0CC63`, `+0D27A`, `+0AC13`, `+0B210`, `+0AB37`), the still flats in it (`Walk::floor_flat` and
   `Walk::flat`: `+0CFBA`, `+0CF96`, `+0D18E`, `+0C0F1`, `+0C746`, `view::sprite` = `+078A8` with `+07A2B`'s
-  rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `src/polygons.rs` = `+07C51`,
+  rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `core/src/polygons.rs` = `+07C51`,
   `+085AE`, `+08950`, `+08755`, `+08AF2`, `+08A60`, `+089CE`), then the gauges (`+290B8`, `+290F4`), the
   pointer on the screen itself over the bar (`interface::ScreenPointer`: the mouse zones, `+28542`, move it
   to the mouse on the bar, `+077F0`, `+05458`, `+054AB`, `+08F2A`, or take it off with the mouse in the view,
@@ -503,7 +503,7 @@ pass goes on to `floor_step`, which puts the height back to `floor_target` and b
 
 ### Left to draw
 
-What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
+What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' core/src/view.rs core/src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
 
 ## The renderer's lists' other flats (2026-12-22)
 
@@ -531,7 +531,7 @@ otherwise the look's bit 7 a CFA (`+0C539`), clear a DFA (`+0C2CE`). All then mo
   DS:C398); a save's copy of the word (SAVEENGN, masked FFFDh) would carry it, and a save the game writes never
   has it. Unreachable but by an edited save.
 
-## Outdoors (2026-11-22; `src/planes.rs`, `src/main.rs`)
+## Outdoors (2026-11-22; `core/src/planes.rs`, `core/src/lib.rs`)
 
 - The floor's half outdoors (`+0D4B4` with `world_flags` & 4): its background (`+0DEA8`: the water picture with a
   liquid seen, else the dark fill), then unless `world_flags2` & 20h the sky's rows (`+0DF2F`: from the clip's top
@@ -552,7 +552,7 @@ otherwise the look's bit 7 a CFA (`+0C539`), clear a DFA (`+0C2CE`). All then mo
   floor's half and, since 2026-11-26, the eye's unlit test too (questgive's tick 22: the walls drawn unlit by the
   tick's end flags were one light level off). The near lights are taken as the view drew them as well
   (`view_near_lights`, after the pass's `+0E12E`): a later pass in the tick lists them again.
-- The fog layer (`+05104`, `fog_layer`, in command_keys after `+0492C` and before the weapon; `src/fog.rs`): with the
+- The fog layer (`+05104`, `fog_layer`, in command_keys after `+0492C` and before the weapon; `core/src/fog.rs`): with the
   fog's second flag (DS:0F81 & 2, set by `+00FF4` with the fog when `day_cycle` & 8) and `world_flags` without 8000h,
   the drift (DS:194D, DS:194F, `fog_drift`) 4 more each, then `+2CB48` (`fog_grid`): FOG.TXT (DS:83AE, 128 × 128
   words, x major) read into EMS context 11h while DS:837A (`fog_texture`) is FFFFh (`+00FF4`, a new AUTOMAP entry's

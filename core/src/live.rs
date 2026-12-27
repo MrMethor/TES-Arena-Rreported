@@ -40,39 +40,39 @@ pub const TEXTS_STAY: &str = "texts_stay";
 /// The original's input handling, live.
 #[derive(Clone)]
 pub struct Devices {
-    keyboard: Keyboard,
-    mouse: MouseDriver,
+    pub keyboard: Keyboard,
+    pub mouse: MouseDriver,
     /// When (the host's µs) play began and the count then: the pass's start the port was given; or since the pass
     /// last wrote the count (a level's start sets it 0).
-    started: Option<(u64, u16)>,
-    rebase: Option<u16>,
+    pub started: Option<(u64, u16)>,
+    pub rebase: Option<u16>,
     /// The key states and the mouse at each gated wait's last tick, by its sync point (Rrecreate D48: each gate keeps
     /// its own): a screen's poll is a tick when they changed since that wait's, the first at a wait always.
-    polled: std::collections::BTreeMap<String, ([u8; 128], [u8; 46])>,
+    pub polled: std::collections::BTreeMap<String, ([u8; 128], [u8; 46])>,
     /// The key queue as the last poll of a gated wait found it, and the sync point the last tick was at.
-    queued: [u8; 111],
-    at: String,
+    pub queued: [u8; 111],
+    pub at: String,
     /// The retraces the last pass waited (`Arena::waited`), the host's time (µs) the pass came at, and the time the
     /// next tick waits for: the retraces counted from the pass, where the original's waited them.
-    retraces: u16,
-    passed: u64,
-    until: u64,
+    pub retraces: u16,
+    pub passed: u64,
+    pub until: u64,
     /// Of the retraces the pass waited, those before the last poll of a wait in its middle (Rrecreate D273), waited out
     /// already; and what that poll found: the keys, their queue, the mouse.
-    retraced: u16,
-    asked: Option<([u8; 128], [u8; 111], [u8; 46])>,
+    pub retraced: u16,
+    pub asked: Option<([u8; 128], [u8; 111], [u8; 46])>,
     /// A message box's wait: its buttons let go since it began, so a press answers it.
-    armed: bool,
+    pub armed: bool,
     /// The music driver's services: when (µs) the host's clock for them began, and how many it has run.
-    music: Option<u64>,
-    services: u64,
+    pub music: Option<u64>,
+    pub services: u64,
     /// A cinematic's last frame: the timer's count then; the story's last step's.
-    cinematic_at: Option<u16>,
-    story_at: Option<u16>,
+    pub cinematic_at: Option<u16>,
+    pub story_at: Option<u16>,
     /// The world's texts count its passes to be read (40 a cell's message, 10 to 15 a status line's): when (µs) the last
     /// counted pass was, and whether this one isn't, coming sooner than one of the PC the port plays as (Rrecreate D279).
-    texts_at: u64,
-    texts_stay: Option<bool>,
+    pub texts_at: u64,
+    pub texts_stay: Option<bool>,
 }
 
 impl Default for Devices {
@@ -106,12 +106,12 @@ impl Live for Arena {
 
     /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
     const OWN_POINTER: bool = true;
-    const QUIRKS: &'static str = include_str!("../quirks.toml");
+    const QUIRKS: &'static str = include_str!("../../quirks.toml");
     // Played on its own (Rrecreate D226): started with nothing, from power-on by its book.
-    const STANDALONE: Option<&'static str> = Some(include_str!("../standalone.json"));
+    const STANDALONE: Option<&'static str> = Some(include_str!("../../standalone.json"));
     // The passes' times, measured from the recordings (`rrc pace`, Rrecreate D274): on the PC `ips` names there, else
     // `arena play --ips N`'s.
-    const PACE: &'static str = include_str!("../pace.toml");
+    const PACE: &'static str = include_str!("../../pace.toml");
     /// The game's actions in the world (`actions.rs`, Rrecreate D162): `arena play --controls FILE` binds them.
     const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
 
@@ -440,9 +440,9 @@ impl Devices {
 
 /// What `keyboard_interrupt` keeps: `key_down` (FFh while a key is down) and `key_queue`.
 #[derive(Clone)]
-struct Keyboard {
-    keys: [u8; 128],
-    queue: [u8; 111],
+pub struct Keyboard {
+    pub keys: [u8; 128],
+    pub queue: [u8; 111],
 }
 
 impl Keyboard {
@@ -611,7 +611,7 @@ mod tests {
     /// frame a tick, in order.
     #[test]
     fn played_live_the_story_starts_from_the_menu_s_fade_and_the_flc_s_first_frame() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.rrc/start/cell-0");
         if !dir.join("state.json").is_file() {
             return;
         }
@@ -716,7 +716,7 @@ mod tests {
     /// The main menu's Start New Game clicked, live from power-on.
     #[test]
     fn played_live_the_main_menu_takes_a_click() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.rrc/start/cell-0");
         if !dir.join("state.json").is_file() {
             return;
         }
@@ -760,7 +760,7 @@ mod tests {
     /// attributes saved (S), the first face (Done), and into the start dungeon.
     #[test]
     fn played_live_from_power_on_a_new_game_reaches_the_dungeon() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.rrc/start/cell-0");
         if !dir.join("state.json").is_file() {
             return;
         }

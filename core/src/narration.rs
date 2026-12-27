@@ -18,13 +18,13 @@ fn chunk_name(key: u16, page: u8, part: u8) -> String {
 /// The narration's state while its cinematic plays.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Narration {
-    key: u16,
+    pub key: u16,
     /// The next pair's page number (the name's digits), the plays' and the loads' counts.
-    page: u8,
-    plays: u16,
-    loads: u16,
+    pub page: u8,
+    pub plays: u16,
+    pub loads: u16,
     /// What each EMS page holds: a chunk's name, or none (its first word 0).
-    pages: [Option<String>; 4],
+    pub pages: [Option<String>; 4],
 }
 
 impl Narration {

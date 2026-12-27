@@ -61,9 +61,9 @@ const KEYWORDS: [(&[u8], Keyword); 10] = [
 ];
 
 /// The INF as the loader walks it: the text and where it is.
-struct Text<'a> {
-    bytes: &'a [u8],
-    at: usize,
+pub struct Text<'a> {
+    pub bytes: &'a [u8],
+    pub at: usize,
 }
 
 impl Text<'_> {

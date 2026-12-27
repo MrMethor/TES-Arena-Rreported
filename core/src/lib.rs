@@ -13,9 +13,9 @@
 //! (ACD.EXE+16F91), and each poll of it where the mouse or a key changed is a tick of its own (`click`): the
 //! world's pass stops where the screen opens, each click tick is one poll, and the pass goes on from there
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
-
-// On Windows its console is the player's to have or not (Rrecreate D284).
-#![cfg_attr(windows, windows_subsystem = "windows")]
+//!
+//! This is the port's core (Rrecreate D303): what the port has beside the original's game is in `mods/`, which it knows
+//! nothing of, and the program with both in `app/`.
 
 mod actions;
 mod artifacts;
@@ -118,146 +118,146 @@ use movement::{Mouse, Movement, Walker, view_position};
 use random::Random;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Arena {
-    player: Player,
+pub struct Arena {
+    pub player: Player,
     /// `moved_position`: the view's place. world_loop sets it after move_player each pass (+0A3AA: the player's
     /// position; +0A919: 14 units behind it), and the next pass's creatures, steps and view start from it;
     /// writing SAVEGAME puts the player's own there (+0A961).
-    moved: Position,
+    pub moved: Position,
     /// The walk's steps (ACD.EXE+0FCF6).
-    steps: sound::Steps,
+    pub steps: sound::Steps,
     /// The sounds the pass started (`play_sound`): the scene's, for the presentation to sound.
     #[serde(default)]
-    sounds: Vec<sound::Started>,
+    pub sounds: Vec<sound::Started>,
     /// Where this pass's own sounds begin among them: a level entered within the tick starts a pass of its own, the
     /// sounds before it still the tick's (`play_sound` takes one started in the pass for one still playing).
     #[serde(default)]
-    sounds_pass_from: usize,
+    pub sounds_pass_from: usize,
     /// The chunks of a cinematic's narration the pass started, before the world's own sounds (`narration.rs`).
     #[serde(default)]
-    narrated: Vec<sound::Started>,
+    pub narrated: Vec<sound::Started>,
 
     /// A cinematic the pass played, and the frames it showed (`cinematic.rs`): the presentation's to draw.
     #[serde(default)]
-    cinematic: Option<cinematic::Cinematic>,
+    pub cinematic: Option<cinematic::Cinematic>,
     /// The new game's story the pass showed (`story.rs`): the presentation's to draw; and played live, where it is.
     #[serde(default)]
-    story: Option<story::Story>,
+    pub story: Option<story::Story>,
     #[serde(default)]
-    live_story: Option<story::Live>,
+    pub live_story: Option<story::Live>,
     /// A cinematic played live, frame by frame at the ticks of its own wait (`cinematic`).
     #[serde(default)]
-    live_cinematic: Option<cinematic::Live>,
+    pub live_cinematic: Option<cinematic::Live>,
     /// The shows and cinematics a pass played in turn (the main quest's ending): the presentation's to draw.
     #[serde(default)]
-    pass_shows: Vec<story::PassShow>,
+    pub pass_shows: Vec<story::PassShow>,
     /// The first of a pass's two cinematics (the vision's at level 1), the second in `cinematic`: the presentation's.
     #[serde(default)]
-    cinematic_first: Option<cinematic::Cinematic>,
+    pub cinematic_first: Option<cinematic::Cinematic>,
     /// `text_buffer_first` (DS:1044): the first byte of the buffer the game makes its texts in, as the last of the
     /// screens and lists that use it left it (`texts_made`): the row of a list of one is read there (quirk
     /// `single_spell_stale_row`).
     #[serde(default)]
-    texts_first: u8,
+    pub texts_first: u8,
     /// The 15 NPCs and 8 enemies (`actors`).
-    actors: Vec<Actor>,
+    pub actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
-    hit_effects: Vec<Actor>,
+    pub hit_effects: Vec<Actor>,
     /// `actor_cells`: each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), 0xFFFF for none.
-    actor_cells: Vec<u16>,
+    pub actor_cells: Vec<u16>,
     /// `creature_near`: a creature came within 170 of the view this pass (the music clears it).
-    creature_near: u8,
-    music: Music,
+    pub creature_near: u8,
+    pub music: Music,
     /// The level's floor layer (FLOR), as `map`.
-    floor: Option<Vec<u16>>,
+    pub floor: Option<Vec<u16>>,
     /// The enemies' records (`creature_data_segment`'s), when a level has them.
-    creatures: Option<Vec<Creature>>,
+    pub creatures: Option<Vec<Creature>>,
     /// The level's 128 x 128 cells, by row (y) then column (x).
-    map: Option<Vec<u16>>,
+    pub map: Option<Vec<u16>>,
     /// The level's second map (MAP2, DS:D748's segment): a town's upper floor.
     #[serde(default)]
-    map2: Option<Vec<u16>>,
+    pub map2: Option<Vec<u16>>,
     /// The snow's flakes or the rain's drops (DS:E05E, `snow.rs`).
     #[serde(default)]
-    drops: Vec<u16>,
+    pub drops: Vec<u16>,
     /// The main quest's bytes, DS:0F76 to 0F7F (`quest.rs`).
     #[serde(default)]
-    main_quest: Vec<u8>,
+    pub main_quest: Vec<u8>,
     /// The building's keeper's click ran the main quest's step (`+1F6F0`): the port's own, for its set-up's.
     #[serde(default)]
-    quest_at_click: bool,
+    pub quest_at_click: bool,
     /// The text engine's globals (`codes.rs`): the gender of its pronouns, a name's seeds.
     #[serde(default)]
-    codes_kept: codes::Kept,
+    pub codes_kept: codes::Kept,
     /// DS:A914 (`clip_rect`): the drawing clip (x0, y0, x1, y1), carried at a transplant. world_loop's view_clip
     /// (+0A5D1) keeps it in DS:BA58 (`clip_kept`) and makes the view's its own for the view and move_player; +0A606
     /// puts the kept one back for the command keys, whose boxes are centred in it.
     #[serde(default = "screen_clip")]
-    clip: Vec<u16>,
+    pub clip: Vec<u16>,
     #[serde(default = "screen_clip")]
-    clip_kept: Vec<u16>,
+    pub clip_kept: Vec<u16>,
     /// `pointer_drawn`'s 400h (DS:A902): set as a cinematic plays (`+23086`; the class's questions too, `+223E5`, not
     /// ported), cleared for the quest's ending's FLCs (`+1F2D2`, `+1F429`; `+1EE24` too, before a cinematic sets it
     /// again). With it an FLC played once (`+0618F` with AX 2) goes over the buffer in the clip, colour 0 left out
     /// (`+05A6A`); without, the buffer is cleared for it. Nothing else clears it: the intro after the player's death
     /// plays over what the screen held.
     #[serde(default)]
-    flc_over: u16,
+    pub flc_over: u16,
     /// DS:3B07 & 1: the first game's state made (`+2204C` sets it, and with it does nothing again: a game loaded or
     /// started from the main menu after the player's death keeps the clock, the weather and the records it had).
     #[serde(default)]
-    first_game_done: u8,
+    pub first_game_done: u8,
     /// DS:C3B0: world_loop's task as a level loads (`+0A529`, `+0A4D8`), `dungeon_loaded`'s (+04632): none from
     /// power-on, set by world_setup (`+22A63`) and never cleared, so a game loaded from the main menu after the
     /// player's death runs it before the game is read.
     #[serde(default)]
-    level_task: u16,
+    pub level_task: u16,
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
-    town: places::Town,
+    pub town: places::Town,
     /// The wilderness: its grid of chunks and the window the map is of it (`wild.rs`).
     #[serde(default)]
-    wild: wild::Wild,
+    pub wild: wild::Wild,
     /// A made dungeon: its seed and its stairs (`made.rs`).
     #[serde(default)]
-    made: made::Made,
+    pub made: made::Made,
     /// The piles of gold and items on the levels (`making.rs`).
     #[serde(default)]
-    piles: making::Piles,
+    pub piles: making::Piles,
     /// A service's screen while it is open (`store.rs`).
     #[serde(default)]
-    store: Option<store::Store>,
+    pub store: Option<store::Store>,
     /// A new level's screen while it runs, and the levels a minute's check gained (`levelup.rs`).
     #[serde(default)]
-    level_up: Option<levelup::LevelUp>,
+    pub level_up: Option<levelup::LevelUp>,
     /// A body's list while it waits (`loot.rs`).
     #[serde(default)]
-    loot: Option<loot::Loot>,
+    pub loot: Option<loot::Loot>,
     /// The day's jobs (`jobs.rs`).
     #[serde(default)]
-    jobs: jobs::Jobs,
+    pub jobs: jobs::Jobs,
     /// The tavern's screens while they run, and the room the player has (`tavern.rs`).
     #[serde(default)]
-    tavern: Option<tavern::Tavern>,
+    pub tavern: Option<tavern::Tavern>,
     #[serde(default)]
-    room: tavern::Room,
+    pub room: tavern::Room,
     /// The temple's screens while they run, and the day's blessing (`temple.rs`).
     #[serde(default)]
-    temple: Option<temple::Temple>,
+    pub temple: Option<temple::Temple>,
     /// The mages' guild's screens while they run (`guild.rs`).
     #[serde(default)]
-    guild: Option<guild::Guild>,
+    pub guild: Option<guild::Guild>,
     /// DS:13CA, DS:13CB (`haggle_margins`): the margins a haggle takes, as a service's set-up drew them (`+16438`) or
     /// the last haggle began with them (`+19999`).
     #[serde(default)]
-    haggle_margins: [u8; 2],
+    pub haggle_margins: [u8; 2],
     /// DS:12BC (`loot_kind`), a byte several routines share: what a loot's list was opened from (`+24658`: a
     /// monster's race, a person's class, a key's number, a pile's kind), a tavern room's file read (`+1D98C`: 1, else
     /// 0; the room's time up, `+1DB58`: 0), and the counter of the guild's exchange sorts (`+1C347`, `+1D1D3`: 0 at
     /// their ends, two or more to sort). The tavern's menu and rest read it as the room's file; a key's message
     /// (`+24E09`) is boxed while it isn't 0, else put on the status line.
     #[serde(default)]
-    loot_kind: u8,
+    pub loot_kind: u8,
     /// DS:13CC (`scratch_level`), a byte many routines share: a service's stock level (`+163E7`: the store's, the
     /// tavern keeper's, the guild's), an item maker's level (`+201C9`, `+201F2`, `+20262`, `+2028E`: 20 with a piece
     /// or kind asked, `+20272`, `+20304`; `+1D188`'s magic item), a treasure's (`+2469C`: its level; `+2474C`,
@@ -265,476 +265,476 @@ struct Arena {
     /// text `+23775`, a chest's `+29A0C`), the key a door takes (`+28D43`) and a citizen robbed (`+200BD`). The
     /// guild's stock read back within a day goes by what its last writer left (quirk guild_stock_terms_left).
     #[serde(default)]
-    scratch_level: u8,
+    pub scratch_level: u8,
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
-    talk: Option<talk::Talk>,
+    pub talk: Option<talk::Talk>,
     /// DS:A23E as Where is... wrote it last, the town's names (`talk.rs`, `+1FE4D`, `+1FED4`, `+1FF3E`), which a
     /// directions' note copies from: the port's own, unmapped; none since the port started.
     #[serde(default)]
-    where_names: Vec<u8>,
+    pub where_names: Vec<u8>,
     /// A text's pages in the services' bar not shown yet (`+167C8`, `page_wait`), and whether its row (`+17941`) is
     /// to follow the last: the port's own, unmapped (`store.rs`, `bar_lines`).
     #[serde(default)]
-    bar_pages: Option<store::BarPages>,
+    pub bar_pages: Option<store::BarPages>,
     /// The main quest's favour's box while it waits (`quest.rs`).
     #[serde(default)]
-    quest: Option<quest::Asked>,
+    pub quest: Option<quest::Asked>,
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
-    world_map: Option<worldmap::WorldMap>,
+    pub world_map: Option<worldmap::WorldMap>,
     /// DS:193D: the journey's destination's province (`+147A9` reads it): the world map's selection clears it
     /// (`+27719`, as the map opens and after a journey), a place picked sets it (`+27342`), and so does a job's
     /// journey (`+1B55F`); the world map's destination has it too while the map shows.
     #[serde(default)]
-    destination_province: u8,
+    pub destination_province: u8,
     /// DS:1929 and DS:193E: the destination's name and place, cleared with it (`+27719`), set by a place picked
     /// (`+2755A`), the place by a job's journey too (`+1AB24`, `+1B54C`); DS:47E1: the province the world map showed
     /// last (`+270F6`, `+2778B`). A dungeon's location is made of them (`+1544C`).
     #[serde(default)]
-    destination_name: Vec<u8>,
+    pub destination_name: Vec<u8>,
     #[serde(default)]
-    destination_place: Vec<u16>,
+    pub destination_place: Vec<u16>,
     #[serde(default)]
-    province_shown: u8,
+    pub province_shown: u8,
     /// DS:47DD, 47DF: the place on the world's map `+156D1` found a climate at last, x and y (`location.rs`): what
     /// `+26C29` reads the player's chances from, at some levels (`status_effects.rs`).
     #[serde(default)]
-    climate_place: Vec<u16>,
+    pub climate_place: Vec<u16>,
     /// DS:191E: the province whose record (DS:1429, CITYDATA's 4CCh bytes) `+14758` read last. What reads DS:1429
     /// without reading it first (`%rcn`'s city, `+2E6E7`; `%cn2`'s nearest place, `+12388`) reads that province's.
     #[serde(default)]
-    province_loaded: u8,
+    pub province_loaded: u8,
     /// DS:1404: the passes of quests' encounters (`+1A083`) to the next one tried: 5 at a journey's arrival (`+04B33`),
     /// 0Ah as a palace's job is made (`+1ADF3`) and as a game is loaded (`+264D7`), 10 to 29 after each tried.
     #[serde(default)]
-    quest_countdown: u8,
+    pub quest_countdown: u8,
     /// The palace's ruler's boxes while they wait (`ruler.rs`).
     #[serde(default)]
-    ruler: Option<ruler::Ruler>,
+    pub ruler: Option<ruler::Ruler>,
     #[serde(default)]
-    blessing: temple::Blessing,
+    pub blessing: temple::Blessing,
     #[serde(default)]
-    levels_gained: u8,
+    pub levels_gained: u8,
     /// DS:8812: B, Q and X held toggle it (`+04B7F`); while set each pass draws the level's map over the buffer
     /// (`+04F72`).
     #[serde(default)]
-    map_overlay: u8,
-    random: Random,
-    clock: Clock,
-    counts: Counts,
-    flags: Flags,
-    movement: Movement,
-    weapon: Weapon,
-    mouse: Mouse,
-    keys: Keys,
-    view: View,
-    sight: Sight,
-    settings: Settings,
-    message: Message,
+    pub map_overlay: u8,
+    pub random: Random,
+    pub clock: Clock,
+    pub counts: Counts,
+    pub flags: Flags,
+    pub movement: Movement,
+    pub weapon: Weapon,
+    pub mouse: Mouse,
+    pub keys: Keys,
+    pub view: View,
+    pub sight: Sight,
+    pub settings: Settings,
+    pub message: Message,
     /// Whether this pass showed the cell's message (command_keys' +00550): the scene's, unmapped.
     #[serde(default)]
-    message_shown: bool,
+    pub message_shown: bool,
     /// A riddle's answer's editor running (`+29852`'s `+09EE5`).
     #[serde(default)]
-    riddle_editor: Option<editor::Running>,
+    pub riddle_editor: Option<editor::Running>,
     /// Whether this pass showed the game menu (the hotkeys' Esc): the scene's, unmapped (serialized all the
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
-    menu_shown: bool,
+    pub menu_shown: bool,
     /// Where the game menu's poll drew the pointer this pass (a button may move the mouse after): the scene's.
     #[serde(default)]
-    menu_pointer: Option<(u16, u16)>,
+    pub menu_pointer: Option<(u16, u16)>,
     /// The settings as the game menu's last poll this pass copied them to the screen (+16FA2): a held button's last
     /// round drew its step into the buffer after (+25C28, +25C68), which the next poll copies. The scene's.
     #[serde(default)]
-    menu_settings: Option<Settings>,
+    pub menu_settings: Option<Settings>,
     /// Whether this pass went on after a screen the view's pick opened closed (a service's: from +049D6, past the
     /// compass's +04957): the scene's.
     #[serde(default)]
-    picked_closed: bool,
+    pub picked_closed: bool,
     /// Whether this pass went on after the world map a quest dungeon's way out opened closed (`+04563`, in the
     /// movement): its command keys draw the weapon after the screen read back. The scene's.
     #[serde(default)]
-    exit_closed: bool,
+    pub exit_closed: bool,
     /// The screen that closed in it was a bar button's (`Rest::from_bar`): no zones' pointer after it. The scene's.
     #[serde(default)]
-    exit_from_bar: bool,
+    pub exit_from_bar: bool,
     /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
     /// port's own, unmapped (the original keeps it on its stack).
     #[serde(default)]
-    modal: Modal,
+    pub modal: Modal,
     /// What the world's pass a screen stopped goes on with when the screen closes.
     #[serde(default)]
-    rest: Option<Rest>,
+    pub rest: Option<Rest>,
     /// The original's memory in a saved game's blocks that the port doesn't model, as it came (Rrecreate
     /// D126): `mapping.toml`'s `[[carry]]`, or the save it loaded.
     #[serde(default)]
-    saved: saves::Carried,
+    pub saved: saves::Carried,
     /// The saved games' bookkeeping (`game_number`, `save_slot`, `loaded_flag_80`, `save_names`, its digits).
     #[serde(default)]
-    games: saving::Games,
+    pub games: saving::Games,
     /// The command line's sound options (`music_driver`, `digital_driver`, their ports, IRQs and DMA channels).
     #[serde(default)]
-    sound_options: startup::SoundOptions,
+    pub sound_options: startup::SoundOptions,
     /// The current location's record's province, kind and id.
     #[serde(default)]
-    location: location::Location,
+    pub location: location::Location,
     /// The start-up loaded a digital driver, whose detection and set-up each played its check (`+2FD54`): the
     /// presentation's, the port's own.
     #[serde(default)]
-    digital_checked: bool,
+    pub digital_checked: bool,
     /// `digital_driver_memory` (DS:8F62) set: a digital driver loaded (`+2FD54`), which `+23CEA` tests before a sample.
     #[serde(default)]
-    digital_loaded: bool,
+    pub digital_loaded: bool,
     /// The paragraphs of the original's heap the guild's spell pages left allocated (quirk guild_spell_page_leaks):
     /// the port has no heap, so it counts them, the port's own.
     #[serde(default)]
-    heap_leaked: u32,
+    pub heap_leaked: u32,
     /// The segments DOS gave the level's map in the pass, in their order (hooks `map_allocated` and `map_read_back`),
     /// for `map_block`: the pass's inputs, not state.
     #[serde(skip)] // not fed: each pass sets it from its inputs before it is read
-    map_blocks: std::collections::VecDeque<u16>,
+    pub map_blocks: std::collections::VecDeque<u16>,
     /// The segments DOS gave spells' pages' blocks in the pass, in their order (hook `spell_page_block`), for the
     /// sheet's spellbook (`Arena::loot_kind`): the pass's inputs, not state.
     #[serde(skip)] // not fed: each pass sets it from its inputs before it is read
-    page_blocks: std::collections::VecDeque<u16>,
+    pub page_blocks: std::collections::VecDeque<u16>,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
-    saving: Option<saving::Saving>,
+    pub saving: Option<saving::Saving>,
     /// DROP TO DOS's choice box, while it waits (`menus.rs`): the port's own, unmapped.
     #[serde(default)]
-    dropping: bool,
+    pub dropping: bool,
     /// The program ended (DROP TO DOS, `+220CD`): a played port exits.
     #[serde(default)]
-    ended: bool,
+    pub ended: bool,
     /// The character sheet, while it is open: the port's own, unmapped.
     #[serde(default)]
-    sheet: Option<sheet::Sheet>,
+    pub sheet: Option<sheet::Sheet>,
     /// The screens of buttons (`button_flags`, `button_index`; the screens open, the port's own).
     #[serde(default)]
-    buttons: buttons::Buttons,
+    pub buttons: buttons::Buttons,
     /// Where the character's creation waits, and its name's editor: the port's own.
     #[serde(default)]
-    creation: creation::Creation,
+    pub creation: creation::Creation,
     #[serde(default)]
-    naming: creation::Naming,
+    pub naming: creation::Naming,
     #[serde(default)]
-    creating: creation::Making,
+    pub creating: creation::Making,
     #[serde(default)]
-    asking: creation::Asking,
+    pub asking: creation::Asking,
     /// The list box's rows and thumb (`class_list_rows`, `class_list_thumb`).
     #[serde(default)]
-    list: listbox::ListBox,
+    pub list: listbox::ListBox,
     /// The automap, while it shows: the port's own, unmapped.
     #[serde(default)]
-    automap: Option<automap::Automap>,
+    pub automap: Option<automap::Automap>,
     /// `automap_seen` (EMS handle 1's page 44h, Rrecreate D172): how well each of the level's 128 x 128 cells was
     /// seen, by row then column (0 never, 7, 0Eh, 15h).
     #[serde(default)]
-    automap_seen: Vec<u8>,
+    pub automap_seen: Vec<u8>,
     /// The running game's AUTOMAP file as the level entered keeps it.
     #[serde(default)]
-    automap_file: automap::AutomapFile,
+    pub automap_file: automap::AutomapFile,
     /// The music driver (`SBP2FM.ADV`, `notes/music.md`): its state, and the pass's OPL writes.
     #[serde(default)]
-    music_driver: music::Driver,
+    pub music_driver: music::Driver,
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
-    logbook: Option<logbook::Logbook>,
+    pub logbook: Option<logbook::Logbook>,
     /// The spells' records and the last chosen.
     #[serde(default)]
-    spells: spells::Spells,
+    pub spells: spells::Spells,
     /// The panel's list box (DS:5AF4): `panel_list_rows`, `panel_list_thumb`.
     #[serde(default)]
-    panel_list: listbox::ListBox,
+    pub panel_list: listbox::ListBox,
     /// Missiles flying and the moving lights.
     #[serde(default)]
-    missiles: missiles::Missiles,
+    pub missiles: missiles::Missiles,
     /// `missile_hit`: the actor in a missile's cell as it was last tested (FFFFh none): the port's own, unmapped.
     #[serde(default)]
-    missile_hit: u16,
+    pub missile_hit: u16,
     /// A spell at a place or on the caster the walker's click threw (`spell_thrown`), the moved position it found, and
     /// a status line's text not in the data segment (DS:7979's, as the pass formatted it; 3276:5074's): its offset, its bytes.
     #[serde(skip)] // not fed: set and taken in the walker's pass
-    pending_cast: Option<missiles::PendingCast>,
+    pub pending_cast: Option<missiles::PendingCast>,
     #[serde(skip)] // not fed: set and read in one spell's effects
-    cast_place: (u16, i16, u16),
+    pub cast_place: (u16, i16, u16),
     #[serde(default)]
-    status_own: (u16, Vec<u8>),
+    pub status_own: (u16, Vec<u8>),
     /// DS:7979 (`status_formatted`): the texts formatted for the status line or a message, as the last left them.
     #[serde(default)]
-    formatted: Formatted,
+    pub formatted: Formatted,
     /// The faced cell the walker's right button named, for `faced_named` after the walk.
     #[serde(skip)] // not fed: set and taken in the walker's pass
-    named: Option<u16>,
+    pub named: Option<u16>,
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
-    broken_item: Option<usize>,
+    pub broken_item: Option<usize>,
     /// A capture job's person a spell's harm took (`+2B0B0`): its words to come among the step's sounds after this many
     /// (`step_sounds`, `captured_spoken`).
     #[serde(skip)] // not fed: set and taken in one step of a pass
-    capture_words: Option<usize>,
+    pub capture_words: Option<usize>,
     /// DS:1AA4 (`artifact_kind`): the kind & 7Fh of the artifact that broke last (`+2AC30`), which `%arc` names, or the
     /// whole kind of the artifact worn last (`+169B4`).
     #[serde(default)]
-    artifact_broken: u8,
+    pub artifact_broken: u8,
     /// The spells creatures cast on themselves in the pass (`Creatures::self_casts`).
     #[serde(skip)] // not fed: the creatures' turns fill it and the same pass empties it
-    self_casts: Vec<(u16, usize)>,
+    pub self_casts: Vec<(u16, usize)>,
     /// MAP2 as the pass's view walked it, when the wilderness's chunks read after it changed it (`Seen::map2`).
     #[serde(skip)] // not fed: set at input_frame's end and taken at the same pass's end
-    map2_drawn: Option<Option<Vec<u16>>>,
+    pub map2_drawn: Option<Option<Vec<u16>>>,
     /// The level's map and floor as the pass's view started, for a pass played live that stops in its middle
     /// (`cells_seen`).
     #[serde(skip)] // not fed: set as a pass's view starts, read where that pass stops
-    view_cells: Option<Box<[Option<Vec<u16>>; 2]>>,
+    pub view_cells: Option<Box<[Option<Vec<u16>>; 2]>>,
     /// Where in `drawn` the pass's actors' and missiles' steps began, while they are made (`boxed_before_view`).
     #[serde(skip)] // not fed: set and taken in one pass
-    steps_from: Option<usize>,
+    pub steps_from: Option<usize>,
     /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
     #[serde(default)]
-    flats_woken: [u8; 8],
+    pub flats_woken: [u8; 8],
     /// The floor under the player: `floor.rs`.
     #[serde(default)]
-    floor_state: floor::FloorStep,
+    pub floor_state: floor::FloorStep,
     /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
     #[serde(default)]
-    fall_held: u8,
+    pub fall_held: u8,
     /// The view's place as the world's pass began, which it draws from (the presentation's, unmapped): an edit at the
     /// sync point before is in it (Rrecreate D165).
     #[serde(default)]
-    view_camera: Option<view::Camera>,
+    pub view_camera: Option<view::Camera>,
     /// `light_radius` and `light_levels` as the view is drawn (the presentation's, unmapped): command_keys sets them
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
-    view_light: Option<(u16, Vec<u16>)>,
+    pub view_light: Option<(u16, Vec<u16>)>,
     /// `dark_colours` as the view is drawn (the presentation's, unmapped): command_keys' light by the hour clears the
     /// fog after it by night (`+22BCC`'s `+234CA`: 70h), so a frame's dark columns and textures are the pass's before.
     #[serde(default)]
-    view_dark: Option<Vec<u8>>,
+    pub view_dark: Option<Vec<u8>>,
     /// The horizon as the view is drawn (the presentation's, unmapped): command_keys' light by the hour makes it
     /// again at a light step after it (`+0027A`), so a frame's horizon is recoloured as the pass before left it.
     #[serde(default)]
-    view_horizon: Option<outdoors::Horizon>,
+    pub view_horizon: Option<outdoors::Horizon>,
     /// `time_of_day` as the view is drawn (the presentation's, unmapped): command_keys' minute (+04BB9, from +0A8EF
     /// at +0A3EB) moves it after the view's drawing (+0D4B4 at +0A356), so the sky's stars and dither are the pass's
     /// before it.
     #[serde(default)]
-    view_time: Option<u16>,
+    pub view_time: Option<u16>,
     /// `near_light_count` and `near_lights` as the view is drawn (the presentation's, unmapped): the pass's `+0E12E`
     /// lists them before the view; a later pass of the tick lists them again.
     #[serde(default)]
-    view_near_lights: Option<(u16, Vec<u16>)>,
+    pub view_near_lights: Option<(u16, Vec<u16>)>,
     /// `world_flags2` & 20h as the view's floor half began and whether the sky's task then filled the fog (the
     /// presentation's, unmapped: `planes::Planes::fog`).
     #[serde(default)]
-    view_fog: Option<(bool, u8)>,
+    pub view_fog: Option<(bool, u8)>,
     /// How many of the pass's records (`drawn`) were made as the view's floor half began (after the sky's task) and
     /// as its walls did (after a noon light's): the light tables' reads before each are the ones it is drawn with
     /// (the stairs' read after the view, `+234CA`, is the next pass's). None, the pass drew no view.
     #[serde(default)]
-    view_drawn: Option<(usize, usize)>,
+    pub view_drawn: Option<(usize, usize)>,
     /// With a noon light, DS:C3C7 as `+0A33E`'s sky task left it (its fog put on the level's first pass): the colour
     /// it fills the rows above the horizon with (`planes::Planes::fogged_rows`; the presentation's, unmapped).
     #[serde(default)]
-    view_noon: Option<u8>,
+    pub view_noon: Option<u8>,
     /// With a noon light, the sight as the view's floor half drew it, before `+0A33E`'s sky task (its light, which
     /// `command_keys` set for the pass after, `+048FB`; on the level's first pass its dark colours too), and whether
     /// that task put the fog on in this pass (FOG.LGT's tables after the floor's half).
     #[serde(default)]
-    noon_before: Option<(Sight, bool)>,
+    pub noon_before: Option<(Sight, bool)>,
     /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
     /// later in the pass): the presentation's, unmapped.
     #[serde(default)]
-    view_world: Option<u16>,
+    pub view_world: Option<u16>,
     /// DS:3C89 as the view's floor half draws (the dither its segment holds: command_keys' `light_by_hour` may read
     /// another later in the pass): the presentation's.
     #[serde(default)]
-    view_dither: Option<u16>,
+    pub view_dither: Option<u16>,
     /// `moving_walls` as the view walked them (the presentation's, unmapped): `moving_walls_step` (+0A3DA) frees a
     /// wall's place after the view is drawn, so its last frame still shows it at its last light.
     #[serde(default)]
-    view_walls: Option<Vec<u16>>,
+    pub view_walls: Option<Vec<u16>>,
     /// The liquid's animation in the pages, and as the view drew (the presentation's, unmapped).
     #[serde(default)]
-    liquid_pages: LiquidPages,
+    pub liquid_pages: LiquidPages,
     #[serde(default)]
-    view_liquid_pages: Option<LiquidPages>,
+    pub view_liquid_pages: Option<LiquidPages>,
     /// The sky's colours' file and step (DS:3C85, 3C8B) as the view drew (the presentation's, unmapped): the stars'
     /// darkness test (`+0E6E9`) reads them there, before the minute's light (`light_by_hour`'s `+22C81`) steps them.
     #[serde(default)]
-    view_sky_file: Option<(u16, u16)>,
+    pub view_sky_file: Option<(u16, u16)>,
     /// `liquid_seen` as the pass begins (the presentation's, unmapped): `+0A483` picks the liquid's animation by it
     /// before the view's walk sets it again (+0CAB6); a load sets it.
     #[serde(default)]
-    view_liquid: Option<u8>,
+    pub view_liquid: Option<u8>,
     /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
     #[serde(default)]
-    effect: Effect,
+    pub effect: Effect,
     /// The effect's text this pass drew (+05011): the scene's, unmapped.
     #[serde(default)]
-    effect_shown: Option<Vec<u8>>,
+    pub effect_shown: Option<Vec<u8>>,
     /// The hit's cross hatch this pass drew (`+04C03`, F3's third mode): the scene's, unmapped.
     #[serde(default)]
-    hatched: bool,
+    pub hatched: bool,
     /// The rest's text this pass drew (+15F99): the scene's, unmapped.
     #[serde(default)]
-    rest_shown: Option<Vec<u8>>,
+    pub rest_shown: Option<Vec<u8>>,
     /// The fog layer this pass drew (`+05104`), by what it read: the scene's, unmapped.
     #[serde(default)]
-    fog_drawn: Option<fog::Layer>,
+    pub fog_drawn: Option<fog::Layer>,
     /// The status's text this pass showed in its box (`key_s_action`): the scene's, unmapped.
     #[serde(default)]
-    status_boxed: Option<Vec<u8>>,
+    pub status_boxed: Option<Vec<u8>>,
     /// Its waits went on past a poll: the box showed while waited on (the scene's, unmapped).
     #[serde(default)]
-    status_held: bool,
+    pub status_held: bool,
     /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
     #[serde(default)]
-    water_flags: u16,
+    pub water_flags: u16,
     /// `water_flat` (DS:C942): the flat whose cells become the next one in the water and back out of it; FFh none.
     #[serde(default)]
-    water_flat: u8,
+    pub water_flat: u8,
     /// `boat_place` (DS:43CA): a boat taken's x and y (`boat_enter`, +23710), where input_frame's end puts the view
     /// (+28415); x 0, none.
     #[serde(default)]
-    boat_place: [u16; 2],
+    pub boat_place: [u16; 2],
     /// The sounds a spell's harm makes as it runs (a kill's): the port's own, unmapped.
     #[serde(default)]
-    harm_played: Vec<(u8, u16)>,
+    pub harm_played: Vec<(u8, u16)>,
     /// The spell list, while it waits: the port's own, unmapped.
     #[serde(default)]
-    choosing: Option<spells::Choosing>,
+    pub choosing: Option<spells::Choosing>,
     /// Rest's state between passes (`rest_*`).
     #[serde(default)]
-    resting: rest::Resting,
+    pub resting: rest::Resting,
     /// The status line's text (`status_text`, near: its segment is the data segment's) and the passes it shows
     /// for (`status_timer`; FFFEh and FFFDh until cleared).
     #[serde(default)]
-    status: Status,
+    pub status: Status,
     /// The crime's call to come (`crime_timer`, `crime_call`).
     #[serde(default)]
-    crime: theft::Crime,
+    pub crime: theft::Crime,
     /// The status line's text this pass drew (command_keys' +00511), if any: the scene's, unmapped.
     #[serde(default)]
-    status_shown: Option<u16>,
+    pub status_shown: Option<u16>,
     /// The rest's screens (CAMP OPTIONS, the hours' editor), while they are open: the port's own, unmapped.
     #[serde(default)]
-    camp: Option<rest::Camp>,
+    pub camp: Option<rest::Camp>,
     /// `interface_state` (DS:0D39): its bit 80h, a screen closed over the interface (`logbook_key`, +25767), so
     /// `interface_redraw` in the pass's command keys (+04C83) finds DS:0D39 unlike its copy DS:1011 and draws it
     /// again. Mapped (`interface_flags`); its other bits, the interface's layout, are the drawing's.
     #[serde(default)]
-    interface: InterfaceFlags,
+    pub interface: InterfaceFlags,
     /// The screen the pass began in (a screen's tick): the scene's, unmapped.
     #[serde(default)]
-    began: Modal,
+    pub began: Modal,
     /// A game was loaded in this pass: world_loop is entered again (the port's own, unmapped).
     #[serde(default)]
-    loaded: bool,
+    pub loaded: bool,
     /// What the save screen drew this pass, in order: the scene's, unmapped.
     #[serde(default)]
-    drawn: Vec<drawn::Drawn>,
+    pub drawn: Vec<drawn::Drawn>,
     /// How many of them were drawn as the pass last read the devices anew (`devices_again`).
     #[serde(default)]
-    drawn_read: usize,
+    pub drawn_read: usize,
     /// The retraces the pass waited (`+06BDE`): time, not state, which a live play's next tick waits out (the
     /// port's own, unmapped).
     #[serde(default)]
-    waited: u16,
+    pub waited: u16,
     /// A wait's rounds in this pass with the pointer drawn at one place (`round_pointer`): the picture such rounds
     /// held, a drawing's count (the port's own, unmapped).
     #[serde(default)]
-    pointer_rounds: u16,
+    pub pointer_rounds: u16,
     /// The message boxes the pass drew whose waits weren't answered in it (played live: the host's key or click
     /// hadn't come), each a `message` tick's (the port's own, unmapped).
     #[serde(default)]
-    message_waits: u8,
+    pub message_waits: u8,
     /// The gated sync points' sources at each one's last tick (Rrecreate D129): whether a hit the pass reaches
     /// counts. The port's own, unmapped.
     #[serde(default)]
-    gates: rrc_runtime::Gates,
+    pub gates: rrc_runtime::Gates,
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
-    gauges: [u16; 6],
+    pub gauges: [u16; 6],
     /// Whether this tick's pass ran `input_frame` (`gauges` are its): a pass that leaves the world loop at its top
     /// (+0A453, the player dead in the pass before) draws none. The scene's, unmapped.
     #[serde(default)]
-    gauges_drawn: bool,
+    pub gauges_drawn: bool,
     /// The place spell's clicks left as `input_frame` showed them at its end (+28E12): the scene's, unmapped.
     #[serde(default)]
-    place_clicks: [u16; 2],
+    pub place_clicks: [u16; 2],
     /// The snow's flakes as the pass drew them (`+0E26B`): each place and whether it is a 2 by 2 block.
     #[serde(default)]
-    flakes: Vec<(u16, u16, bool)>,
+    pub flakes: Vec<(u16, u16, bool)>,
     /// The rain's drops as the pass drew them (`+0E1A2`): each place, the top of its streak. The scene's, unmapped.
     #[serde(default)]
-    raindrops: Vec<(u16, u16)>,
+    pub raindrops: Vec<(u16, u16)>,
     /// The map's and floor's cells the pass changed from its view's start on (the view's door steps, the
     /// pick taking an item, a click on a door...), with the values the view started with: the scene's,
     /// unmapped.
     #[serde(default)]
-    seen: Seen,
+    pub seen: Seen,
     /// The keys carried as command_keys drew them this pass (+04D2F, before the pick can give one): the
     /// scene's, unmapped.
     #[serde(default)]
-    keys_drawn: Vec<u8>,
+    pub keys_drawn: Vec<u8>,
     /// The records the renderer's lists hold this pass (`+0FE58`, update_actors fills them), as the view
     /// draws them: the scene's, unmapped.
     #[serde(default)]
-    shown: Vec<Shown>,
+    pub shown: Vec<Shown>,
     /// The people's pictures' names (`Level::people_pictures`) as the view drew `shown` with them: a guards' call
     /// later in the pass (the crime's, in the command keys) reads theirs over the citizens' (`+01AF9`) after it.
     /// The scene's; none, the level's.
     #[serde(default)]
-    shown_people: Option<Vec<String>>,
+    pub shown_people: Option<Vec<String>>,
     /// The renderer's lists of a pass a place was left in: world_loop's loop ended before `clear_pass_tables`, so the
     /// next place's first pass draws them too (before its own, by the records as they are then).
     #[serde(default)]
-    stale_shown: Vec<Shown>,
+    pub stale_shown: Vec<Shown>,
     /// The level as this pass's view drew it, when the stairs changed it after (in move_player): its record and
     /// its map, floor and second map (the presentation's). Serialized, so that a feed between the pass and its
     /// drawing (lockstep's, a correction's: the state given through its serialization) keeps it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    level_drawn: Option<Box<LevelDrawn>>,
+    pub level_drawn: Option<Box<LevelDrawn>>,
     /// The hit's shake.
-    shake: Shake,
+    pub shake: Shake,
     /// What the view's walks began with this pass (`view::Side`): the scene's, unmapped.
     #[serde(default)]
-    side_start: view::Side,
+    pub side_start: view::Side,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
-    picked: Actor,
+    pub picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
-    held_items: Vec<u8>,
+    pub held_items: Vec<u8>,
     /// `pilfered_cells` (DS:0F88, `clicks::PILFERED` words): the cells a lock was picked at and failed (`+28D9E`), none
     /// (FFFFh) as a level is entered.
     #[serde(default)]
-    pilfered: Vec<u16>,
+    pub pilfered: Vec<u16>,
     /// `woken_flat`, `drawn_flat_byte`: the map's byte under the flat the last creature woke from, and
     /// under the last flat the view's hook kept it for.
-    woken_flat: u8,
-    drawn_flat_byte: u8,
+    pub woken_flat: u8,
+    pub drawn_flat_byte: u8,
     /// `encounter_taunted` (DS:12AC): 0 as an encounter's creatures are made (`+1A314`), 1 after Jagar Tharn's taunt
     /// shown before them (`+1A339`), which draws their level up to the player's (`+1A3D7`). Its bytes are also a
     /// person's chain and leather cuirasses' counts (`+26ED6`, `people::armour_class`).
     #[serde(default)]
-    encounter_taunted: u16,
+    pub encounter_taunted: u16,
     /// `weather`: each of the 36 places' weather, rolled as a game starts (`+148F3`).
-    weather: Vec<u8>,
-    level: Level,
+    pub weather: Vec<u8>,
+    pub level: Level,
     /// Where the program is (`+0102E`, the game's main): its main menu, the character's creation, or the game
     /// (`+00C66`, world_loop's). The port's own, unmapped: a transplant into the world is in the game.
     #[serde(default)]
-    stage: Stage,
+    pub stage: Stage,
     /// `menu_return` (the stack's, SS:0C02): where the loop over places comes back to as the game ends (`game_over`):
     /// `FROM_MENU`, the main menu's own call, in a game loaded from it, `FROM_START` in one begun new.
     #[serde(default)]
-    menu_return: u16,
+    pub menu_return: u16,
     /// `place_frames` (the stack's, SS:0BFA, four words): the return addresses of the calls the place the game is in
     /// runs in (`Arena::place_caller`), or zeros and the one that tells, as the port calls it (`Arena::place_called`).
     #[serde(default)]
-    place_frames: Vec<u16>,
+    pub place_frames: Vec<u16>,
 }
 
 /// `menu_return` while the main menu runs (`+01091`'s call of it) and in a game loaded from it, which runs within it.
@@ -751,7 +751,7 @@ pub struct InterfaceFlags {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) enum Stage {
+pub enum Stage {
     /// The main menu (`+010C9`): its screen of buttons.
     MainMenu,
     /// A new game's character made (`+13DD8`).
@@ -768,7 +768,7 @@ pub(crate) enum Stage {
 /// A screen open over the world: the command keys opened it, and the original waits in it for a click
 /// (`wait_for_click`, ACD.EXE+16F91).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-enum Modal {
+pub enum Modal {
     /// None: the world's own pass.
     #[default]
     World,
@@ -816,57 +816,57 @@ enum Modal {
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
 /// view began (the scene's `seen`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Rest {
-    map: Option<Vec<u16>>,
-    floor: Option<Vec<u16>>,
+pub struct Rest {
+    pub map: Option<Vec<u16>>,
+    pub floor: Option<Vec<u16>>,
     /// The screen was opened by the view's pick (a service's): the pass goes on after it.
     #[serde(default)]
-    after_pick: bool,
+    pub after_pick: bool,
     /// The screen was a new level's, in the game's minute: the minute and the pass go on after it.
     #[serde(default)]
-    after_level_up: bool,
+    pub after_level_up: bool,
     /// The screen was the world map an exit wall opened (`+04563`): the pass goes on after the exit.
     #[serde(default)]
-    after_exit: bool,
+    pub after_exit: bool,
     /// The screen was a bar button's (`click_bar`, the mouse zones' last act): the pass goes on as after the exit, but
     /// the zones' pointer came before the screen, and nothing draws it again in the pass.
     #[serde(default)]
-    from_bar: bool,
+    pub from_bar: bool,
     /// Where `input_frame` stopped for it.
     #[serde(default)]
-    paused: Option<movement::Paused>,
+    pub paused: Option<movement::Paused>,
     /// The screen was a riddle's editor, in `+00550`: the command keys go on after the message.
     #[serde(default)]
-    after_message: bool,
+    pub after_message: bool,
     /// The step's further walks into the way out (`Walker::leaves_after`), each the world map again, where `collide` put
     /// the player after them, and the place they are of (a journey on a map leaves it).
     #[serde(default)]
-    leaves: Option<(u8, (u16, u16), (u8, u8))>,
+    pub leaves: Option<(u8, (u16, u16), (u8, u8))>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Sight {
-    distance: u16,
-    light_levels: Vec<u16>,
-    light_radius: u16,
+pub struct Sight {
+    pub distance: u16,
+    pub light_levels: Vec<u16>,
+    pub light_radius: u16,
     /// `camera_light`: the camera's light's x and y (DS:C3DE), `moved_position`'s at the pass's top (+0A2EF).
     #[serde(default)]
-    camera: [u16; 2],
+    pub camera: [u16; 2],
     /// `near_light_count`: the lights the view takes, the camera's first (DS:C3DC).
     #[serde(default)]
-    near_light_count: u16,
+    pub near_light_count: u16,
     /// `near_lights`: those after the camera's, x, y and radius: the level's near the camera at `+0E12E`.
     #[serde(default)]
-    near_lights: Vec<u16>,
+    pub near_lights: Vec<u16>,
     /// `light_block`: the camera's 512-unit block when they were taken (DS:C8ED).
     #[serde(default)]
-    light_block: u16,
+    pub light_block: u16,
     /// `light_reach`: how near a level's light is taken (DS:C396).
     #[serde(default)]
-    light_reach: u16,
-    dark: Vec<u8>,
+    pub light_reach: u16,
+    pub dark: Vec<u8>,
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
-    liquid: u8,
+    pub liquid: u8,
 }
 
 /// The liquid's animation in the EMS pages (DS:C8F2's contexts), which the floor's half draws as its background
@@ -989,158 +989,158 @@ impl Status {
 /// The game menu's settings (`detail`, `music_volume`, `sound_volume`): the view's detail, which command_keys
 /// makes the view's distance each pass, and the volumes.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Settings {
-    detail: u16,
-    music_volume: u8,
-    sound_volume: u8,
+pub struct Settings {
+    pub detail: u16,
+    pub music_volume: u8,
+    pub sound_volume: u8,
 }
 
 /// The liquids' animations' first EMS page (DS:C8F2; nothing writes it): negative, none.
 const WATER_PAGE: u32 = 0x482F2;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Flags {
+pub struct Flags {
     /// world_flags: 0x80 leaves the world loop.
-    world: u16,
+    pub world: u16,
     /// world_flags2: 0x400, one wait for the timer a pass instead of two.
-    world2: u16,
+    pub world2: u16,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Player {
-    position: Position,
+pub struct Player {
+    pub position: Position,
     /// 0..511: 0 south, 128 west, 256 north, 384 east.
-    angle: u16,
+    pub angle: u16,
     /// `player_record` (DS:01A4): the player as the creatures are; its race 7 the Argonians, its flags
     /// 0x40 no walking or turning.
-    record: Creature,
+    pub record: Creature,
     /// `player_flags`.
-    flags: u16,
+    pub flags: u16,
     /// `player_cell`: the player's cell as an offset in the map's segment.
-    cell: u16,
+    pub cell: u16,
     /// `week_bonus`: added to the chance to hit an NPC; cleared each week.
-    week_bonus: u16,
+    pub week_bonus: u16,
     /// `player_gold` (DS:05C2): the gold carried.
     #[serde(default)]
-    gold: u32,
+    pub gold: u32,
     /// `player_state`: 0x20, no fatigue.
-    state: u16,
+    pub state: u16,
     /// `player_keys`: the keys carried, C5h an empty slot.
-    keys: Vec<u8>,
+    pub keys: Vec<u8>,
 }
 
 /// 128 units a cell; x grows west, y south; z is the height (60 standing).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Position {
-    x: u16,
-    z: i16,
-    y: u16,
+pub struct Position {
+    pub x: u16,
+    pub z: i16,
+    pub y: u16,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Actor {
-    x: u16,
-    z: i16,
-    y: u16,
+pub struct Actor {
+    pub x: u16,
+    pub z: i16,
+    pub y: u16,
     /// +6: what letting it go lets go of too (`+0E0F5`), and where moving it moves too (`+0C2BF`).
-    linked: u16,
+    pub linked: u16,
     /// Its speed (from its record's attribute 4) and heading, 0..511.
-    speed: u16,
-    angle: u16,
+    pub speed: u16,
+    pub angle: u16,
     /// 0xC5: dead.
-    state: u8,
-    frame: u8,
-    look: u8,
+    pub state: u8,
+    pub frame: u8,
+    pub look: u8,
     /// 0x4000: not in use.
-    flags: u16,
+    pub flags: u16,
     /// Its pictures' first EMS page, Ãƒâ€” 2 (+11h; a creature's 34h: `+25DEF`).
-    picture: u8,
+    pub picture: u8,
     /// Its record's offset in the creature data.
-    data: u16,
+    pub data: u16,
     /// Moved aside on the screen (+14h), and its pictures' scale, Ãƒâ€” /256 (+16h, its kind's: `+25D1C`).
-    lateral: i16,
-    scale: u16,
+    pub lateral: i16,
+    pub scale: u16,
     /// Nonzero once its death's sound played.
-    death_sound: u16,
+    pub death_sound: u16,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Creature {
-    seed: u32,
-    race: u8,
-    class: u8,
-    level: u8,
+    pub seed: u32,
+    pub race: u8,
+    pub class: u8,
+    pub level: u8,
     /// A monster's bite: damage_low + a word % (damage_high - damage_low).
-    damage_low: u8,
-    damage_high: u8,
-    attributes: [u8; 8],
-    base_attributes: [u8; 8],
-    damage_bonus: i16,
-    defence: i16,
-    to_hit: i16,
+    pub damage_low: u8,
+    pub damage_high: u8,
+    pub attributes: [u8; 8],
+    pub base_attributes: [u8; 8],
+    pub damage_bonus: i16,
+    pub defence: i16,
+    pub to_hit: i16,
     /// +4Bh: the agility's (less 80h, as `defence`), which the sheet's armour ratings take (`+19059`).
     #[serde(default)]
-    pub(crate) armour_agility: i16,
-    fight_bonus: i16,
+    pub armour_agility: i16,
+    pub fight_bonus: i16,
     /// +53h: the endurance's bonus to health ((endurance - 74h) / 19h), which resting's recovery takes.
     #[serde(default)]
-    health_bonus: i16,
+    pub health_bonus: i16,
     /// What `record_derive` (+14F61) sets that the sheet shows (the port's own, unmapped): +3Bh twice the
     /// strength (Max Kilos), +43h the willpower's (80h less it: Magic Def), +4Fh the endurance's (as +53h: the
     /// sheet's Health), +55h the personality's (less 80h: Charisma).
     #[serde(default)]
-    pub(crate) carry_most: u16,
+    pub carry_most: u16,
     #[serde(default)]
-    pub(crate) magic_defence: i16,
+    pub magic_defence: i16,
     #[serde(default)]
-    pub(crate) health_shown: i16,
+    pub health_shown: i16,
     #[serde(default)]
-    pub(crate) charisma: i16,
+    pub charisma: i16,
     /// The rest of what `record_derive` sets, which nothing the port has reads but a save holds: +3Dh the most
     /// spell points again, +3Fh the intelligence less 80h, +45h the willpower less 80h shifted right (unsigned),
     /// +4Dh (10Ch less the speed) / 19h, +51h twice the endurance, +64h `magic_defence`'s low byte (element 4's
     /// chance, which `+26C29` sets after from its third table, and the attributes' screen to its percent), and +5Fh
     /// and +6Ah, sums of two attributes in a byte over 200h and 400h, 0 for every record.
     #[serde(default)]
-    pub(crate) magic_derived: u16,
+    pub magic_derived: u16,
     #[serde(default)]
-    pub(crate) intelligence_bonus: i16,
+    pub intelligence_bonus: i16,
     #[serde(default)]
-    pub(crate) willpower_half: u16,
+    pub willpower_half: u16,
     #[serde(default)]
-    pub(crate) speed_factor: i16,
+    pub speed_factor: i16,
     #[serde(default)]
-    pub(crate) endurance_double: u16,
+    pub endurance_double: u16,
     #[serde(default)]
-    pub(crate) willpower_endurance: u8,
+    pub willpower_endurance: u8,
     #[serde(default)]
-    pub(crate) magic_defence_low: u8,
+    pub magic_defence_low: u8,
     #[serde(default)]
-    pub(crate) strength_intelligence: u8,
-    hp: u16,
-    max_hp: u16,
-    stamina: u16,
+    pub strength_intelligence: u8,
+    pub hp: u16,
+    pub max_hp: u16,
+    pub stamina: u16,
     /// Below a percentage roll, poison and disease take.
-    resistance: u8,
+    pub resistance: u8,
     /// Spell points, and their most (the bar's third gauge, +290E7).
-    magic: u16,
-    max_magic: u16,
-    items: Vec<Item>,
+    pub magic: u16,
+    pub max_magic: u16,
+    pub items: Vec<Item>,
     /// +407h: the gold a body gives (`+24A78`).
     #[serde(default)]
-    gold: u16,
+    pub gold: u16,
     /// Its spells, for a monster that casts: how many, and their numbers (+367h).
-    spells: u8,
+    pub spells: u8,
     #[serde(default)]
-    spell_list: SpellList,
-    experience: u32,
+    pub spell_list: SpellList,
+    pub experience: u32,
     /// 0x40: no walking or turning (the player); 0x1000: a monster.
-    flags: u16,
+    pub flags: u16,
     /// The share of the walk the load takes, of 256.
-    encumbrance: u8,
-    flags2: u16,
+    pub encumbrance: u8,
+    pub flags2: u16,
     /// A shield spell's points, which take blows first.
-    shield: u16,
+    pub shield: u16,
 }
 
 /// A creature's spells' list (+367h, 160 bytes: a record made is all zeros).
@@ -1157,31 +1157,31 @@ impl Default for SpellList {
 /// An inventory slot: flags 0x40 in use, 0x80 equipped.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Item {
-    kind: u8,
+    pub kind: u8,
     /// +1: a potion's count less one.
     #[serde(default)]
-    count: u16,
+    pub count: u16,
     /// +3: a weapon's hands (not 1, two-handed: it takes off the shield, +18F91).
     #[serde(default)]
-    hands: u8,
-    low: u8,
-    high: u8,
-    condition: u16,
+    pub hands: u8,
+    pub low: u8,
+    pub high: u8,
+    pub condition: u16,
     /// +8: the condition's most; +0Ah: the price (what selling it is worth, `store_sell`).
     #[serde(default)]
-    max_condition: u16,
+    pub max_condition: u16,
     #[serde(default)]
-    price: u32,
-    flags: u8,
+    pub price: u32,
+    pub flags: u8,
     /// +0Fh: a magic item's effect (FFh none); +11h, the amount it changes; +12h, the attribute it changes (FFh
     /// none: with +11h C1h, `player_flags` | 1000h).
     #[serde(default)]
-    magic: u8,
-    material: u8,
+    pub magic: u8,
+    pub material: u8,
     #[serde(default)]
-    magic_amount: u8,
+    pub magic_amount: u8,
     #[serde(default)]
-    magic_attribute: u8,
+    pub magic_attribute: u8,
 }
 
 impl Item {
@@ -1229,21 +1229,21 @@ const INTRO_SONG: u16 = 0x4D7A;
 
 /// The music's choice (ACD.EXE+22E35) and the song playing (+239F6).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Music {
+pub struct Music {
     /// The level it was chosen for, and the track ('1' to '5').
-    level: u8,
-    track: u8,
+    pub level: u8,
+    pub track: u8,
     /// Nonzero: a new level keeps the track.
-    fixed: u8,
+    pub fixed: u8,
     /// The song +239F6 started last: its name's offset in DS (`song_playing`, DS:0D56).
     #[serde(default)]
-    playing: u16,
+    pub playing: u16,
     /// Nonzero: +239F6 starts no other song (`song_hold`, DS:430E).
     #[serde(default)]
-    hold: u8,
+    pub hold: u8,
     /// Nonzero: a cinematic (`+1ED9D`) neither stops nor starts a song (`cinematic_song_kept`, DS:803C).
     #[serde(default)]
-    cinematic_kept: u8,
+    pub cinematic_kept: u8,
 }
 
 /// `song_playing` (DS:0D56) and `song_hold` (DS:430E).
@@ -1269,172 +1269,172 @@ pub struct Counts {
 
 /// A level as a view drew it: its record, its map, floor and second map.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct LevelDrawn {
-    level: Level,
-    map: Option<Vec<u16>>,
-    floor: Option<Vec<u16>>,
-    map2: Option<Vec<u16>>,
+pub struct LevelDrawn {
+    pub level: Level,
+    pub map: Option<Vec<u16>>,
+    pub floor: Option<Vec<u16>>,
+    pub map2: Option<Vec<u16>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Level {
-    header: Vec<u8>,
-    file_name: Vec<u8>,
+pub struct Level {
+    pub header: Vec<u8>,
+    pub file_name: Vec<u8>,
     /// DS:C37F: the MIF enter_level was given (a town's `#`, which level_load doesn't load), 13 bytes.
     #[serde(default)]
-    mif: Vec<u8>,
+    pub mif: Vec<u8>,
     /// DS:E39E: a level changed by an exit wall (no exit wall works again while it is set).
     #[serde(default)]
-    changed: u8,
+    pub changed: u8,
     /// DS:E8C2: the map offset of the last door cell `cell_shape` met building a collision grid (`+0FC48`): the door
     /// a creature walking into a shut door's stamp opens (`+0F6F6`).
     #[serde(default)]
-    door_met: u16,
+    pub door_met: u16,
     /// `inf_name` (DS:C2B5, 13 bytes): the INF read_inf read last, its name through its NUL over an older one's.
     #[serde(default)]
-    inf: Vec<u8>,
+    pub inf: Vec<u8>,
     /// `door_sounds`: the sound a door plays as it opens, by its kind (its cell's low byte >> 6); as it shuts
     /// (`door_shut_sounds`) and as it goes its way out of reach (`door_moving_sounds`).
     #[serde(default)]
-    door_sounds: Vec<u8>,
+    pub door_sounds: Vec<u8>,
     #[serde(default)]
-    door_shut_sounds: Vec<u8>,
+    pub door_shut_sounds: Vec<u8>,
     #[serde(default)]
-    door_moving_sounds: Vec<u8>,
+    pub door_moving_sounds: Vec<u8>,
     /// `flat_base`: the level's flats start at this record of `flats`.
-    flat_base: u16,
+    pub flat_base: u16,
     /// `flat_frames` (DS:CA97, 158): each flat's frames by its number, as `+0BED8` read them for the flats it loaded.
     #[serde(default)]
-    flat_frames: FlatFrames,
+    pub flat_frames: FlatFrames,
     /// The port's own: the flats of `flat_frames` whose file isn't there (a creature's), where the original keeps what
     /// the heap held (`flat_file_frames`) and the port 0; `mapping.toml` leaves them out of the comparison.
     #[serde(default)]
-    flats_without_file: std::collections::BTreeSet<u8>,
+    pub flats_without_file: std::collections::BTreeSet<u8>,
     /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
-    flats: Vec<u8>,
+    pub flats: Vec<u8>,
     /// `gone_state`: an actor whose state is this plus `flat_base` is gone.
-    gone_state: u8,
+    pub gone_state: u8,
     /// `peaceful`: nonzero, no fatigue and no creatures acting.
-    peaceful: u8,
+    pub peaceful: u8,
     /// `location_kind`: 2 in the start dungeon.
-    location_kind: u8,
+    pub location_kind: u8,
     /// `level_number`: the dungeon's level.
-    number: u8,
+    pub number: u8,
     /// `floor_limit`: floor cells from this on are water or lava.
-    floor_limit: u16,
+    pub floor_limit: u16,
     /// `ambient_sound`: 0 and up, the level has one.
-    ambient_sound: i8,
+    pub ambient_sound: i8,
     /// `corpses_vanish`: nonzero, dead monsters are taken out.
-    corpses_vanish: u8,
+    pub corpses_vanish: u8,
     /// `kind_scale` (DS:0DBE) and `kind_colours` (DS:0F74): the pictures' scale and the light tables' colours of
     /// the creatures last made (`+1A62E`; 0 for people), which their placing reads at once; a save holds them.
     #[serde(default)]
-    kind_scale: u16,
+    pub kind_scale: u16,
     #[serde(default)]
-    kind_colours: [u8; 2],
+    pub kind_colours: [u8; 2],
     /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
-    view_rect: Vec<u16>,
+    pub view_rect: Vec<u16>,
     /// Walls that change the level, and walls that act when faced.
-    exit_walls: Vec<u8>,
-    special_walls: Vec<u8>,
+    pub exit_walls: Vec<u8>,
+    pub special_walls: Vec<u8>,
     /// `inf_sound_numbers` (DS:C867, 64): the INF's `@SOUND` lines by their numbers, each its place among them (`+0EDF1`).
     #[serde(default)]
-    pub(crate) sound_numbers: Vec<u8>,
+    pub sound_numbers: Vec<u8>,
     /// `level_flat_kinds`: flat numbers with a role (1: an item on a cell with a text, 2: `gone_state`).
-    flat_kinds: Vec<u8>,
+    pub flat_kinds: Vec<u8>,
     /// `level_creature_flats`: the creature flats; a flat's index + 1 is the creature it wakes as.
-    creature_flats: Vec<u8>,
+    pub creature_flats: Vec<u8>,
     /// `level_texts`: `text_count` of a cell (x, y; FFFFh taken) and its text in the level's INF.
-    texts: Vec<u16>,
-    text_count: u8,
+    pub texts: Vec<u16>,
+    pub text_count: u8,
     /// `level_locks`: 3 bytes a lock, a door's cell (x, y; FFFFh once opened) and the key it takes, for
     /// `lock_count` of them.
-    locks: Vec<u8>,
-    lock_count: u8,
+    pub locks: Vec<u8>,
+    pub lock_count: u8,
     /// `keeper_flat` (DS:C943, the INF's flat kind 15): a building's keeper (`+1F62F`), the wilderness's tents.
     #[serde(default)]
-    keeper_flat: u8,
+    pub keeper_flat: u8,
     /// `town_flat_kinds` (DS:C944): the INF's flat kinds 16 to 31; a town means to clear its flats of kinds 17 to 20
     /// and 29 in the snow (`+11EE9`, quirk `snow_flats_read_past_the_map`).
     #[serde(default)]
-    town_flat_kinds: Vec<u8>,
+    pub town_flat_kinds: Vec<u8>,
     /// `level_targets` (DS:C6E5): 64 cells (x, y) a MIF's TARG gives, `target_count` (DS:C765) of them.
     #[serde(default)]
-    targets: Vec<u16>,
+    pub targets: Vec<u16>,
     #[serde(default)]
-    target_count: u8,
+    pub target_count: u8,
     /// `locks_held`: nonzero, a door with a lock stays shut.
-    locks_held: u8,
+    pub locks_held: u8,
     /// `texts_offset`: where the level's texts start in their EMS page.
-    texts_offset: u16,
+    pub texts_offset: u16,
     /// The planes' tables (the presentation's, unmapped).
     #[serde(default)]
-    tables: Tables,
+    pub tables: Tables,
     /// `top_texture` (DS:CD06): the INF's `*TOP` number (+0F021), the texture of a chasm's cap seen from under the
     /// floor (+0D17F) and of a wall's top seen from above (+0CBEC).
     #[serde(default)]
-    top_texture: u16,
+    pub top_texture: u16,
     /// `level_text_place` (DS:7C60): where the last text `+006BE` placed starts in the texts' EMS page.
     #[serde(default)]
-    text_place: u16,
+    pub text_place: u16,
     /// `cell_text_entry` (DS:3D44): the entry of `level_texts` `+00628` was left at (DS:C766 + 4 an entry).
     #[serde(default)]
-    text_entry: u16,
+    pub text_entry: u16,
     /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
     /// of (+0E12E).
-    light_count: u16,
+    pub light_count: u16,
     /// `level_lights`: x, y and radius each: the MIF's LITE, or from the map (+0081A).
     #[serde(default)]
-    lights: Vec<u16>,
+    pub lights: Vec<u16>,
     /// `wall_height`: the walls' height (their top at its negative).
-    wall_height: u16,
+    pub wall_height: u16,
     /// Raised platforms' heights (`box_heights`), and their caps' and sides' textures (`box_caps`,
     /// `box_sides`), as the INF loader sets them.
-    box_heights: Vec<u16>,
-    box_caps: Vec<u8>,
-    box_sides: Vec<u8>,
+    pub box_heights: Vec<u16>,
+    pub box_caps: Vec<u8>,
+    pub box_sides: Vec<u8>,
     /// The chasms' walls' textures (`chasm_walls`: the INF's `*DRYCHASM`, `*WETCHASM`, `*LAVACHASM`).
-    chasm_walls: Vec<u8>,
+    pub chasm_walls: Vec<u8>,
     /// `noon_light`: nonzero, the light noon's whatever the hour and no ceiling drawn (the INF's `*CEILING`).
-    noon_light: u8,
+    pub noon_light: u8,
     /// `ceiling_texture`: the ceiling's texture's segment in the page frame, set at the start (`+21F34`: the frame's
     /// first) and by an INF's `*CEILING` alone (quirk `ceiling_texture_kept_past_its_level`).
-    ceiling_texture: u16,
+    pub ceiling_texture: u16,
     /// The people's pictures' names (`+26C83`, DS:1044's) `+01AF9` read into the pages from 34h, over the citizens'
     /// men's: the presentation's, unmapped (a transplant after them has the citizens'). None, the citizens'
     /// (`+017F9`) or a monster's (`+01A5C`).
     #[serde(default)]
-    people_pictures: Vec<String>,
+    pub people_pictures: Vec<String>,
     /// Whether `people_pictures` is the port's own: set or cleared by the port since a transplant.
     #[serde(default)]
-    people_own: bool,
+    pub people_own: bool,
     /// The monsters' kind whose pictures the pages hold: the race `+1A452` named and `+25CA0` loaded for (with no
     /// enemies in use, the first made, `wake::made`; at a game load the first not gone, `creature_class`), which
     /// every monster's actor draws from (its +11h, `+0C1A7`) whatever its record's race says now: the
     /// presentation's, unmapped. None after a transplant, until a pass with a monster in use takes the first's.
     #[serde(default)]
-    creature_kind: Option<u8>,
+    pub creature_kind: Option<u8>,
     /// Whether the citizens' pictures were read (`+017F9`) over a monster's awake (quirk
     /// `load_citizens_over_guards`: a game loaded): the pages' (the presentation's, unmapped), until a monster's are
     /// read again. None known after a transplant.
     #[serde(default)]
-    citizens_over: bool,
+    pub citizens_over: bool,
     /// The riddle `+0073A` parsed last (`riddle_text` to `riddle_wrong_lock`, DS:7C5E to DS:7C6A).
     #[serde(default)]
-    riddle: texts::Riddle,
+    pub riddle: texts::Riddle,
     /// The texts' bytes `+0073A` made 0 (offsets in them, each before a riddle's `` ` ``), until the texts are read
     /// again; none known after a transplant (`texts::level_zeros`).
     #[serde(default)]
-    text_zeros: Option<Vec<u16>>,
+    pub text_zeros: Option<Vec<u16>>,
     /// DS:1044 as a transplant found it (`[[carry]]` `level.people_carried`): the names `+26C83` left there for
     /// `+01AF9`, unless something has written the shared buffer since.
     #[serde(default)]
-    people_carried: Vec<u8>,
+    pub people_carried: Vec<u8>,
     /// `level_map_segment`: the segment DOS gave the level's map (`[[carry]]`), as each allocation of it sets it
     /// (`Arena::map_block`). Quirk `person_portrait_roll_in_map` writes where DS:91EE of the creatures' segment falls
     /// in it.
     #[serde(default)]
-    map_segment: u16,
+    pub map_segment: u16,
 }
 
 impl Arena {
@@ -2101,7 +2101,7 @@ fn gate_sources(sync: &str) -> &'static [String] {
     }
     SYNCS
         .get_or_init(|| {
-            let ticks: Ticks = toml::from_str(include_str!("../knowledge/ticks.toml"))
+            let ticks: Ticks = toml::from_str(include_str!("../../knowledge/ticks.toml"))
                 .unwrap_or_else(|e| panic!("knowledge/ticks.toml: {e}"));
             ticks
                 .sync
@@ -4093,10 +4093,10 @@ impl Arena {
 /// shift this pass (`view_shift`), and `options` (bits 1 and 2: F3's mode for a hit).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Shake {
-    table: u16,
-    step: u16,
-    shift: i16,
-    options: u8,
+    pub table: u16,
+    pub step: u16,
+    pub shift: i16,
+    pub options: u8,
 }
 
 impl Shake {
@@ -4144,31 +4144,31 @@ impl Shake {
 /// A record the renderer's lists hold, as the view draws it: its cell, the record, and an enemy's race (its
 /// pictures').
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Shown {
-    cell: (u16, u16),
-    record: Actor,
-    race: u8,
+pub struct Shown {
+    pub cell: (u16, u16),
+    pub record: Actor,
+    pub race: u8,
     /// Whose record it is: an actor's or its hit effect's, by the actor's index; or a missile's by its place.
-    effect: bool,
+    pub effect: bool,
     #[serde(default)]
-    missile: bool,
-    index: usize,
+    pub missile: bool,
+    pub index: usize,
     /// A person's attack's layer (`+01CB0`): which (1 its attack's, 2 its weapon's), its side and its place in
     /// DS:627C's list.
     #[serde(default)]
-    layer: Option<(u8, u8, u8)>,
+    pub layer: Option<(u8, u8, u8)>,
 }
 
 /// Cells a pass changed after its view drew them: (index, the value the view saw).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Seen {
-    map: Vec<(u16, u16)>,
-    floor: Vec<(u16, u16)>,
+pub struct Seen {
+    pub map: Vec<(u16, u16)>,
+    pub floor: Vec<(u16, u16)>,
     /// MAP2's, which the wilderness's chunks read at input_frame's end change (`+21B70`).
     #[serde(default)]
-    map2: Vec<(u16, u16)>,
+    pub map2: Vec<(u16, u16)>,
     /// `moving_lights` as the view drew with them.
-    moving_lights: Vec<u16>,
+    pub moving_lights: Vec<u16>,
 }
 
 impl Arena {
@@ -4226,174 +4226,174 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 /// What there is to draw (M6, Rrecreate D107): the level's cells as the pass's view saw them, the view's
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
 #[derive(Clone)]
-struct Scene<'a> {
+pub struct Scene<'a> {
     /// The light the view was drawn with.
-    view_light: Option<(u16, Vec<u16>)>,
+    pub view_light: Option<(u16, Vec<u16>)>,
     /// The dark colours the view was drawn with.
-    view_dark: Option<&'a [u8]>,
+    pub view_dark: Option<&'a [u8]>,
     /// The near lights as the view drew.
-    view_near_lights: Option<(u16, Vec<u16>)>,
+    pub view_near_lights: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
-    view_fog: Option<(bool, u8)>,
+    pub view_fog: Option<(bool, u8)>,
     /// The pass's records before the view's floor half and before its walls (`Arena::view_drawn`).
-    view_drawn: Option<(usize, usize)>,
+    pub view_drawn: Option<(usize, usize)>,
     /// With a noon light, the colour `+0A33E`'s sky task fills the rows above the horizon with.
-    view_noon: Option<u8>,
+    pub view_noon: Option<u8>,
     /// With a noon light, the sight its floor's half is drawn with and whether the pass put the fog on
     /// (`Arena::noon_before`).
-    noon_before: Option<(&'a Sight, bool)>,
+    pub noon_before: Option<(&'a Sight, bool)>,
     /// On a noon-light level's first pass, what its walls and flats are drawn with: the fog `+0A33E`'s task put on
     /// after the floor's half (`+23576`: FOG.LGT's tables, its dark colours, the light the view's walks left).
-    walls_lit: Option<(&'a Sight, Option<(u16, Vec<u16>)>)>,
+    pub walls_lit: Option<(&'a Sight, Option<(u16, Vec<u16>)>)>,
     /// The horizon's pictures.
-    horizon: &'a outdoors::Horizon,
+    pub horizon: &'a outdoors::Horizon,
     /// `world_flags` as the view was drawn.
-    view_world: Option<u16>,
+    pub view_world: Option<u16>,
     /// The liquid seen as the pass began.
-    view_liquid: Option<u8>,
+    pub view_liquid: Option<u8>,
     /// The liquid's animation in the pages as the view drew.
-    liquid_pages: LiquidPages,
+    pub liquid_pages: LiquidPages,
     /// And as the pass left them.
-    liquid_pages_left: LiquidPages,
+    pub liquid_pages_left: LiquidPages,
     /// The view's place as the world's pass began.
-    view_camera: Option<view::Camera>,
+    pub view_camera: Option<view::Camera>,
     /// `world_frame_count` as the view was drawn (an animated flat's frame by its low byte, the volcano's whole).
-    view_frames: u16,
+    pub view_frames: u16,
     /// The effect's text this pass drew (+05011).
-    effect: Option<Vec<u8>>,
+    pub effect: Option<Vec<u8>>,
     /// The hit's cross hatch this pass drew (`+04C03`).
-    hatched: bool,
+    pub hatched: bool,
     /// The rest's text this pass drew (+15F99).
-    rest: Option<Vec<u8>>,
+    pub rest: Option<Vec<u8>>,
     /// The fog layer this pass drew (`+05104`), by what it read.
-    fog_layer: Option<fog::Layer>,
+    pub fog_layer: Option<fog::Layer>,
     /// The status's text this pass showed in its box (`key_s_action`), and whether it showed while waited on.
-    status_box: Option<Vec<u8>>,
-    status_held: bool,
+    pub status_box: Option<Vec<u8>>,
+    pub status_held: bool,
     /// The planes' tables' height, angle and walls' height the view is drawn from.
-    tables: Option<(i16, u16, u16)>,
+    pub tables: Option<(i16, u16, u16)>,
     /// And the view's bottom less the bob they were built at (`Tables::built_rows`).
-    tables_rows: Option<i16>,
+    pub tables_rows: Option<i16>,
     /// The builds since the view was drawn before (`Tables::drawn_builds`).
-    table_builds: &'a [planes::Build],
+    pub table_builds: &'a [planes::Build],
     /// And the blocks allocated among them (`Tables::drawn_allocated`).
-    table_allocated: Option<&'a (usize, Vec<u8>, Vec<u8>)>,
-    map: std::borrow::Cow<'a, [u16]>,
+    pub table_allocated: Option<&'a (usize, Vec<u8>, Vec<u8>)>,
+    pub map: std::borrow::Cow<'a, [u16]>,
     /// MAP2, a town's second layer.
-    map2: std::borrow::Cow<'a, [u16]>,
-    floor: std::borrow::Cow<'a, [u16]>,
-    level: &'a Level,
+    pub map2: std::borrow::Cow<'a, [u16]>,
+    pub floor: std::borrow::Cow<'a, [u16]>,
+    pub level: &'a Level,
     /// The town's climate's row and its weather: the people's pictures (`+017F9`).
-    people: (u16, u8),
+    pub people: (u16, u8),
     /// `location_province` (DS:0A46): the citizens' skin (`+29439`).
-    province: u8,
-    sight: &'a Sight,
-    flags: &'a Flags,
-    camera: view::Camera,
+    pub province: u8,
+    pub sight: &'a Sight,
+    pub flags: &'a Flags,
+    pub camera: view::Camera,
     /// `player_angle` and `player_state` after the pass (the compass's).
-    angle: u16,
-    state: u16,
+    pub angle: u16,
+    pub state: u16,
     /// The pointer the pass drew (`pointer`).
-    pointer: &'a [u16],
+    pub pointer: &'a [u16],
     /// The game menu, when the pass showed it, and the settings it shows.
-    menu_shown: bool,
+    pub menu_shown: bool,
     /// The pass went on after a screen the view's pick opened closed: no compass after it.
-    after_pick: bool,
+    pub after_pick: bool,
     /// The pass went on after the world map a quest dungeon's way out opened closed: its weapon after the screen.
-    after_exit: bool,
+    pub after_exit: bool,
     /// The screen that closed was a bar button's: the zones' pointer, drawn before it, isn't drawn again.
-    after_bar: bool,
-    settings: &'a Settings,
+    pub after_bar: bool,
+    pub settings: &'a Settings,
     /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
-    modal: Modal,
-    began: Modal,
+    pub modal: Modal,
+    pub began: Modal,
     /// The program's stage.
-    stage: Stage,
+    pub stage: Stage,
     /// What the save screen drew in the pass, in order.
-    drawn: &'a [drawn::Drawn],
+    pub drawn: &'a [drawn::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
-    gauges: [u16; 6],
+    pub gauges: [u16; 6],
     /// Whether the pass drew them (`input_frame` ran).
-    gauges_drawn: bool,
+    pub gauges_drawn: bool,
     /// The place spell's clicks left as the pass showed them.
-    place_clicks: [u16; 2],
+    pub place_clicks: [u16; 2],
     /// The snow's flakes as the pass drew them.
-    flakes: &'a [(u16, u16, bool)],
+    pub flakes: &'a [(u16, u16, bool)],
     /// The rain's drops as the pass drew them.
-    raindrops: &'a [(u16, u16)],
+    pub raindrops: &'a [(u16, u16)],
     /// The keys carried as the pass drew them.
-    keys: &'a [u8],
+    pub keys: &'a [u8],
     /// The companions' faces (DS:0FD5's eight slots, FFh none), which `+297E0` draws each pass.
-    faces: [u8; 8],
+    pub faces: [u8; 8],
     /// The records the renderer's lists held, and the people's pictures' names as the view drew them.
-    shown: &'a [Shown],
-    shown_people: &'a [String],
+    pub shown: &'a [Shown],
+    pub shown_people: &'a [String],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
-    bar: (u8, u16, u16),
+    pub bar: (u8, u16, u16),
     /// The mouse as the zones put the pointer at it on the bar (`Mouse::bar_at`).
-    bar_at: (u16, u16),
+    pub bar_at: (u16, u16),
     /// Where the game menu's poll drew the pointer, when it did.
-    menu_pointer: Option<(u16, u16)>,
+    pub menu_pointer: Option<(u16, u16)>,
     /// The weapon's picture the pass drew: its kind and frame.
-    weapon: Option<(u8, u16)>,
+    pub weapon: Option<(u8, u16)>,
     /// A rest's vision, played live, begun in the pass: it comes before the weapon and the view's copy.
-    for_vision: bool,
+    pub for_vision: bool,
     /// The weapon's page holds the boat's prow.
-    prow: bool,
+    pub prow: bool,
     /// A spell's hands this pass drew: its file and frame.
-    hand: Option<(String, u8)>,
+    pub hand: Option<(String, u8)>,
     /// `moving_lights`, as the view's lights.
-    moving_lights: &'a [u16],
+    pub moving_lights: &'a [u16],
     /// `moving_walls`, as the view lights them.
-    moving_walls: &'a [u16],
+    pub moving_walls: &'a [u16],
     /// The view's shift as it is copied to the screen (`view_shift`).
-    view_shift: i16,
+    pub view_shift: i16,
     /// `time_of_day` as the view was drawn (`view_time`): the sky's objects; the sky's dither when none was read since
     /// a transplant.
-    time_of_day: u16,
+    pub time_of_day: u16,
     /// DS:3C89 as the view was drawn: the sky's dither's file read last.
-    sky_dither: u16,
+    pub sky_dither: u16,
     /// `place_weather`, `place_latitude` and `day_cycle`: the sky's objects (`sky::Now`).
-    sky_state: (u8, u16, u16),
+    pub sky_state: (u8, u16, u16),
     /// The sky's colours' file read last (its name's DS offset: 0 or FFFFh none) and its step (DS:3C8B): DS:43C0's
     /// block, which a star's test reads.
-    sky_file: (u16, u16),
+    pub sky_file: (u16, u16),
     /// The light tables are fog.lgt's: as the flags say (DS:0F81 or the INF's noon light | 80h, `+23576`) at a
     /// transplant from a start folder without the buffer; else the presentation's, by the reads (`Drawn::LightTables`).
-    fog_tables: bool,
+    pub fog_tables: bool,
     /// The presentation's: the light tables are fog.lgt's as the view's floor half began, and as its walls did.
-    floor_fog: bool,
-    walls_fog: bool,
+    pub floor_fog: bool,
+    pub walls_fog: bool,
     /// What the view's walks began with (the last pass's last side).
-    side_start: view::Side,
+    pub side_start: view::Side,
     /// The cell's message, when the pass showed it.
-    message: Option<&'a Message>,
+    pub message: Option<&'a Message>,
     /// The status line's text, when the pass drew it.
-    status: Option<u16>,
+    pub status: Option<u16>,
     /// A status text not in the data segment: its offset, its bytes.
-    status_own: (u16, Vec<u8>),
+    pub status_own: (u16, Vec<u8>),
     /// The sounds the pass started, a cinematic's narration's first.
-    sounds: &'a [sound::Started],
-    narrated: &'a [sound::Started],
+    pub sounds: &'a [sound::Started],
+    pub narrated: &'a [sound::Started],
     /// A cinematic the pass played, its frames; the new game's story it showed, and whether a show plays on live
     /// after the pass (its steps at ticks of their own).
-    cinematic: Option<&'a cinematic::Cinematic>,
+    pub cinematic: Option<&'a cinematic::Cinematic>,
     /// The one before it in the pass (`Arena::cinematic_first`).
-    cinematic_first: Option<&'a cinematic::Cinematic>,
-    story: Option<&'a story::Story>,
-    pass_shows: &'a [story::PassShow],
-    live_show: bool,
+    pub cinematic_first: Option<&'a cinematic::Cinematic>,
+    pub story: Option<&'a story::Story>,
+    pub pass_shows: &'a [story::PassShow],
+    pub live_show: bool,
     /// Played live, the pass began a cinematic shown in its order (the Imperial palace's), its frames at its own wait's ticks.
-    live_in_order: bool,
+    pub live_in_order: bool,
     /// The start-up's digital driver played its checks.
-    digital_checked: bool,
+    pub digital_checked: bool,
     /// The start-up's music driver was detected (`+2FBAF`), which probes the mixer.
-    music_detected: bool,
+    pub music_detected: bool,
     /// A digital driver loaded (`+2FD54`: DS:8F62's memory, which `+23CEA` tests).
-    digital: bool,
+    pub digital: bool,
 
     /// The music driver's OPL writes in the pass.
-    opl: &'a [(u16, u8)],
+    pub opl: &'a [(u16, u8)],
 }
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
@@ -4404,7 +4404,7 @@ pub(crate) const STATUS_FORMATTED: u16 = 0x7979;
 /// it (an automap note copies them, `+23FB3`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(transparent)]
-pub(crate) struct Formatted(pub Vec<u8>);
+pub struct Formatted(pub Vec<u8>);
 
 impl Default for Formatted {
     fn default() -> Self {
@@ -4744,7 +4744,7 @@ fn link_same(shown: &[Shown], listed: &mut [view::Listed]) {
 /// `flat_frames`: 158 bytes, 0 until a flat's load writes one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(transparent)]
-pub(crate) struct FlatFrames(pub Vec<u8>);
+pub struct FlatFrames(pub Vec<u8>);
 
 impl Level {
     /// A flat's file loaded (`+0BF7D`): its frames into `flat_frames` at `at`. False past them.
@@ -5127,161 +5127,161 @@ const CINEMATIC_CLIP_BOTTOM: usize = 0xA7;
 /// A cinematic as the presentation plays it: its FLC's player, the DAC's colours while it shows, the draw buffer its
 /// frames are copied over and whether that is the screen (the narration there, `+2F75A`).
 #[derive(Clone)]
-struct Playing {
-    player: flc_player::Player,
-    dac: Vec<u8>,
-    canvas: Vec<u8>,
-    narrated: bool,
+pub struct Playing {
+    pub player: flc_player::Player,
+    pub dac: Vec<u8>,
+    pub canvas: Vec<u8>,
+    pub narrated: bool,
 }
 
 /// The screen (M6): the original's at the transplant, then the 3D view as the comparison names its parts
 /// (`notes/view.md`), drawn into the off-screen buffer (DS:A900's segment) and its rectangle copied out.
 #[derive(Clone, Default)]
-struct Screen {
+pub struct Screen {
     /// The off-screen buffer: the whole screen.
-    buffer: Vec<u8>,
+    pub buffer: Vec<u8>,
     /// A cinematic as Arena's player plays it.
-    cinematic: Option<Playing>,
+    pub cinematic: Option<Playing>,
     /// The story's FLC, across live ticks.
-    story: Option<flc_player::Player>,
+    pub story: Option<flc_player::Player>,
     /// The pictures the pass showed before its screen (Rrecreate D180, D205), as its drawing made them: a cinematic's,
     /// a show's, a fade's steps and a dissolve's.
-    pending: Vec<rrc_runtime::present::Shown>,
+    pub pending: Vec<rrc_runtime::present::Shown>,
     /// Where a pass played live stopped in its middle (`Drawn::Stops`): the screen there, and how many of `pending` were
     /// shown by then.
-    stopped: Option<(rrc_runtime::present::Frame, usize)>,
+    pub stopped: Option<(rrc_runtime::present::Frame, usize)>,
     /// The dissolve's generator (DS:4B8E, `+169A5`): the program's initial value until it is given or first used.
-    dissolve_seed: Option<u16>,
+    pub dissolve_seed: Option<u16>,
     /// A dissolve was the last drawn: the buffer copied after it ends it.
-    dissolved: bool,
+    pub dissolved: bool,
     /// The colour texts are drawn in (DS:9288), as the last text drawn set it: world_loop's 70h (`+0DF13`) and the
     /// gauges' (`+29116`) each pass, a text box's, the status line's second draw (9Fh); given at a transplant (none,
     /// 9Fh). The other texts' colours aren't followed.
-    text_colour: Option<u8>,
+    pub text_colour: Option<u8>,
     /// The box tiles current (DS:B038): as the last box drawn or `Drawn::Tiles` made them, given at a transplant by
     /// the set whose word holds its segment (none: a set the port doesn't know).
-    box_tiles: Option<interface::Tiles>,
+    pub box_tiles: Option<interface::Tiles>,
     /// The tiles of the pass's boxes drawn in those current (`CURRENT_TILES`), in order (`tiles_followed`).
-    current_tiles: std::collections::VecDeque<interface::Tiles>,
+    pub current_tiles: std::collections::VecDeque<interface::Tiles>,
     /// The level's textures, and the MIF they are for.
-    textures: Option<(Vec<u8>, textures::Textures)>,
+    pub textures: Option<(Vec<u8>, textures::Textures)>,
     /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): as the light tables'
     /// buffer holds after the pass's reads.
-    walls_textures: Option<(Vec<u8>, textures::Textures)>,
+    pub walls_textures: Option<(Vec<u8>, textures::Textures)>,
     /// Whether the light tables' buffer holds fog.lgt (`Drawn::LightTables`), so the block and the pages made from
     /// it: as the last pass left it, given at a transplant (`light_tables`); none, taken from the scene's flags.
-    light_fog: Option<bool>,
+    pub light_fog: Option<bool>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
-    camera: Option<view::Camera>,
-    liquid: u8,
+    pub camera: Option<view::Camera>,
+    pub liquid: u8,
     /// The liquids' animations (water, lava), read when first shown, and the frame under the floor
     /// (`water_frame`, 0 to 4).
-    animations: [Option<Vec<u8>>; 2],
-    water_frame: u8,
+    pub animations: [Option<Vec<u8>>; 2],
+    pub water_frame: u8,
     /// The liquid's pages as the original held them at a transplant (`liquid_pages`, with `liquid_context` 4), and
     /// the scene's pages then (`liquid_file`, the step not known): the frames come from them while the scene's pages
     /// stay as they were (their recolouring by a light step outdoors isn't to be known at a transplant).
-    liquid_given: Option<(LiquidPages, Vec<u8>)>,
+    pub liquid_given: Option<(LiquidPages, Vec<u8>)>,
     /// The sky's rows outdoors (`+22C81`: dither.img before noon, dither2.img after; 100 rows of 8 bytes), read when
     /// first shown; and the one DS:CD04's segment holds (the last DS:3C89 named).
-    dithers: [Option<Vec<u8>>; 2],
-    dither_held: Option<usize>,
+    pub dithers: [Option<Vec<u8>>; 2],
+    pub dither_held: Option<usize>,
     /// The near face's first placed column's depth (DS:BAAA), which a face with none placed reuses.
-    near_depth: i16,
-    compass: Option<interface::Compass>,
-    keys: Option<interface::KeyPictures>,
-    menu: Option<interface::Menu>,
-    slot_list: Option<interface::SlotList>,
-    text_box: Option<interface::TextBox>,
+    pub near_depth: i16,
+    pub compass: Option<interface::Compass>,
+    pub keys: Option<interface::KeyPictures>,
+    pub menu: Option<interface::Menu>,
+    pub slot_list: Option<interface::SlotList>,
+    pub text_box: Option<interface::TextBox>,
     /// The text editor's box, while it edits, and its text and cursor as last drawn.
-    edit_box: Option<interface::EditBox>,
-    edited: (Vec<u8>, u16),
+    pub edit_box: Option<interface::EditBox>,
+    pub edited: (Vec<u8>, u16),
     /// `text_blink` (DS:A84C): the editor's polls, its cursor blinking each 8th; the view's last sprite's
     /// height sets it.
-    text_blink: u16,
+    pub text_blink: u16,
     /// The pointer drawn on the screen itself, over the bar.
-    screen_pointer: interface::ScreenPointer,
+    pub screen_pointer: interface::ScreenPointer,
     /// The text boxes by their tile sets, and the boxes a choice box drew with what was under them.
-    text_boxes: std::collections::BTreeMap<u32, interface::TextBox>,
-    kept: Vec<choice::Kept>,
+    pub text_boxes: std::collections::BTreeMap<u32, interface::TextBox>,
+    pub kept: Vec<choice::Kept>,
     /// The fonts by their names' places; the buffer a list box kept whole, and its list's and bar's regions.
-    fonts: std::collections::BTreeMap<u32, interface::Font>,
-    whole: Vec<u8>,
+    pub fonts: std::collections::BTreeMap<u32, interface::Font>,
+    pub whole: Vec<u8>,
     /// The screen and the palette a screen kept (`Drawn::KeepScreen`), and the palette the level kept as it was
     /// written away (`Drawn::LevelKept`).
-    screen_kept: Option<(Vec<u8>, Vec<u8>)>,
-    level_palette: Option<Vec<u8>>,
+    pub screen_kept: Option<(Vec<u8>, Vec<u8>)>,
+    pub level_palette: Option<Vec<u8>>,
     /// EMS pages 0 to 3 as narrations read their chunks into them (`+2F98F`, each at the page's start): the level
     /// they were read in (its INF), each page's chunks in the order read by the narrations before the last shown, and
     /// that one (`Screen::narration_copied`).
-    narration_read: (Vec<u8>, [Vec<String>; 4]),
-    narration_last: Option<narration::Narration>,
+    pub narration_read: (Vec<u8>, [Vec<String>; 4]),
+    pub narration_last: Option<narration::Narration>,
     /// EMS contexts 0 to 3 (handle 1's pages 0 to 0Fh) where a narration's chunk copies from, 4E30h to FFDCh (the
     /// draw buffer's part), as levels' texture pages and narrations' reads before the current level's wrote them; none
     /// where the port doesn't know (`narration_window_0` to 3: given at a transplant).
-    ems_windows: [Option<Vec<u8>>; 4],
+    pub ems_windows: [Option<Vec<u8>>; 4],
     /// The textures' key (`Screen::textures`) last written into `ems_windows`.
-    ems_textures: Option<Vec<u8>>,
+    pub ems_textures: Option<Vec<u8>>,
     /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
-    menu_kept: Vec<u8>,
+    pub menu_kept: Vec<u8>,
     /// The buffer written to LOG.$$$ (`Drawn::LogKept`).
-    log_kept: Vec<u8>,
+    pub log_kept: Vec<u8>,
     /// A spell's page's name's place (`Drawn::NameKept`).
-    name_kept: Option<choice::Kept>,
+    pub name_kept: Option<choice::Kept>,
     /// An effect's panel's place, size and pixels (`Drawn::PanelKept`).
-    panel_kept: Option<((u16, u16), (u16, u16), choice::Kept)>,
-    list_kept: Option<(choice::Kept, choice::Kept)>,
+    pub panel_kept: Option<((u16, u16), (u16, u16), choice::Kept)>,
+    pub list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The services' bar kept (`Drawn::BarKept`).
-    bar_kept: Option<choice::Kept>,
+    pub bar_kept: Option<choice::Kept>,
     /// The sky's objects (`sky::Sky`), read at the first outdoor pass.
-    sky: Option<sky::Sky>,
+    pub sky: Option<sky::Sky>,
     /// FOG.TXT's words, read at the fog layer's first pass (`fog::texture`).
-    fog_texture: Option<Vec<u16>>,
+    pub fog_texture: Option<Vec<u16>>,
     /// DS:43C0's block (318h bytes, allocated at the game's start, `+22B6D`): the sky's colour file read last, as
     /// `interface::sky_table` makes it; given (`sky_block`), else none until a file is read into it.
-    sky_block: Option<Vec<u8>>,
+    pub sky_block: Option<Vec<u8>>,
     /// DS:CCC2's block's 16th light table (+F00h): `+0AAA2` fills the 14th and 15th, the 16th keeps what the memory
     /// held before; a blended pixel of value 15 reads it (`+09546`). Given (`light_block_last`), else zeros.
-    light_block_last: Option<Vec<u8>>,
+    pub light_block_last: Option<Vec<u8>>,
     /// Whether the block's 14th table's first 16 entries are `dark_colours` (`Drawn::DarkTable`): given
     /// (`light_block_dark`, any of them not zero), else as `+0AAA2` makes them, zeros.
-    light_dark_filled: bool,
+    pub light_dark_filled: bool,
     /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
     /// (its INF's key, empty for the level drawn next): `+0AAA2` makes it again, zeros and `dark_colours`, at a level's
     /// load, the fog's change and a game's read (`Drawn::DarkTable`). Given (`light_block_blend`), else as made.
-    light_block_blend: Option<(Vec<u8>, Vec<u8>)>,
+    pub light_block_blend: Option<(Vec<u8>, Vec<u8>)>,
     /// The horizon's pictures as the original held them at a transplant (`outdoors::HorizonGiven`): drawn while the
     /// simulation holds the original's as ones it can't make again, dropped once it makes its own.
-    horizon_given: Option<outdoors::HorizonGiven>,
+    pub horizon_given: Option<outdoors::HorizonGiven>,
     /// The floor's and the ceiling's tables as their memory holds them (`planes::Tables`): given
     /// (`floor_table_rows`, `ceiling_table_rows`), else zeros until built.
-    plane_tables: std::cell::RefCell<planes::Tables>,
+    pub plane_tables: std::cell::RefCell<planes::Tables>,
     /// What the given tables were built at (`planes::Planes::held_build`), once found: a transplant gives the
     /// tables' memory, not the height and angle of the build that wrote it.
-    held_build: Option<Option<(i16, u16, u16)>>,
+    pub held_build: Option<Option<(i16, u16, u16)>>,
 
     /// The buffer under the text box drawn last.
-    text_kept: Option<choice::Kept>,
+    pub text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
-    in_world: bool,
+    pub in_world: bool,
     /// A cinematic in the world's pass (the vision, `+1ECEF`, from the rest's): what it drew is drawn after the view.
-    shown_in_pass: bool,
+    pub shown_in_pass: bool,
     /// What a pass drew after a message box's wait, until it is answered.
-    after_wait: Vec<drawn::Drawn>,
+    pub after_wait: Vec<drawn::Drawn>,
     /// The sheet's page and its arrows' column as kept.
-    page_kept: Option<choice::Kept>,
-    arrows_kept: Option<choice::Kept>,
-    head_kept: Option<choice::Kept>,
+    pub page_kept: Option<choice::Kept>,
+    pub arrows_kept: Option<choice::Kept>,
+    pub head_kept: Option<choice::Kept>,
     /// The equipment page's message region as kept (`Drawn::KeepMessage`).
-    message_region_kept: Option<choice::Kept>,
+    pub message_region_kept: Option<choice::Kept>,
     /// The equipment list's region as kept (`Drawn::KeepList`).
-    list_region_kept: Option<choice::Kept>,
+    pub list_region_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
-    pictures: std::collections::BTreeMap<String, Vec<u8>>,
+    pub pictures: std::collections::BTreeMap<String, Vec<u8>>,
     /// What the automap's pointer was drawn over.
-    automap_pointer: Option<choice::Kept>,
+    pub automap_pointer: Option<choice::Kept>,
     /// A province's map as kept in page 4 (`Drawn::RegionsKept`).
-    regions_kept: Option<Vec<u8>>,
+    pub regions_kept: Option<Vec<u8>>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -7822,11 +7822,10 @@ fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
     Some(start..end + 1 + after)
 }
 
-/// A comparison's run, or played (`arena play --start DIR`, from where `rrc start` left the original: the port
-/// doesn't start from power-on).
-fn main() -> std::process::ExitCode {
-    rrc_platform::main::<Arena, Screen>("Arena", None)
-        .unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
+/// The port, with these `mods` beside it (Rrecreate D303): a comparison's run, or played (from power-on, or `play --start DIR`,
+/// from where `rrc start` left the original).
+pub fn main(mods: rrc_platform::mods::Mods<Arena, Screen>) -> std::process::ExitCode {
+    rrc_platform::main("Arena", None, mods).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
 
 /// A message box's look's colour that asks for the colour texts are drawn in as it is (DS:9288: `Drawn::TextBox`'s

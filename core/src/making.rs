@@ -59,22 +59,22 @@ pub(crate) fn condition(item: &mut Item, size: u16, magic: bool, price: u32) {
 #[derive(Default, Clone)]
 pub struct Choice {
     /// +1 (13F4): magic (a material or an enchantment).
-    magic: bool,
+    pub magic: bool,
     /// +2 (13F5): a weapon.
-    weapon: bool,
+    pub weapon: bool,
     /// +3 (13F6): a plain armour's material (0 plate, 1 chain, 2 leather).
-    plain_material: u8,
+    pub plain_material: u8,
     /// +4 (13F7): the material (FFh none).
-    material: u8,
+    pub material: u8,
     /// +5 (13F8): the kind or the piece.
-    kind: u8,
+    pub kind: u8,
     /// +6 (13F9): the enchantment (FFh none).
-    enchantment: u8,
+    pub enchantment: u8,
     /// +7 (13FA): the price.
-    price: u32,
+    pub price: u32,
     /// +0B, +0C (13FE, 13FF): the enchantment's two bytes.
-    spell: u8,
-    attribute: u8,
+    pub spell: u8,
+    pub attribute: u8,
 }
 
 /// A stock's record: the choice's 13 bytes.

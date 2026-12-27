@@ -812,8 +812,8 @@ fn creature_levels_after(carried: &mut [u8], read: &LevelsRead, record: usize, c
 /// record (SI) it ran on.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct LevelsRead {
-    reads: Vec<(u16, Vec<u8>)>,
-    next: std::cell::Cell<usize>,
+    pub reads: Vec<(u16, Vec<u8>)>,
+    pub next: std::cell::Cell<usize>,
 }
 
 impl LevelsRead {

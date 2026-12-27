@@ -119,21 +119,21 @@ pub struct Resting {
 /// The rest's screens while they are open: the port's own, unmapped.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Camp {
-    wait: Wait,
+    pub wait: Wait,
     /// The hours' editor, and how it ended while it waits for Enter to be let go.
-    editor: Option<Editor>,
-    ended: Option<Edited>,
+    pub editor: Option<Editor>,
+    pub ended: Option<Edited>,
     /// The hours a tavern's room's question offers (`+1DAE8`), while it waits.
     #[serde(default)]
-    offered: Option<u16>,
+    pub offered: Option<u16>,
     /// `clip_rect`'s bottom as `rest` found it (+15B8E pushes it, +15BB4 and +15BF0 pop it as it returns).
     #[serde(default)]
-    kept_bottom: u16,
+    pub kept_bottom: u16,
 }
 
 /// Where the rest's screens wait: the choice box's poll, then the editor's.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-enum Wait {
+pub enum Wait {
     #[default]
     Choice,
     Key,

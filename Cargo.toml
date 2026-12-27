@@ -1,17 +1,6 @@
-[package]
-name = "arena-port"
-description = "The Elder Scrolls: Arena, ported: its first dungeon's gameplay, compared with the original tick by tick"
-version = "0.1.0"
-edition = "2024"
-publish = false
-
-[[bin]]
-name = "arena"
-path = "src/main.rs"
-
-[dependencies]
-rrc-runtime = { path = "../Rrecreate/runtime" }
-rrc-platform = { path = "../Rrecreate/platform" }
-serde = { version = "1", features = ["derive"] }
-# The knowledge's types, which saved games' records are laid out as (saves.rs).
-toml = "0.9"
+# The Elder Scrolls: Arena, ported: its core (the faithful port, which rrc compares with the original), its mods, and the
+# program with both (Rrecreate D303). `cargo build --release` builds the program, `arena`; `--workspace`, all three.
+[workspace]
+resolver = "3"
+members = ["core", "mods", "app"]
+default-members = ["app"]

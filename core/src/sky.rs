@@ -25,19 +25,19 @@ const POINTS: usize = (0xE032 - 0xDA56) / 6;
 /// its picture (0 to 7).
 #[derive(Clone)]
 pub struct Star {
-    at: (i16, i16, i16),
-    points: Vec<(i16, i16, u8)>,
-    picture: u16,
+    pub at: (i16, i16, i16),
+    pub points: Vec<(i16, i16, u8)>,
+    pub picture: u16,
 }
 
 /// What `+0E5C9` read, and the moons' frames for the day they were picked on (DS:CB36).
 #[derive(Clone)]
 pub struct Sky {
-    sun: Vec<u8>,
-    moons: [Vec<u8>; 2],
-    pictures: Vec<Vec<u8>>,
-    stars: Vec<Star>,
-    frames: Option<(u8, [Vec<u8>; 2])>,
+    pub sun: Vec<u8>,
+    pub moons: [Vec<u8>; 2],
+    pub pictures: Vec<Vec<u8>>,
+    pub stars: Vec<Star>,
+    pub frames: Option<(u8, [Vec<u8>; 2])>,
 }
 
 /// The game's state the sky is drawn by: `place_weather`, `time_of_day`, `place_latitude`, `day_cycle`, the player's

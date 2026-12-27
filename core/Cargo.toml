@@ -1,0 +1,13 @@
+[package]
+name = "arena-core"
+description = "The Elder Scrolls: Arena, ported: the faithful port, compared with the original tick by tick"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rrc-runtime = { path = "../../Rrecreate/runtime" }
+rrc-platform = { path = "../../Rrecreate/platform" }
+serde = { version = "1", features = ["derive"] }
+# The knowledge's types, which saved games' records are laid out as (saves.rs).
+toml = "0.9"

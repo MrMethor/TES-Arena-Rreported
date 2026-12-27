@@ -28,13 +28,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "arena-port"
+name = "arena-core"
 version = "0.1.0"
 dependencies = [
  "rrc-platform",
  "rrc-runtime",
  "serde",
  "toml",
+]
+
+[[package]]
+name = "arena-mods"
+version = "0.1.0"
+dependencies = [
+ "arena-core",
+ "rrc-platform",
+ "rrc-runtime",
+]
+
+[[package]]
+name = "arena-port"
+version = "0.1.0"
+dependencies = [
+ "arena-core",
+ "arena-mods",
 ]
 
 [[package]]

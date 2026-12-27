@@ -12,7 +12,7 @@ What the files are and how the port reads them (Rrecreate M5, D101-D106); the fo
 - Checked against the cell session's memory (`rrc asset X --session cell`): `START.MIF/LEVL/MAP1` (50 rows of 100
   bytes, 256 apart, in the level grid `ACD.EXE+72C70`), `TITLE.IMG`, `GLOBAL.BSA/QUOTE.IMG`, `BASH.VOC`,
   `GLOBAL.BSA/ARROWFR.VOC` and `GLOBAL.BSA/DUNGEON2.XMI` equal what the original loaded.
-- The level's texts (`src/texts.rs`): the MIF's `INFO` names the INF, a member of GLOBAL.BSA encrypted for `.INF` and
+- The level's texts (`core/src/texts.rs`): the MIF's `INFO` names the INF, a member of GLOBAL.BSA encrypted for `.INF` and
   `.TXT` (each byte XORed with its position plus the key's byte, DS:91A4, `+0683A`; the extensions at DS:9188,
   `+069F1`), its `@TEXT` section's texts in order; `+006BE`'s lookup.
 - The sheet's palette CHARSHT.COL: 8 bytes, then 768 of 8-bit RGB.

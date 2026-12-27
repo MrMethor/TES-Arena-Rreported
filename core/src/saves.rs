@@ -236,7 +236,7 @@ const FIELDS: &[Field] = &[
 fn types() -> &'static Types {
     static TYPES: OnceLock<Types> = OnceLock::new();
     TYPES.get_or_init(|| {
-        toml::from_str(include_str!("../knowledge/types.toml"))
+        toml::from_str(include_str!("../../knowledge/types.toml"))
             .unwrap_or_else(|e| panic!("knowledge/types.toml: {e}"))
     })
 }
@@ -490,7 +490,7 @@ mod tests {
     /// The original's files of the session `saveload` (`notes/saves.md`), when they're there.
     fn original_slot() -> Option<(Vec<u8>, Vec<u8>)> {
         let dir =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/saves-original/slot2");
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.rrc/saves-original/slot2");
         Some((
             std::fs::read(dir.join("SAVEENGN.02")).ok()?,
             std::fs::read(dir.join("SAVEGAME.02")).ok()?,
@@ -502,8 +502,8 @@ mod tests {
     /// as the store had them).
     #[test]
     fn every_mapped_field_in_the_saved_blocks_is_saved() {
-        let mapping: toml::Value = toml::from_str(include_str!("../mapping.toml")).unwrap();
-        let data: std::collections::HashMap<&str, usize> = include_str!("../knowledge/data.tsv")
+        let mapping: toml::Value = toml::from_str(include_str!("../../mapping.toml")).unwrap();
+        let data: std::collections::HashMap<&str, usize> = include_str!("../../knowledge/data.tsv")
             .lines()
             .filter_map(|l| {
                 let mut p = l.split('\t');

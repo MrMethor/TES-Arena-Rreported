@@ -2497,13 +2497,13 @@ at = "made_seed"
 field = "made.quest_places"
 at = "quest_dungeons"
 
-# The snow's flakes or the rain's drops (DS:E05E, src/snow.rs): their falling draws on the game's seed.
+# The snow's flakes or the rain's drops (DS:E05E, core/src/snow.rs): their falling draws on the game's seed.
 [[map]]
 field = "drops"
 at = "ACD.EXE+49A5E"
 type = "u16[300]"
 
-# The main quest's bytes (DS:0F76 to 0F7F, src/quest.rs): the vision due, the pieces, the favour's state.
+# The main quest's bytes (DS:0F76 to 0F7F, core/src/quest.rs): the vision due, the pieces, the favour's state.
 [[map]]
 field = "main_quest"
 at = "ACD.EXE+3C976"

@@ -1027,6 +1027,8 @@ impl Arena {
         };
         let count = usize::from(self.player.record.spells);
         if count >= BOOK && !rrc_runtime::keeps("spellmaker_spells_past_book") {
+            // As where no own record is left, the spell kept: said, for a wait at once would take the same click again.
+            self.spellmaker_message(tick, 0x5A8A);
             return self.guild_waits(tick, Wait::Spellmaker);
         }
         let record = sm.record.clone();

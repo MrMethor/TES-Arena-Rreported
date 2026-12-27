@@ -42,7 +42,7 @@ speed, by the game's own waits alone, Rrecreate D276, D279), `arena.exe play --a
 asks), checks it with `rrc game` (kept in `port\rrc.local.toml`), then runs `rrc play live-YYYYMMDD-HHMM --ips
 16000000`: the original in Clockwork's window, the port followed beside it, what differs said on the console. rrc
 gives the port the program unpacked by Clockwork, cached once (Rrecreate D224); neither Rust nor Ghidra is needed.
-`port\rrc.toml`'s port command is rewritten from `cargo run ...` to `arena.exe` (the script refuses if that line
+`port\rrc.toml`'s port command is rewritten from `cargo run ...` to `arena-core.exe`, the core alone (the script refuses if that line
 changed). `Resume a live test.bat NAME` goes on with a play cut short (`rrc play NAME --resume`).
 
 **A play comes back as evidence:** the person copies `port\sessions\live-....session` and `.toml` into this
@@ -50,7 +50,7 @@ repository's `sessions\`, commits and pushes them; the cloud session follows the
 
 ## Before a release
 
-- **The code is committed:** the script refuses changes in `src`, `Cargo.toml`, `Cargo.lock`, `standalone.json` or
+- **The code is committed:** the script refuses changes in `core`, `mods`, `app`, `Cargo.toml`, `Cargo.lock`, `standalone.json` or
   `quirks.toml` (a release is of a commit).
 - **The book is current:** after a change to the mapping or the knowledge, `rrc standalone` writes `standalone.json`
   again; `rrc check` (and so the commit hook) refuses it behind. A stale book starts the port with the wrong initial
@@ -58,6 +58,8 @@ repository's `sessions\`, commits and pushes them; the cloud session follows the
 - **What changed was compared and played:** the sessions the changes reach (`rrc unrun --at`), whole, and
   `--played --fast`; `cellfast` played (Rrecreate D279); the program itself in a window, each control of the screens that
   changed clicked and held (the playbook's "Pitfalls of a port as it is played").
+- **The mods were played:** `rrc mods` (each switched on and off over and over in the core sessions), and one switched in the
+  window by F12 (Rrecreate D303).
 - **The release comes before the census, each time** (the person, 2026-12-25; `RULES.md`): build it, check it, give it,
   saying the census is still to run; then `rrc work --run --at HEAD`. What that finds goes into the next.
 - **Rrecreate's `main` is pushed:** the live package's rrc and Clockwork, and the runtime both are built on, come from

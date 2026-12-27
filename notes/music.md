@@ -47,7 +47,7 @@ synthesizer behind `xmidi`'s MIDI messages.
 
 ## Where it stands
 
-- 2026-11-15: the driver is ported whole for SBP2FM (`src/music/`: `xmidi.rs` the sequencer, `yamaha.rs` the
+- 2026-11-15: the driver is ported whole for SBP2FM (`core/src/music/`: `xmidi.rs` the sequencer, `yamaha.rs` the
   synthesizer: cache, slots, voices, priority, registers), and the game's side: the set-up after init (96h, 99h,
   9Ah: the cache of 3584), `Driver::start_song` (+2FA0F: the XMI from the folder or GLOBAL.BSA, sequence 0, its
   timbres from SAMPLE.OPL by +16283's search, part volume 127 on channels 1-16, start, the menu's volume),
@@ -83,13 +83,13 @@ synthesizer behind `xmidi`'s MIDI messages.
   steps in a click of the session's (100 to 26). The port goes round as the original did (`arrives`). Each poll
   copies the buffer before that round's step is drawn, so the screen shows the value one step behind; the port
   keeps the settings as the last poll showed them (`menu_settings`); not a bug: the next poll shows the last step.
-- 2026-11-16: the cinematic's narration (`src/narration.rs`: +2F75A, +2F82C, +2F98F and the FLC callback's speech,
+- 2026-11-16: the cinematic's narration (`core/src/narration.rs`: +2F75A, +2F82C, +2F98F and the FLC callback's speech,
   +23159 on): `SPEECH\KKKK_PPx.VOC`, a pair of chunks to each page of three lines, four EMS pages in turn; the port
   starts a chunk where the run's dispatcher calls (`music_call`) show the original started one (7Bh: the driver's
   "still playing" answer is the sound card's timing). **cell matches from power-on to its end in every field, frame,
   digitized sound and OPL write: all 58 sessions match.** The FLC's pictures and the text over them are still not
   drawn (frames inside a pass aren't compared, and the live platform can't show them).
-- 2026-11-16: the cinematic's pictures (`src/cinematic.rs`, `src/flc_player.rs`): +23040's FLC loop and its
+- 2026-11-16: the cinematic's pictures (`core/src/cinematic.rs`, `core/src/flc_player.rs`): +23040's FLC loop and its
   callback as a state, one frame at a time; the text through the game's text engine (one paragraph, `%pcf`, broken
   at 60); VISION.FLC as Arena's own player decodes it, its slips kept. In a comparison the pass plays it whole as the
   run went (each frame a 7Ch poll, a 7Bh after it where the chunk had ended) and the presentation gives its pictures
@@ -101,12 +101,12 @@ synthesizer behind `xmidi`'s MIDI messages.
   button down. Before, a frame's end was guessed from the dispatcher's calls (a 7Bh after its 7Ch): a frame whose
   chunk ended and started none (the callback's end, an even count's page left under three lines) left no 7Bh, and the
   guesses for it went one frame early or late (vision2's and the quest's visions' last chunk, the ending's).
-- 2026-11-16: the new game's story (`src/story.rs`, +01323): `scroll.flc` once, then `intro01.img` to `intro09.img`
+- 2026-11-16: the new game's story (`core/src/story.rs`, +01323): `scroll.flc` once, then `intro01.img` to `intro09.img`
   held 350 retraces each, cut short by a button or a key, Esc ending it; in a comparison it follows the original's
   reads one by one (the person's Esc in cell at the 561st poll of the key queue, `intro02.img`'s wait). Its 52
   pictures are among the original's, the FLC's last frame shown for less than a refresh (Rrecreate D181). Played
   live, a wait of its own (`story`): the button let go, the FLC's frames, each picture about 5 s.
-- 2026-11-16: the start-up's intro (`src/story.rs`, +01246) as a show of the same acts as the story: `intro.flc`,
+- 2026-11-16: the start-up's intro (`core/src/story.rs`, +01246) as a show of the same acts as the story: `intro.flc`,
   the palette black, `title.img` held 280 retraces, black, `quote.img` 420, Esc, `scroll.flc`, Esc, `scroll01.img`
   to `scroll03.img`; then the main menu. What a show's steps showed, as the original: the black (+16EF6) fades
   over the screen and then copies the cleared buffer; an FLC decodes into the buffer, its first frame not waited
