@@ -33294,3 +33294,5 @@
 {"t":1798411695,"cmd":"start","args":["storefull","--tick","7"],"ok":true}
 {"t":1798411729,"cmd":"start","args":["storefull","--tick","1"],"ok":true}
 {"t":1798411749,"cmd":"start","args":["sheetscroll","--tick","61"],"ok":true}
+{"t":1798413208,"cmd":"mods","ok":true}
+{"t":1798413383,"cmd":"mods","args":["--bugs"],"ok":true}
