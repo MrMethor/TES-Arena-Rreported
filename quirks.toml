@@ -379,6 +379,16 @@ plain = "An expired job's message can name another job"
 provenance = "agent"
 
 [[quirk]]
+name = "death_film_cut"
+at = "ACD.EXE+00D43"
+what = "the film of the player's death ends without a fade (+23040 returns past its frames' loop, then +010C9 or the menu's round): the intro or the main menu comes at once over its last picture, where every other film is followed by a fade"
+fix = "its last picture is faded to black first"
+shown = "death tick 5: the screen"
+plain = "No fade after the death film"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "disease_table_overrun"
 at = "ACD.EXE+2CEAE"
 what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"
@@ -931,6 +941,16 @@ provenance = "agent"
 evidence = "hit-11: creature 51, player 141 unchanged"
 
 [[quirk]]
+name = "level_up_box_tiles"
+at = "ACD.EXE+12A7A"
+what = "the message at a level gained with points left (DS:3E17) is drawn in the tiles current, the world's marble (DS:1036), under the character sheet's palette: its frame comes out white, yellow and dark blue; the same message as a character is made (+14650) has the sheet's own (DS:103A)"
+fix = "drawn in the sheet's tiles, as at the character's making"
+shown = "levelup tick 15: the screen"
+plain = "Wrong colours around the level-up message"
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "levelup_page_undrawn"
 at = "ACD.EXE+12B9C"
 what = "the level-up's attributes page (+12B6C) is drawn only where DS:1299 is 0, a byte the equipment list keeps too (its closing): made 1 by the page's own drawing at a character's making or a level gained and by Drop what?'s list, 0 again by the equipment page's opening (+1302F), by Drop what?'s end and by whatever keeps a word at DS:1298 (a blow dealt or taken, +2AA10 and +2AAE8; the guards made, a dungeon named or marked, a question's page): a level gained with none of them since (a spell's kill as the first fight of a run) finds it 1, and the palette comes back over a page never drawn, and the screen is black but for the pointer"
@@ -977,6 +997,16 @@ what = "The equipment list's drawing (+13708) sets DS:1270 and DS:1272 to 0 each
 fix = "The selected row's entry marks kept through the list's drawing: Drop says the entry can't be dropped"
 shown = "sheetspellbook tick 24: buttons.index"
 plain = "A job's item can be dropped after scrolling"
+provenance = "agent"
+
+[[quirk]]
+name = "list_keys_run_while_held"
+at = "ACD.EXE+31E19"
+what = "a list box's round (+31DC4, two refreshes) runs the handler of an arrow key, Page Up or Down, Home or End as long as key_down holds it: a tap of a few rounds moves by several rows"
+fix = "a press moves once, however long the key is held, as a click on the arrows does"
+shown = "classlist tick 17: list.rows[1]"
+plain = "A held key keeps scrolling lists"
+fixed = true
 provenance = "agent"
 
 [[quirk]]
@@ -1087,6 +1117,7 @@ what = "a game loaded from the main menu runs within the menu, so its end (the p
 fix = "the game's end goes back through the game's main: the flag cleared, the intro, its song, the menu"
 shown = "menuloaddeath tick 11: music_driver.synth.note_event"
 plain = "No intro or music when a loaded game ends"
+fixed = true
 provenance = "agent"
 
 [[quirk]]

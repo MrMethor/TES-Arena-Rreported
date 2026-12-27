@@ -236,6 +236,14 @@ provenance = "agent"
 evidence = "a cinematic's callback (+230AC), with the narration there (DS:8F62) and no button down, asks the driver's status of the chunk's handle (DS:EB91, call +10D22 at +230D1) and draws the text while it is 2 (+230D9: cmp ax,2), else turns to the chunk's end (+23139)"
 
 [[hook]]
+name = "voice_status"
+at = "ACD.EXE+23BB8"
+part = "the digital sound driver (SBPDIG.ADV): whether the sound still plays that the program stops"
+registers = ["ax"]
+provenance = "agent"
+evidence = "+23BAC, called as a cinematic ends (+2F89E, from +23040 past its frames' loop) and as a game is loaded (load_screen), asks the driver's status of the sound's handle (DS:EB91, call +10D22) and stops it (+10D2E) where it is 2 (+23BB8: cmp ax,2); the port played a film's speech on after the film was skipped"
+
+[[hook]]
 name = "music_service"
 at = "ACD.EXE+105E6"
 part = "the music driver's timer: AIL 2's RTC interrupt (+1055C) calls it every 8333 us"

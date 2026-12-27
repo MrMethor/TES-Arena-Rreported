@@ -771,6 +771,7 @@ impl Arena {
             cell: self.player.cell,
             volume: None,
             joined: false,
+            cut: false,
         });
         // 400h the port's `flc_over`; 40h (the palette not set) only the FLC player reads, and the next cinematic's
         // start (+1EE24) clears it before any other FLC plays.

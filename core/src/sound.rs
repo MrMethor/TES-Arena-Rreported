@@ -83,6 +83,32 @@ pub struct Started {
     /// It goes on where the one playing ends (the fix of `speech_gaps`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub joined: bool,
+    /// None started: the one playing is cut off (`Started::cut_off`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cut: bool,
+}
+
+impl Started {
+    /// The sound playing cut off (`+10D2E`).
+    fn cut_off() -> Self {
+        Started { sound: 0xFF, name: String::new(), cell: 0, volume: None, joined: false, cut: true }
+    }
+}
+
+impl crate::Arena {
+    /// `+23BAC`: the digitized sound stopped, if it plays (the driver's status 2, `+10D22`; `+10D2E`): as a cinematic
+    /// ends and as a game is loaded.
+    pub(crate) fn voice_stopped(&mut self, tick: &rrc_runtime::Tick) {
+        let live = tick.inputs.is_live();
+        let status = match live {
+            true => tick.inputs.calls("sample_status").first(),
+            false => tick.inputs.next_call("voice_status"),
+        };
+        // Played live, the status is the platform's as the pass began: what the pass started since plays too.
+        if status.is_some_and(|c| c.get("ax") as u16 == PLAYING as u16) || live && !self.narrated.is_empty() {
+            self.narrated.push(Started::cut_off());
+        }
+    }
 }
 
 /// What `play_sound` reads besides the sound: the player's jump and record flags, the world's flags, the
@@ -136,6 +162,7 @@ impl Player<'_> {
             cell,
             volume: Some(volume(cell, self.player_cell, self.sound_volume)),
             joined: false,
+            cut: false,
         });
     }
 }

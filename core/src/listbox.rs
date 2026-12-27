@@ -68,6 +68,15 @@ pub struct ListBox {
     /// `ELSEWHERE`, or 0, not held.
     #[serde(default)]
     pub pressed: u8,
+    /// Which of the loop's first six keys (`KEYS`) are held since a round before, a bit each, for
+    /// `list_keys_run_while_held` fixed (the port's own).
+    #[serde(default)]
+    pub keys: u8,
+}
+
+/// The keys the loop moves by that are `down`, a bit each in its order.
+fn keys_down(down: impl Fn(usize) -> bool) -> u8 {
+    (0..6).filter(|&i| down(KEYS[i].0)).fold(0, |keys, i| keys | 1 << i)
 }
 
 /// The button went down outside the list box, or before it opened.
@@ -121,6 +130,7 @@ impl Arena {
         self.drawn.push(Drawn::ListOpen(spec));
         self.select(0);
         self.list.pressed = if self.movement.buttons & 1 != 0 { ELSEWHERE } else { 0 };
+        self.list.keys = keys_down(|key| tick.inputs.u8_at("key_down", key) != 0);
         let _ = self.list_input(tick, spec, row);
         self.list_drawn(spec);
     }
@@ -245,21 +255,26 @@ impl Arena {
         let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
         let r = self.list.rows.clone();
         let (shown, top, total) = (r[SHOWN], r[TOP], r[TOTAL]);
-        if down(KEYS[0].0, KEYS[0].1) {
+        // A key moves each round while it is held (quirk `list_keys_run_while_held`; fixed, once a press, as a click on
+        // the arrows does).
+        let held = std::mem::replace(&mut self.list.keys, keys_down(|key| tick.inputs.u8_at("key_down", key) != 0));
+        let once = !rrc_runtime::keeps("list_keys_run_while_held");
+        let runs = |i: usize| down(KEYS[i].0, KEYS[i].1) && !(once && held & 1 << i != 0);
+        if runs(0) {
             self.list_down(spec);
             return None;
         }
-        if down(KEYS[1].0, KEYS[1].1) {
+        if runs(1) {
             self.list_up(spec);
             return None;
         }
-        if down(KEYS[2].0, KEYS[2].1) {
+        if runs(2) {
             // +31E3A: ten retraces, then a page down: the top to the last row shown, the last page's at most.
             self.retraces(10);
             self.page_to(spec, top.wrapping_add(shown).wrapping_sub(1));
             return None;
         }
-        if down(KEYS[3].0, KEYS[3].1) {
+        if runs(3) {
             // +31E7E: ten retraces, then a page up, the selection with it.
             self.retraces(10);
             let at = top.wrapping_sub(shown).wrapping_add(1);
@@ -268,12 +283,12 @@ impl Arena {
             self.scroll_to(spec, at);
             return None;
         }
-        if down(KEYS[4].0, KEYS[4].1) {
+        if runs(4) {
             self.list.rows[SELECTED] = 0;
             self.scroll_to(spec, 0);
             return None;
         }
-        if down(KEYS[5].0, KEYS[5].1) {
+        if runs(5) {
             // +31EAB: the last selected, and the last page.
             self.list.rows[SELECTED] = total.wrapping_sub(1);
             self.page_to(spec, total.wrapping_sub(shown));
@@ -526,5 +541,34 @@ mod tests {
         assert!(!pressed(), "drawn by the next round");
         rrc_runtime::fix("list_click_drawn_late");
         assert!(pressed(), "drawn as it is pressed");
+    }
+
+    /// The rows selected as the Down arrow is held for four rounds, let go, pressed again with Up held after it.
+    #[test]
+    fn a_key_held_moves_once_when_fixed() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            eprintln!("skipped: no game (RRC_GAME)");
+            return;
+        }
+        let spec = Spec { at: 0x515A };
+        let rows = || {
+            let mut a = Arena::start();
+            a.mouse.bounds = vec![0, 319, 0, 199];
+            a.set_up_list(spec, 18, 12);
+            a.select(0);
+            let mut round = |keys: &[usize]| {
+                let mut down = [0u8; 128];
+                keys.iter().for_each(|&key| down[key] = 0xFF);
+                let inputs = rrc_platform::inputs(&[("mouse", &[0u8; 64]), ("key_down", &down)]);
+                let tick = Tick { number: 1, sync: "list_wait", inputs: &inputs, spun: None, next: None };
+                a.list_input(&tick, spec, 12);
+                a.list.rows[SELECTED]
+            };
+            let (down, up) = (KEYS[0].0, KEYS[1].0);
+            [&[down][..], &[down], &[down], &[down], &[], &[down], &[down, up], &[up]].map(&mut round)
+        };
+        assert_eq!(rows(), [1, 2, 3, 4, 4, 5, 6, 5], "a row a round, the first key's first");
+        rrc_runtime::fix("list_keys_run_while_held");
+        assert_eq!(rows(), [1, 1, 1, 1, 1, 2, 1, 1], "a row a press, whatever else is held");
     }
 }

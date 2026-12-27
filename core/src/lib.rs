@@ -5338,6 +5338,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             return;
         }
         for started in scene.narrated.iter().chain(scene.sounds) {
+            if started.cut {
+                sounds.cut();
+            }
             if let Some((rate, samples)) = sound::voice(&started.name) {
                 sounds.mixer.extend(sound::mixer_writes(started.volume));
                 sounds.pcm.push((*rate, false));
@@ -6756,6 +6759,15 @@ impl Screen {
                 && !playing.narrated
             {
                 self.buffer = playing.canvas;
+            }
+            // A death's: what follows it, the intro or the menu, comes at once over its last picture (quirk
+            // `death_film_cut`; fixed, that is faded to black first, as the vision's first part is).
+            if c.before_show && !rrc_runtime::keeps("death_film_cut") {
+                let mut last = self.pending.last().map_or_else(|| screen.clone(), |p| p.frame.clone());
+                transitions::fade(&mut last, &[0; 768], 8, &mut self.pending);
+                last.pixels.fill(0);
+                self.black_shown(&last);
+                *screen = last;
             }
         }
     }

@@ -614,6 +614,7 @@ impl Arena {
             self.boxed_message(tick, crate::choice::text(NO_GAME_SAVED), look);
             return Polled::To(Wait::LoadRelease);
         }
+        self.voice_stopped(tick);
         self.music_driver.stop_song(tick);
         self.write_automap_entry();
         self.message_box(tick, KINDLY_WAITETH);

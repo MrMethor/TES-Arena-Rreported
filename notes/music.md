@@ -127,3 +127,7 @@ synthesizer behind `xmidi`'s MIDI messages.
   detection and set-up each probe the mixer (0Ah 0, 6 read back, 0: `+62EE1` on) and set 0Eh for their check, its
   set-up's volume 04h DDh (`+625B0`), then the music driver's probe (`+64910`); without the digital driver, that
   probe alone (`nodigital`).
+- 2026-12-27: a voice cut off (Rrecreate D307). `+23BAC` asks the digital driver for its sample (`+23BB8`: hook
+  `voice_status`) and stops it if it still plays (status 2). A cinematic's end calls it (vision's tick 22: skipped by Esc,
+  the voice cut), and a load of a saved game. The port does it in `sound::voice_stopped`; live, its platform falls silent
+  there.

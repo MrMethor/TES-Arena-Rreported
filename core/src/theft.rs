@@ -252,6 +252,7 @@ impl Arena {
             cell: self.player.cell,
             volume: None,
             joined: false,
+            cut: false,
         });
         self.people_gone();
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;

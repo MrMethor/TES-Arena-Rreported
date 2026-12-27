@@ -85,6 +85,7 @@ impl Arena {
                 cell: self.player.cell,
                 volume: None,
                 joined: false,
+                cut: false,
             });
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
             self.boxed_message_over_view(tick, crate::choice::text(GAINED_TEXT), look);
@@ -218,13 +219,14 @@ impl Arena {
         self.buttons.flags &= 0xFB;
         self.buttons_let_go(tick);
         if self.creating.bonus != 0 {
-            // +12A7A: `+1730C` in the font and colour the screen left (the sheet's), in DS:1036's tiles (marble), centred
-            // on the screen.
-            let look = (
-                crate::sheet_page::FONT,
-                crate::interface::MARBLE,
-                crate::sheet_page::COLOUR,
-            );
+            // +12A7A: `+1730C` in the font and colour the screen left (the sheet's), in the tiles current, DS:1036's
+            // (marble), centred on the screen: the world's, under the sheet's palette (quirk `level_up_box_tiles`;
+            // fixed, the sheet's, as the character's making has them, +14650).
+            let tiles = match rrc_runtime::keeps("level_up_box_tiles") {
+                true => crate::interface::MARBLE,
+                false => crate::interface::MARBLE2,
+            };
+            let look = (crate::sheet_page::FONT, tiles, crate::sheet_page::COLOUR);
             self.boxed_message(tick, crate::choice::text(POINTS_LEFT_TEXT), look);
             return self.level_up_round(tick);
         }

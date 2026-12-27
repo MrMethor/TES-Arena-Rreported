@@ -555,6 +555,7 @@ impl Arena {
             cell: self.player.cell,
             volume: None,
             joined: false,
+            cut: false,
         });
         if self.quest_byte(PIECES) == 8 {
             // +24927: the pieces nine, the ending; world_loop left (`world_flags` | 80h), the vision's byte 0,

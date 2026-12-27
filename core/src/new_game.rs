@@ -297,6 +297,8 @@ impl Arena {
     fn cinematic_ended(&mut self, tick: &Tick, playing: u16) {
         // Its last frame stays meanwhile.
         tick.inputs.worked_for(crate::cinematic::LEFT);
+        // +2F89E: what is still said is cut off.
+        self.voice_stopped(tick);
         self.music.playing = playing;
         // +1EE50: with `cinematic_song_kept`, nothing more.
         if self.music.cinematic_kept != 0 {
