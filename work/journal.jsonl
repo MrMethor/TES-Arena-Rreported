@@ -31763,3 +31763,5 @@
 {"t":1798330520,"cmd":"work","args":["--played"],"ok":true}
 {"t":1798336505,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at fbb9436 started 1798331444"}
 {"t":1798340071,"cmd":"mods","args":["--jobs","4"],"ok":true}
+{"t":1798340644,"cmd":"mods","args":["--jobs","4"],"ok":true}
+{"t":1798341679,"cmd":"work","args":["--played","--all","--jobs","3","--lines","0"],"ok":true}
