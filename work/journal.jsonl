@@ -32614,3 +32614,4 @@
 {"t":1798384771,"cmd":"compare","args":["classlist","--played","--fast"],"ok":true}
 {"t":1798384777,"cmd":"compare","args":["questtravel","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798384777,"cmd":"compare","args":["house","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798386409,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
