@@ -33489,3 +33489,4 @@
 {"t":1798481343,"cmd":"mods","ok":true}
 {"t":1798481674,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798482799,"cmd":"start","args":["kaeltavern","--tick","90"],"ok":true}
+{"t":1798483379,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}

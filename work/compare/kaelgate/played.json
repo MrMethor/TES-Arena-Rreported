@@ -1,8 +1,14 @@
 {
   "recorded": "aa0b1547ec6d5ada58c53960fc0a3cd04b71101ab05744d0c48278ead617323b",
-  "port": "791b560395fe79a4a886f803866745e6894178332b365c5c525edd4f99533253",
+  "port": "b31a02242302bba60ea04b85d3d5cb9de0692a03f411bc4506115604b1f33473",
   "pace": "bc75f52181e5b0b214b598bd67cb3a55bcfa3b2d4dd900254cd58976c3f3a322",
   "ticks": 1828,
   "differs": [],
-  "elsewhere": "The level is gained at a game minute's end (tick 1729), some passes later at full speed: its health and points are other draws"
+  "elsewhere": "The level is gained at a game minute's end (tick 1729), some passes later at full speed: its health and points are other draws",
+  "stands": [
+    {
+      "tick": 1728,
+      "us": 1014286
+    }
+  ]
 }

@@ -1,7 +1,13 @@
 {
   "recorded": "5ae0841d5851fced71c00d1c5fda0be1bd9c695a19b2696804f4647a758cb37a",
-  "port": "791b560395fe79a4a886f803866745e6894178332b365c5c525edd4f99533253",
+  "port": "b31a02242302bba60ea04b85d3d5cb9de0692a03f411bc4506115604b1f33473",
   "pace": "bc75f52181e5b0b214b598bd67cb3a55bcfa3b2d4dd900254cd58976c3f3a322",
   "ticks": 90,
-  "differs": []
+  "differs": [],
+  "stands": [
+    {
+      "tick": 63,
+      "us": 1000000
+    }
+  ]
 }
