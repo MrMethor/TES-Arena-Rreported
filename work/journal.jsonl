@@ -33342,3 +33342,4 @@
 {"t":1798466828,"cmd":"sources","ok":true}
 {"t":1798468471,"cmd":"mods","ok":true}
 {"t":1798468665,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798469997,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
