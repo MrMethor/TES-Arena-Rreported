@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-28, the keys' page** (the person's wish; Rrecreate D312): the settings' CONTROLS page, two keys an action, its actions in
+  `core/src/actions.rs`, its keys and the W, A, S, D preset in `app/src/keys.rs` (`notes/play.md`). They hold while the game waits
+  for the player in the world (`Live::commands`), so letters typed in a name or a note stay letters. Tried on Linux and under Wine,
+  not on a Windows PC. The release e8911ef1f has it: all 509 sessions played by the port alone and counted came out as before.
+- **2026-12-28, every session of the scope looked through** (`rrc suspects --unlooked` finds none left): one new place, `+07997` in
+  `saveguards` and `saveguardsseen`, the pass after their last tick. The garbage picture of `load_citizens_over_guards` has a count of
+  colours that runs over the whole segment, the row builder's own code at `+0798F` included, before the original goes astray.
 - **2026-12-27, the stutter still there in the release 8f0d56b49, and the wheel** (Rrecreate D311). The game's thread waited for the
   display (GDI scaled each new picture on it) and now and then for the sound's buffer: the platform's, mended there (the graphics card
   on Windows, `card = false` in `arena.toml` for the processor). `arena-stutter.txt` beside the program is what the player sends if it

@@ -33311,3 +33311,16 @@
 {"t":1798419804,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
 {"t":1798419911,"cmd":"suspects","args":["--help"],"ok":false}
 {"t":1798421997,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 4896769 started 1798419821"}
+{"t":1798425496,"cmd":"suspects","args":["--unlooked","--jobs","3"],"ok":true}
+{"t":1798425505,"cmd":"show","args":["ACD.EXE+07997"],"ok":true}
+{"t":1798425509,"cmd":"show","args":["ACD.EXE+078A8"],"ok":true}
+{"t":1798425509,"cmd":"show","args":["ACD.EXE+078A8","--asm"],"ok":true}
+{"t":1798425527,"cmd":"show","args":["ACD.EXE+292D8","--asm"],"ok":true}
+{"t":1798425531,"cmd":"watch","args":["saveguards","ACD.EXE+4B4E2","--size","8","--reads"],"ok":false}
+{"t":1798425553,"cmd":"watch","args":["saveguards","ACD.EXE+4B4E2","--len","8","--reads","--program","--limit","100000","--lines","100000"],"ok":true}
+{"t":1798425576,"cmd":"watch","args":["saveguardsseen","ACD.EXE+0798F","--len","24","--tick","93","--program"],"ok":true}
+{"t":1798425576,"cmd":"watch","args":["saveguards","ACD.EXE+0798F","--len","24","--tick","93","--program"],"ok":true}
+{"t":1798425621,"cmd":"suspects","args":["saveguards"],"ok":true}
+{"t":1798425627,"cmd":"suspects","ok":false}
+{"t":1798425627,"cmd":"suspects","args":["--judge","ACD.EXE+07997","--quirk","load_citizens_over_guards"],"ok":true}
+{"t":1798425651,"cmd":"suspects","args":["--unlooked"],"ok":true}
