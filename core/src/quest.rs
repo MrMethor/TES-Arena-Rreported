@@ -603,8 +603,7 @@ impl Arena {
         let started = std::mem::take(&mut self.sounds);
         self.narrated.extend(started);
         self.drawn.push(Drawn::KeepScreen);
-        self.music_driver.stop_song(tick);
-        self.drawn.push(Drawn::Darkened);
+        self.song_and_picture_out(tick);
         self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
         // +0A611 after the fade: the palette the level comes back to (DS:A39E) black.
         self.map_let_go();
@@ -829,8 +828,7 @@ impl Arena {
         self.player.keys.fill(0xC5);
         let playing = self.music.playing;
         self.drawn.push(crate::drawn::Drawn::KeepScreen);
-        self.music_driver.stop_song(tick);
-        self.drawn.push(crate::drawn::Drawn::Darkened);
+        self.song_and_picture_out(tick);
         self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
         self.map_let_go();
         // +231D5: the FLC after what the pass drew (`Drawn::Show`), its frames the presentation's.

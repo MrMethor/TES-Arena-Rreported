@@ -841,8 +841,7 @@ impl Arena {
     /// `+04118`: a building entered (see `building_named`'s caller).
     fn building_entered(&mut self, tick: &Tick) {
         self.player.flags &= 0xF7FF;
-        self.music_driver.stop_song(tick);
-        self.drawn.push(crate::drawn::Drawn::Darkened);
+        self.song_and_picture_out(tick);
         self.write_automap_entry();
         self.level.location_kind = 4;
         self.town.back = vec![self.player.position.x, self.player.position.y];

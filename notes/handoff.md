@@ -17,6 +17,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-28, the world stood still for a second as its music changed** (quirk `song_change_holds_world`; Rrecreate D316), likely the
+  person's stutter at random moments. `+2FE28` fades the song over 800 ms and waits 70 refreshes, and the world's pass calls it at a town's
+  tune's end, at dusk and dawn and at a new level (`play_song`, `+239F6`). Fixed, the song fades as the game goes on and the next begins
+  after it (`music::Driver::fade_to`, `faded`); where a building is entered or a film begins the picture darkens first
+  (`song_and_picture_out`), so the second is the black's. The second before a vision's film stays: a pause before a scene. `rrc work
+  --played` names what is left (`stands`).
 - **2026-12-28, the person's nine points on the release 5468ab6b5** (Rrecreate D315). Tones held into the opening's film: a song stopped in
   a live pass that had waited lost its note-offs, as the services of the wait were served again after the stop (`music::Driver::begin`
   takes the pass's runs, `stop_song` brings the volume to 0 first when played live). The quote behind the scroll: quirk

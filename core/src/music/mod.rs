@@ -68,6 +68,10 @@ pub struct Driver {
     pub song_file: Option<u16>,
     #[serde(default)]
     pub song: u16,
+    /// The port's own: the song (its name's offset in DS, 0 none) that begins once the one playing has faded out, the world
+    /// going on meanwhile (quirk `song_change_holds_world`, fixed: [`Driver::fade_to`]).
+    #[serde(default)]
+    pub next: u16,
     /// The pass's OPL writes, in order: (register, value), bank 1's from 100h.
     #[serde(default)]
     pub opl: Vec<(u16, u8)>,
@@ -283,6 +287,7 @@ impl Driver {
     /// +2FE28: a loaded song faded out (B1h: volume 0 over 800 ms), a second's wait (+06B98 with 70), stopped (ABh),
     /// released (98h) and its file freed.
     pub fn stop_song(&mut self, tick: &rrc_runtime::Tick) {
+        self.next = 0;
         if self.song_file.is_none() {
             return;
         }
@@ -291,6 +296,34 @@ impl Driver {
         xmidi.set_rel_volume(synth, opl, *song, 0, 800);
         // The wait by the display (+06B98), a second on any PC: the song fades in it.
         tick.inputs.waited_for(70);
+        self.let_go();
+    }
+
+    /// The song playing faded out as `stop_song` does, with no wait: `next` (its name's offset in DS) is to begin after it
+    /// ([`Driver::faded`]).
+    pub fn fade_to(&mut self, next: u16) {
+        if self.song_file.is_some() {
+            self.call(SET_REL_VOL);
+            let Driver { xmidi, synth, opl, song, .. } = self;
+            xmidi.set_rel_volume(synth, opl, *song, 0, 800);
+        }
+        self.next = next;
+    }
+
+    /// The song that is to begin now, the one before it silent or at its end and let go; once.
+    pub fn faded(&mut self) -> Option<u16> {
+        let sounds = self.song_file.is_some() && self.xmidi.status(self.song) == 1 && !self.xmidi.is_silent(self.song);
+        if self.next == 0 || sounds {
+            return None;
+        }
+        if self.song_file.is_some() {
+            self.let_go();
+        }
+        Some(std::mem::take(&mut self.next))
+    }
+
+    /// The end of +2FE28: the song stopped (ABh), released (98h) and its file freed.
+    fn let_go(&mut self) {
         self.call(STOP_SEQ);
         let Driver { xmidi, synth, opl, song, live, .. } = self;
         // At full speed the wait can be shorter than the fade (a black screen isn't waited on): what is left of the fade at
@@ -373,6 +406,34 @@ mod tests {
 
     /// Played live, a song is stopped in a pass that waits and is run again after it: its notes are let go, silent, however
     /// short the wait was, and what was heard while it waited is what the pass makes again.
+    #[test]
+    fn the_next_song_begins_as_the_one_playing_has_faded() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            eprintln!("skipped: no game (RRC_GAME)");
+            return;
+        }
+        let mut song = Arena::start().music_driver;
+        song.init();
+        song.start_song(&super::name_at(crate::INTRO_SONG), 100);
+        song.serve_live(240);
+        assert_eq!(song.faded(), None, "none asked for");
+        song.fade_to(crate::INTRO_SONG);
+        let services = (1..200).find(|_| {
+            song.serve_live(1);
+            song.faded() == Some(crate::INTRO_SONG)
+        });
+        assert!(services.is_some_and(|n| (90..100).contains(&n)), "800 ms of the 120 Hz service: {services:?}");
+        assert_eq!((song.song_file, song.faded()), (None, None), "let go, and told once");
+        // At its end already, or none playing: at once.
+        song.fade_to(crate::INTRO_SONG);
+        assert_eq!(song.faded(), Some(crate::INTRO_SONG));
+        // A place left meanwhile lets go of both.
+        song.fade_to(crate::INTRO_SONG);
+        let inputs = rrc_platform::inputs(&[]);
+        song.stop_song(&Tick { number: 1, sync: "play", inputs: &inputs, spun: None, next: None });
+        assert_eq!(song.faded(), None);
+    }
+
     #[test]
     fn a_song_stopped_in_a_live_pass_leaves_no_note_on() {
         if std::env::var_os("RRC_GAME").is_none() {

@@ -1862,6 +1862,18 @@ mended = "uses the flake's number."
 provenance = "agent"
 
 [[quirk]]
+name = "song_change_holds_world"
+at = "ACD.EXE+239F6"
+what = "+239F6, the world's music (a town's song at its end, the weather's or the night's, a new level's), lets the song playing go by +2FE28, which fades it (B1h, 800 ms) and waits 70 refreshes (+06B98) in the pass, even for a song at its end: the world stands still for a second"
+fix = "the world goes on as the song fades, and the next begins once it is silent"
+shown = "boat tick 68: music_driver.synth.s_status[0]"
+plain = "The game freezes for a second when the music changes"
+explains = "Changing the song calls a routine that fades the old one over 0.8 s and then waits a full second by the display, inside the game loop. It waits even if the old song has already ended, as a town's short tune does."
+mended = "the game goes on while the song fades."
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "speech_gaps"
 at = "ACD.EXE+230AC"
 what = "a cinematic's speech is one recording cut into files, in a word's middle too, and the callback (+230AC) starts the next only at the first picture after the driver says the last has ended: 17 to 112 ms of silence between them (63 on average, on any PC)"

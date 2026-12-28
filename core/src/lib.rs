@@ -2206,6 +2206,9 @@ impl Simulation for Arena {
         self.music_driver.opl.clear();
         // The music driver follows the pass's services and calls in their order (D174), its last services at the end.
         self.music_driver.begin(tick.inputs);
+        if let Some(next) = self.music_driver.faded() {
+            self.song_begins(next);
+        }
         self.map_blocks = tick
             .inputs
             .runs()
@@ -2257,7 +2260,8 @@ impl Arena {
 
     /// `+239F6`: the song whose name is at `offset` in DS, unless the driver isn't loaded, it is the one playing or a
     /// song holds the others off; the song at DS:4272 holds them for 30. The song playing let go (+2FE28), this one
-    /// started (+2FA0F).
+    /// started (+2FA0F). Quirk `song_change_holds_world`: the second +2FE28 waits as the song fades is a second the world
+    /// stands still; fixed, the world goes on and the song begins once the other is silent.
     fn play_song(&mut self, offset: u16, tick: &Tick) {
         if !self.music_driver.loaded() || self.music.playing == offset || self.music.hold != 0 {
             return;
@@ -2266,7 +2270,30 @@ impl Arena {
             self.music.hold = 0x1E;
         }
         self.music.playing = offset;
+        if !rrc_runtime::keeps("song_change_holds_world") {
+            self.music_driver.fade_to(offset);
+            return;
+        }
         self.music_driver.stop_song(tick);
+        self.song_begins(offset);
+    }
+
+    /// The song let go (+2FE28), then the picture faded to black (+16EF6), as a building is entered or a film begins: the
+    /// view stands for the second the song has (quirk `song_change_holds_world`). Fixed, the picture goes first, and the
+    /// second is the black's.
+    pub(crate) fn song_and_picture_out(&mut self, tick: &Tick) {
+        let kept = rrc_runtime::keeps("song_change_holds_world");
+        if !kept {
+            self.drawn.push(drawn::Drawn::Darkened);
+        }
+        self.music_driver.stop_song(tick);
+        if kept {
+            self.drawn.push(drawn::Drawn::Darkened);
+        }
+    }
+
+    /// The song whose name is at `offset` in DS started (+2FA0F).
+    fn song_begins(&mut self, offset: u16) {
         let name = self.song_name(offset);
         self.music_driver.start_song(&name, self.settings.music_volume);
     }

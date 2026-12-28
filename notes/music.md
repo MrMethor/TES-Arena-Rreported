@@ -76,6 +76,9 @@ synthesizer behind `xmidi`'s MIDI messages.
 - Not yet: the other callers of +2FE28 and +2FA0F (+00CAD, +220CD, +2FE90); the music in live play is served by the
   host's clock in the waits (D176) and timed by the sound output's buffer. (The towns' and the outdoors' songs,
   +22E3D and +22EB0, were ported with the towns; a building's song after a cinematic, +264EF, on 2026-12-22.)
+- 2026-12-28: `+2FE28` (`stop_song`) brings the song's volume to 0 over 800 ms and waits 70 refreshes, whether the song still plays or
+  has ended, so what calls it stands for a second. Fixed by `song_change_holds_world`, `fade_to` keeps the next name and the
+  step gives it to `song_begins` once `faded`.
 - 2026-12-22: the game menu's music volume (`musicvolume`). Its buttons (+25BBC, +25BFE) step `music_volume` and
   tell the driver (+25BDD, +25C1F: `+10DB8`, B1h, the volume at once for DS:EB00's song, `Driver::volume_set`). The
   menu goes back to `wait_for_click` after a button that leaves it (+254C3), and the poll returns while the mouse
