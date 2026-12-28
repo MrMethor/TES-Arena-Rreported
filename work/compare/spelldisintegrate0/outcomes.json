@@ -18,7 +18,7 @@
     ]
   },
   "transplant-fields": {
-    "recorded": "fc70a1953c8b9781d97cdce026ffa93f6bc501ca5730a6f9b2be309484818ee2",
+    "recorded": "fc7d5340bac107a2068a9a9b09fbc4280a9a48c0af1b51215eb6a510896c492b",
     "from": 1,
     "first": 1,
     "last": 25,
@@ -33,7 +33,7 @@
       "pcm",
       "mixer"
     ],
-    "port": "0165eb796826e298be3dac5462eb63d85fff713e12b87f9ba2c49cba8f8cb83b",
+    "port": "3d1241a376b4b97828a109369dbb9889b0fafcf03f51085b61270a7696d3b2b7",
     "by": "comparison",
     "astray": [
       "disintegrate_creature_segment_kept"

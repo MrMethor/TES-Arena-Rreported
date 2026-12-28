@@ -15,7 +15,7 @@
     "by": "comparison"
   },
   "transplant-fields": {
-    "recorded": "bda3110e672580550a7b591807012d99caab46b3ebd3bcbbc64eb5d549488ed0",
+    "recorded": "0ee197040d7a11607990f439adbc1e5994c0123f661e1ed6afb17a38ceae01a0",
     "from": 1,
     "first": 1,
     "last": 46,
@@ -29,7 +29,7 @@
       "opl",
       "mixer"
     ],
-    "port": "0165eb796826e298be3dac5462eb63d85fff713e12b87f9ba2c49cba8f8cb83b",
+    "port": "3d1241a376b4b97828a109369dbb9889b0fafcf03f51085b61270a7696d3b2b7",
     "by": "comparison"
   }
 }

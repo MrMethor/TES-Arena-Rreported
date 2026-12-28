@@ -15,7 +15,7 @@
     "by": "comparison"
   },
   "start-fields": {
-    "recorded": "3a2de2c0689dc6d2c0e0121cbe951de34c18e4609b5e35ed7067a85b7b87cc20",
+    "recorded": "f95b0d76f3d0785d6f5e97187f4f672d3a866429f39ce9e7251d226f39dd0108",
     "from": 0,
     "first": 1,
     "last": 750,
@@ -26,11 +26,11 @@
     "fields_only": true,
     "drew": false,
     "unsounded": [
-      "mixer",
       "opl",
-      "pcm"
+      "pcm",
+      "mixer"
     ],
-    "port": "0165eb796826e298be3dac5462eb63d85fff713e12b87f9ba2c49cba8f8cb83b",
-    "by": "census"
+    "port": "3d1241a376b4b97828a109369dbb9889b0fafcf03f51085b61270a7696d3b2b7",
+    "by": "comparison"
   }
 }
