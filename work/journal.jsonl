@@ -33308,3 +33308,4 @@
 {"t":1798419204,"cmd":"compare","args":["store","--transplant","1"],"ok":true,"session":"store","end":"match"}
 {"t":1798419204,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
 {"t":1798419367,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798419804,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
