@@ -19,7 +19,7 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 
 1. Own a copy of the game. Right now it only works with the Steam version, which is the CD-ROM 1.07 version. I haven't tested any others yet.
 2. Download the [release](https://github.com/MrMethor/TES-Arena-Rreported/releases) for your OS and unzip it.
-3. Run arena.exe.
+3. Run arena.exe (since the exe has no signature windows will show a warning, in order to run it you have to press "More Info" and "Run Anyway").
 If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
 
 ![The unzipped release: the licences folder, arena.exe and README.txt](screenshots/files.png)
