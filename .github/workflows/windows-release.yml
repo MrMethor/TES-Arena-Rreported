@@ -43,7 +43,7 @@ jobs:
           cat > notes.md <<EOF
           The Arena port for Windows x64: arena-port $(git rev-parse --short HEAD), Rrecreate $rrecreate.
 
-          - **arena-port-…-windows-x64.zip**: the port to play, arena.exe alone. Run it: it finds your copy of Arena
+          - **Arena-Rreported-….zip**: the port to play, arena.exe alone. Run it: it finds your copy of Arena
             (CD 1.07, as Steam has it; asked once if it isn't where Steam put it) and plays from the start in a window
             with sound.
           - **arena-live-…-windows-x64.zip**: the live comparison (Rrecreate M6.5). Run *Live test (M6.5).bat*: you play

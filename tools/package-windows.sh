@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Builds the port's two Windows releases on a Linux machine (a cloud session: notes/cloud.md), into dist/:
 #
-#   arena-port-REV-windows-x64.zip  the port to play: arena.exe alone (Rrecreate D226), which finds the game, unpacks
+#   Arena-Rreported-NAME.zip        the port to play: arena.exe alone (Rrecreate D226), which finds the game, unpacks
 #                                   its program and plays from power-on in a window with sound. Its settings are in it (Rrecreate
-#                                   D309); the person had arena-settings.exe left out (2026-12-27).
+#                                   D309); the person had arena-settings.exe left out (2026-12-27). NAME is the release's, as
+#                                   given: tools/package-windows.sh "Alpha 2" makes Arena-Rreported-Alpha-2.zip (the person,
+#                                   2026-12-28); none given, this port's commit. README.txt in it says both commits.
 #   arena-live-REV-windows-x64.zip  the live comparison (Rrecreate M6.5): "Live test (M6.5).bat" plays the original
 #                                   in Clockwork's window and follows the port alongside, as play-live.cmd does.
 #
@@ -29,6 +31,9 @@ fi
 port_rev="$(git -C "$here" rev-parse --short HEAD)"
 rrecreate_rev="$(git -C "$rrecreate" rev-parse --short HEAD)"
 rev="$port_rev-rrecreate-$rrecreate_rev"
+release="${1:-}"
+name="Arena-Rreported-${release:-$port_rev}"
+name="${name// /-}"
 
 (cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork --quiet)
 (cd "$here" && cargo build --release --target "$target" -p arena-port -p arena-core --quiet)
@@ -132,7 +137,7 @@ EOF
 # 1. The port to play (Rrecreate D226): arena.exe alone. Started, it finds the game where Steam put it or asks once,
 # unpacks its program and plays from power-on; nothing beside it is needed, and it makes only arena.toml (the game's
 # folder, and what its settings set) and saves\ beside itself.
-one="$work/arena-port-$rev"
+one="$work/$name"
 mkdir -p "$one/licences"
 cp "$bin_port/arena.exe" "$one/"
 crates > "$work/crates.txt"
@@ -147,7 +152,7 @@ printf '%s\n' \
   > "$work/notice1.txt"
 crlf "$work/notice1.txt" "$one/licences/README.txt"
 printf '%s\n' \
-  "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
+  "The Elder Scrolls I: Arena Rreported${release:+, $release} (build $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \
   "Start arena.exe. The settings (display, controls, keys, mods, the original's bugs) are in the game: the gear on the" \
   "main menu and on the pause screen (Esc)." \
@@ -159,9 +164,9 @@ printf '%s\n' \
   "[--ips N] [--settings FILE]; arena.exe play --actions lists the actions for the [keys] of arena.toml." \
   > "$work/readme1.txt"
 crlf "$work/readme1.txt" "$one/README.txt"
-rm -f "$dist/arena-port-$rev-windows-x64.zip"
-(cd "$work" && zip -q -r -X "$dist/arena-port-$rev-windows-x64.zip" "arena-port-$rev")
-say "release" "$dist/arena-port-$rev-windows-x64.zip"
+rm -f "$dist/$name.zip"
+(cd "$work" && zip -q -r -X "$dist/$name.zip" "$name")
+say "release" "$dist/$name.zip"
 
 # 2. The live comparison.
 two="$work/arena-live-$rev"
