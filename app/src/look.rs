@@ -102,6 +102,11 @@ impl Look<Arena, Screen> for Settings {
             _ => &[],
         }
     }
+
+    /// The main menu begins the game and the game menu is a key away in it.
+    fn icons_do(&self) -> bool {
+        true
+    }
 }
 
 /// A picture of the game's stored as it is: its header (its width and height at +4 and +6), then its pixels.

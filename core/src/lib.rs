@@ -4490,10 +4490,34 @@ impl Arena {
     }
 
     fn position_told(&mut self) {
+        let (_, text) = self.position_text();
+        self.status_formatted(text, 0x0F);
+    }
+
+    /// DS:8703's words before its first figure, and it with the player's cell.
+    fn position_text(&self) -> (usize, Vec<u8>) {
         let (x, y) = ((self.player.cell as u8) >> 1, self.player.cell >> 8);
         let format = crate::choice::text(0x3BA00 + 0x8703);
-        let text = crate::status::sprintf(&format, &[crate::status::Arg::D(i16::from(x)), crate::status::Arg::D(y as i16)]);
-        self.status_formatted(text, 0x0F);
+        let words = format.iter().position(|&c| c == b'%').unwrap_or(format.len());
+        let text =
+            crate::status::sprintf(&format, &[crate::status::Arg::D(i16::from(x)), crate::status::Arg::D(y as i16)]);
+        (words, text)
+    }
+
+    /// The settings' `position` (Rrecreate D314): the player's place in the status line through the world's next pass, but
+    /// where a message of the game's is there. DS:7979 stays as the game's texts left it.
+    pub(crate) fn position_kept(&mut self) {
+        if self.stage != Stage::Game || self.waits_at() != "play" {
+            return;
+        }
+        let (words, text) = self.position_text();
+        let (at, shown) = &self.status_own;
+        let own =
+            self.status.text == STATUS_FORMATTED && *at == STATUS_FORMATTED && shown.get(..words) == text.get(..words);
+        if self.status.timer == 0 || own {
+            self.status_own = (STATUS_FORMATTED, text);
+            self.status = Status::shown(STATUS_FORMATTED, 2);
+        }
     }
 
     /// A text formatted into DS:7979 and shown in the status line for `timer` passes (`status_text` 7979h).

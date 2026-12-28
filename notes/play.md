@@ -12,8 +12,8 @@ target/release/arena.exe play --start .rrc/start/cell-0
 ```
 
 - From a dungeon snapshot instead: `rrc start cell --tick N` with N at or after the world's first tick.
-- The keys of the world are the game's actions (`core/src/actions.rs`, Rrecreate D162), the lines of the settings' CONTROLS page
-  (D312): two keys each, the presets Original and WASD (`app/src/keys.rs`), kept in `arena.toml` under `[keys]`; `arena play
+- The keys of the world are the game's actions (`core/src/actions.rs`, Rrecreate D162), the lines of the settings' KEYBINDS page
+  (D312, D314): two keys each, the presets Classic and Modern (`app/src/keys.rs`, with the six that begin with no key), kept in `arena.toml` under `[keys]`; `arena play
   --actions` lists them, `arena play --start DIR --settings FILE` plays with such a file. Each still reaches the port as the keys the
   original reads, so play under any controls is the comparisons' program. They hold in the world's pass only (`Live::commands`: the
   sync point `play`): on a screen, over a message and where text is written a key is its own (a list's arrows, Enter, Esc).

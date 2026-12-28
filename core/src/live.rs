@@ -7,7 +7,7 @@
 use rrc_platform::options::GameOption;
 use rrc_platform::{Host, Live, MouseDriver, Next};
 use rrc_runtime::Inputs;
-use rrc_runtime::actions::Pc;
+use rrc_runtime::actions::{Action, Pc};
 use rrc_runtime::original::program;
 
 use crate::buttons::Screen;
@@ -116,24 +116,74 @@ impl Live for Arena {
     // `arena play --ips N`'s.
     const PACE: &'static str = include_str!("../../pace.toml");
     /// The game's actions in the world (`actions.rs`, Rrecreate D162), which the player's own keys stand for (D312).
-    const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
+    const ACTIONS: &'static [Action] = crate::actions::ACTIONS;
 
-    /// F4's pixelation, the dissolve between two screens: the original has it in the player's record alone (`player_flags` & 2),
-    /// so its opening and a new game's story always dissolve (Rrecreate D313).
-    const OPTIONS: &'static [GameOption] = &[GameOption {
-        name: "pixelation",
-        what: "Pixelation",
-        explains: "One screen dissolves into the next in dots, the opening's pictures too. F4 turns it on and off in the game.",
-    }];
+    /// What the original has on a key alone and keeps in a saved game or nowhere, so that its opening and a new game have them as
+    /// they begin (Rrecreate D313, D314): the pixelation (F4: `player_flags` & 2, off with it set), the hit's shake (F3: `options`
+    /// bits 1 and 2), the compass (F8: `player_state` 2000h, which a new game sets), the player's place (F2, for 15 passes there),
+    /// the game speed (`-` and `=`: 0 to 9, each a count of the timer's a pass waits longer).
+    const OPTIONS: &'static [GameOption] = &[
+        GameOption::switch(
+            "pixelation",
+            "Pixelation",
+            "One screen dissolves into the next in dots, the opening's pictures too. F4 in the original.",
+            true,
+        ),
+        GameOption {
+            name: "hit",
+            what: "Hit effect",
+            explains: "What the view does when you are hit: it rolls, rolls further, or is hatched over. F3 in the original.",
+            values: &["Normal roll", "Severe roll", "Cross hatch"],
+            begins: 0,
+            scale: false,
+        },
+        GameOption::switch(
+            "compass",
+            "Compass",
+            "The compass at the top of the view, where the place has one. F8 in the original.",
+            true,
+        ),
+        GameOption::switch(
+            "position",
+            "Position",
+            "Your cell on the level's map, always in the line over the view. The original shows it for 15 passes on F2.",
+            false,
+        ),
+        GameOption {
+            name: "speed",
+            what: "Game speed",
+            explains: "Each step down holds every pass of the world 1/18 of a second longer. The first does nothing unless its bug is fixed. - and = in the original.",
+            values: &["-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1", "Normal"],
+            begins: 9,
+            scale: true,
+        },
+    ];
 
-    /// Off with the flag set; the player set it where F4 is down as `key_pressed` saw it go down (`+0481E`).
-    fn option(&self, _: &str) -> (bool, bool) {
-        let seen = crate::actions::PIXELATION.key().and_then(|key| self.keys.seen.get(key));
-        (self.player.flags & 2 == 0, seen.is_some_and(|seen| *seen != 0))
+    /// The player set it where its key is down as `key_pressed` saw it go down (`+0481E`, `+25520`, `+0495A`).
+    fn option(&self, name: &str) -> (usize, bool) {
+        use crate::actions::{COMPASS, F3, FASTER, PIXELATION, SLOWER};
+        let seen = |action: &Action| {
+            let seen = action.key().and_then(|key| self.keys.seen.get(key));
+            seen.is_some_and(|seen| *seen != 0)
+        };
+        match name {
+            "pixelation" => (usize::from(self.player.flags & 2 == 0), seen(PIXELATION)),
+            "hit" => (usize::from(self.shake.options >> 1 & 3).min(2), seen(F3)),
+            "compass" => (usize::from(self.player.state & 0x2000 != 0), seen(COMPASS)),
+            "speed" => (9 - usize::from(self.keys.speed).min(9), seen(FASTER) || seen(SLOWER)),
+            // The line goes by itself: said again after each pass.
+            _ => (0, false),
+        }
     }
 
-    fn set_option(&mut self, _: &str, on: bool) {
-        self.player.flags = self.player.flags & !2 | if on { 0 } else { 2 };
+    fn set_option(&mut self, name: &str, to: usize) {
+        match name {
+            "pixelation" => self.player.flags = self.player.flags & !2 | if to == 0 { 2 } else { 0 },
+            "hit" => self.shake.options = self.shake.options & !6 | (to as u8 & 3) << 1,
+            "compass" => self.player.state = self.player.state & !0x2000 | if to == 0 { 0 } else { 0x2000 },
+            "speed" => self.keys.speed = 9 - to.min(9) as u8,
+            _ => self.position_kept(),
+        }
     }
 
     fn waits_at(&self) -> &'static str {
@@ -692,6 +742,60 @@ mod tests {
         }
         devices.until = us + 14_286;
         assert_eq!(state.due(&devices, us), Some(us + 14_286), "a retrace waited for first");
+    }
+
+    #[test]
+    fn the_settings_options_are_the_game_s_own_and_leave_the_rest_of_it() {
+        let new = Arena { stage: crate::Stage::Game, ..Arena::default() };
+        let mut state = new.clone();
+        for option in Arena::OPTIONS.iter().filter(|option| option.name != "position") {
+            for to in 0..option.values.len() {
+                state.set_option(option.name, to);
+                assert_eq!(state.option(option.name), (to, false), "{}", option.name);
+            }
+            state.set_option(option.name, new.option(option.name).0);
+        }
+        assert_eq!(state, new);
+        // As a new game has them (`+2204C`): dissolved, the plain roll, the compass, no wait.
+        state.player.state |= 0x2000;
+        for option in Arena::OPTIONS {
+            assert_eq!(state.option(option.name).0, option.begins, "{}", option.name);
+        }
+        // Set by its own key: the player's.
+        state.keys.seen = vec![0; 0x80];
+        state.keys.seen[0x3D] = 1;
+        assert_eq!((state.option("hit").1, state.option("speed").1), (true, false));
+    }
+
+    #[test]
+    fn the_player_s_place_stays_in_the_status_line_but_for_the_game_s_own_messages() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            return;
+        }
+        let mut state = Arena { stage: crate::Stage::Game, ..Arena::default() };
+        let formatted = state.formatted.clone();
+        let mut said = |state: &mut Arena, cell| {
+            state.player.cell = cell;
+            state.set_option("position", 1);
+            String::from_utf8_lossy(&state.status_own.1).into_owned()
+        };
+        let first = said(&mut state, 0x0C14);
+        assert!(first.contains("10") && first.contains("12"), "{first}");
+        assert_ne!(state.status.timer, 0);
+        assert_ne!(said(&mut state, 0x0C16), first, "it goes with the player");
+        assert_eq!(state.formatted, formatted, "what an automap note copies");
+        // A message of the game's is read to its end, then it is there again.
+        state.status = crate::Status::shown(0x8911, 5);
+        said(&mut state, 0x0C16);
+        assert_eq!((state.status.text, state.status.timer), (0x8911, 5));
+        state.status.timer = 0;
+        said(&mut state, 0x0C16);
+        assert_eq!(state.status.text, crate::STATUS_FORMATTED);
+        // Not where the world isn't walked.
+        state.status.timer = 0;
+        state.stage = crate::Stage::MainMenu;
+        said(&mut state, 0x0C16);
+        assert_eq!(state.status.timer, 0);
     }
 
     #[test]

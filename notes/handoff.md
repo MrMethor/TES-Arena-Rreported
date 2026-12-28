@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-28, what the original has on a key alone made settings** (the person's; Rrecreate D314): `Live::OPTIONS` in `core/src/live.rs`
+  has the pixelation (F4), the hit's effect (F3), the compass (F8), the player's place (F2) and the game speed (`-`, `=`), rows of the
+  DISPLAY page; their keys begin with none (`app/src/keys.rs`). In a window the state has them as the page says before the first
+  pass and after each, a loaded game's own put back; in a comparison nothing is given. The place is F2's text said again after each
+  pass of the world (`position_kept`), not over a message of the game's and not into DS:7979, whose rest an automap note copies. The speed's
+  first step does nothing with `speed_wait_one_short` kept, which the page says. The presets are Classic and Modern, the keys on the
+  page KEYBINDS, Esc's action not listed, Delete a key like the others, and F12 no longer opens the settings: the two gears do, always there.
 - **2026-12-28, three things of the person's on the release e8911ef1f** (Rrecreate D313). F4's pixelation holds for the opening and a new
   game's story too: the original has it in the player's record alone (`player_flags` & 2, tested by `+16937`), so nothing before a
   game went by it. The program keeps it (`Live::OPTIONS` in `core/src/live.rs`, `[options]` in `arena.toml`, a row of the DISPLAY

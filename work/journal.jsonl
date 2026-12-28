@@ -33339,3 +33339,6 @@
 {"t":1798463675,"cmd":"show","args":["--session","savecancel","--ticks"],"ok":false}
 {"t":1798465341,"cmd":"mods","ok":true}
 {"t":1798465681,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798466828,"cmd":"sources","ok":true}
+{"t":1798468471,"cmd":"mods","ok":true}
+{"t":1798468665,"cmd":"mods","args":["--bugs"],"ok":true}
