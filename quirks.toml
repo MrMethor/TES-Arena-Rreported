@@ -1386,6 +1386,18 @@ mended = "the exit code runs."
 provenance = "agent"
 
 [[quirk]]
+name = "message_off_bare"
+at = "ACD.EXE+1738A"
+what = "a message box answered by a click is taken off, and the pass then waits there until the mouse button is let go, before the compass and the pointer are drawn and the view copied: the view stands without them for as long as the click lasts"
+fix = "the view is shown with its compass and pointer as soon as the box is off"
+shown = "test tests::a_view_a_message_was_taken_off_both_ways: a pass played live that waits for the button there shows the view as the box left it; fixed, whole"
+plain = "Compass vanishes as a click closes a message"
+explains = "A message's box is removed on the press, and the loop then polls the mouse until the button is up. The compass and the pointer are drawn after that poll, so both are missing for the length of the click."
+mended = "the compass and the pointer are drawn before the poll."
+fixed = true
+provenance = "agent"
+
+[[quirk]]
 name = "missile_no_element_held_by_pointer"
 at = "ACD.EXE+2A5D3"
 what = "missile_picture returns for a spell of element 5 (no element) without setting DX, so missile_launch (+2A01D) holds the missile DX less one passes with DX left by the mouse zones (+28667) as the pointer's height: 12 in the view, an aimed spell of no element hangs 11 passes where it was thrown before it flies"
@@ -1449,6 +1461,18 @@ shown = "escortleaves tick 7: spells.general[4680]"
 plain = "An escort leaves a day early, unwarned"
 explains = "The deadline check for escorts is reversed. The companion already leaves during the last day. The reminder meant for that day only shows once the deadline is past."
 mended = "reminder on the last day, leaves after it."
+provenance = "agent"
+
+[[quirk]]
+name = "pause_exit_cut"
+at = "ACD.EXE+25A19"
+what = "DROP TO DOS from the game menu (+259FB) goes straight to +220CD: no fade, the music cut off, where the main menu's Exit (+011B1) fades both first"
+fix = "the picture and the music fade out first, as the main menu's Exit"
+shown = "test menus::tests::the_program_left_from_the_game_menu_both_ways: kept, nothing is drawn and the song plays on to the end; fixed, the screen darkened and the song let go"
+plain = "No fade when leaving from the pause screen"
+explains = "DROP TO DOS on the pause screen jumps straight to the exit routine. The main menu's Exit fades the palette to black and the song to silence first."
+mended = "the pause screen's exit fades the same way."
+fixed = true
 provenance = "agent"
 
 [[quirk]]
@@ -1765,6 +1789,18 @@ shown = "sheetdrop tick 22: mouse.before"
 plain = "Closing a screen also clicks what is behind it"
 explains = "Clicks are found by comparing the buttons with their state in the last world frame. A menu opened in between doesn't update that. A button held when it opened counts as a click after it closes."
 mended = "updated when a screen closes."
+fixed = true
+provenance = "agent"
+
+[[quirk]]
+name = "scroll_film_over_last_picture"
+at = "ACD.EXE+0618F"
+what = "a film once played (+23086), pointer_drawn's 400h stays set: the scroll of the opening after a death (+01246), or of the story of a game begun again, is drawn over what the buffer held (+05A6A, colour 0 left out), not over a cleared one (+0942A): the quote's letters stay under it in the scroll's palette, green"
+fix = "the buffer is cleared before a show's scroll, as from power-on"
+shown = "death tick 5: the screen"
+plain = "Quote's text left behind the opening scroll"
+explains = "Playing any film sets a flag that lays the next one over the screen buffer without clearing it. Nothing resets the flag before the opening's scroll, so the quote stays under it in the scroll's palette."
+mended = "the buffer is cleared before the scroll."
 fixed = true
 provenance = "agent"
 

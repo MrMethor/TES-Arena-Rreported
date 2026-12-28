@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-28, the person's nine points on the release 5468ab6b5** (Rrecreate D315). Tones held into the opening's film: a song stopped in
+  a live pass that had waited lost its note-offs, as the services of the wait were served again after the stop (`music::Driver::begin`
+  takes the pass's runs, `stop_song` brings the volume to 0 first when played live). The quote behind the scroll: quirk
+  `scroll_film_over_last_picture`. A stutter as windows close, three causes: with the pixelation off, the dissolve's wait was still held
+  (`transitions::pixelated` says it left out; the rest menu stood 0.6 s), a key held to walk was let go with the click, and a message's
+  view stood without its compass and pointer while the button was down (quirk `message_off_bare`). DROP TO DOS fades to black (quirk
+  `pause_exit_cut`). Classic has every original key, Modern leaves the six settings' out: who had chosen Modern sees "Custom" until
+  they choose it again. To look for such holds: every window opened and closed from a start of `rrc start`, fades and pixelation off.
 - **2026-12-28, what the original has on a key alone made settings** (the person's; Rrecreate D314): `Live::OPTIONS` in `core/src/live.rs`
   has the pixelation (F4), the hit's effect (F3), the compass (F8), the player's place (F2) and the game speed (`-`, `=`), rows of the
   DISPLAY page; their keys begin with none (`app/src/keys.rs`). In a window the state has them as the page says before the first

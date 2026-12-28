@@ -151,12 +151,22 @@ impl Arena {
             if let Some(choice) = self.choice_poll(tick, &drop_box()) {
                 self.dropping = false;
                 if choice == Some(0) {
+                    self.pause_left(tick);
                     self.dropped_files();
                     self.ended = true;
                 }
                 return;
             }
             arrived = true;
+        }
+    }
+
+    /// Quirk `pause_exit_cut` (`+25A19`): the program left from the game menu with nothing before it. Fixed, as from the main
+    /// menu's Exit (`Arena::main_menu`): the palette faded to black, the music let go.
+    fn pause_left(&mut self, tick: &Tick) {
+        if !rrc_runtime::keeps("pause_exit_cut") {
+            self.drawn.push(crate::drawn::Drawn::Darkened);
+            self.music_driver.stop_song(tick);
         }
     }
 
@@ -200,5 +210,31 @@ impl Arena {
             other => unported(&format!("the game menu's button at 3542:{other:04X}")),
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rrc_runtime::{Simulation, Tick};
+
+    use crate::Arena;
+    use crate::drawn::Drawn;
+
+    #[test]
+    fn the_program_left_from_the_game_menu_both_ways() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            eprintln!("skipped: no game (RRC_GAME)");
+            return;
+        }
+        let left = || {
+            let mut a = Arena::start();
+            a.music_driver.song_file = Some(1);
+            let inputs = rrc_platform::inputs(&[]);
+            a.pause_left(&Tick { number: 1, sync: "choice_wait", inputs: &inputs, spun: None, next: None });
+            (a.drawn.contains(&Drawn::Darkened), a.music_driver.song_file.is_none())
+        };
+        assert_eq!(left(), (false, false), "at once");
+        rrc_runtime::fix("pause_exit_cut");
+        assert_eq!(left(), (true, true), "the screen dark first, the song let go");
     }
 }

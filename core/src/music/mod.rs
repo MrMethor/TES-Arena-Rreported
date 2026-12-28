@@ -54,6 +54,9 @@ pub enum Run {
     Call(u16),
 }
 
+/// What of the driver isn't state ([`Driver::take_runs`]).
+pub type Runs = (VecDeque<Run>, usize, Vec<Run>, bool);
+
 /// The driver: its sequencer and its synthesizer, the game's side of it, and the OPL writes of the pass.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Driver {
@@ -76,12 +79,16 @@ pub struct Driver {
     /// Played live: the pass's services and calls as they came, for it to be run again by (Rrecreate D273).
     #[serde(skip)] // not fed: set at each pass's start (`begin`)
     pub log: Vec<Run>,
+    #[serde(skip)] // not fed: set at each pass's start (`begin`)
+    pub live: bool,
 }
 
 impl Driver {
     /// A pass begins: its services and the game's calls, as the hooks give them (D174).
-    pub fn begin(&mut self, runs: &[(String, Call)]) {
-        self.runs = runs
+    pub fn begin(&mut self, inputs: &rrc_runtime::Inputs) {
+        self.live = inputs.is_live();
+        self.runs = inputs
+            .runs()
             .iter()
             .filter_map(|(name, call)| match name.as_str() {
                 SERVICE => Some(Run::Service),
@@ -117,13 +124,15 @@ impl Driver {
         runs.len()
     }
 
-    /// The pass's runs not made yet, taken out (the state rebuilt in the pass: a load), and given back.
-    pub fn take_runs(&mut self) -> VecDeque<Run> {
-        std::mem::take(&mut self.runs)
+    /// What isn't state, taken out (the state rebuilt in the pass: a load) and given back: the pass's runs not made yet, how
+    /// many were, those made as they came, and whether it is played live. A pass that went on after a load without the last
+    /// two made its song's sound otherwise as it was run again.
+    pub fn take_runs(&mut self) -> Runs {
+        (std::mem::take(&mut self.runs), self.made, std::mem::take(&mut self.log), self.live)
     }
 
-    pub fn give_runs(&mut self, runs: VecDeque<Run>) {
-        self.runs = runs;
+    pub fn give_runs(&mut self, runs: Runs) {
+        (self.runs, self.made, self.log, self.live) = runs;
     }
 
     /// The pass ends: the services after the game's last call.
@@ -152,8 +161,12 @@ impl Driver {
     /// The game calls `function`: the services the timer made before it, in order; the call taken off (the
     /// digitized sound's calls through the same dispatcher, and the music's the port doesn't make, passed over).
     fn call(&mut self, function: u16) {
-        if let Some(at) = self.runs.iter().position(|run| *run == Run::Call(function)) {
-            let before: Vec<Run> = self.runs.drain(..=at).collect();
+        let found = self.runs.iter().position(|run| *run == Run::Call(function)).map(|at| at + 1);
+        // Played live, a pass that goes on after a wait has the runs until it alone: a call past them comes after them all,
+        // the services the wait took. Left to the pass's end they came after the song's stop, whose notes off then counted
+        // as heard before the wait: its held notes sounded on into the next song.
+        if let Some(to) = found.or_else(|| self.live.then_some(self.runs.len())) {
+            let before: Vec<Run> = self.runs.drain(..to).collect();
             self.made += before.len();
             for run in before {
                 if run == Run::Service {
@@ -279,7 +292,12 @@ impl Driver {
         // The wait by the display (+06B98), a second on any PC: the song fades in it.
         tick.inputs.waited_for(70);
         self.call(STOP_SEQ);
-        let Driver { xmidi, synth, opl, song, .. } = self;
+        let Driver { xmidi, synth, opl, song, live, .. } = self;
+        // At full speed the wait can be shorter than the fade (a black screen isn't waited on): what is left of the fade at
+        // once, for a note let go before it is silent sounds on for seconds, into the next song.
+        if *live && !xmidi.is_silent(*song) {
+            xmidi.set_rel_volume(synth, opl, *song, 0, 0);
+        }
         xmidi.stop(synth, opl, *song);
         self.call(REL_SEQ_HND);
         self.xmidi.release(self.song);
@@ -326,4 +344,68 @@ pub const DS: u32 = 0x3BA00;
 pub fn name_at(offset: u16) -> Vec<u8> {
     let bytes = rrc_runtime::original::program().bytes(DS + u32::from(offset), 13);
     bytes.iter().take_while(|&&b| b != 0).copied().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
+    use rrc_runtime::{Simulation, Tick};
+
+    use crate::Arena;
+
+    /// The voices with a note on after `writes`, and those let go in them past the first `from` before they were silent.
+    fn voices(writes: &[(u16, u8)], from: usize) -> (Vec<u16>, Vec<u16>) {
+        const CARRIERS: [u16; 9] = [3, 4, 5, 11, 12, 13, 19, 20, 21];
+        let mut registers = [0u8; 0x200];
+        let mut loud = Vec::new();
+        for (n, &(at, value)) in writes.iter().enumerate() {
+            let (bank, voice) = (at & 0x100, (at & 0xFF).wrapping_sub(0xB0));
+            if n >= from && voice < 9 && registers[usize::from(at)] & !value & 0x20 != 0 {
+                let level = registers[usize::from(bank | (0x40 + CARRIERS[usize::from(voice)]))] & 0x3F;
+                loud.extend((level != 0x3F).then_some(bank | voice));
+            }
+            registers[usize::from(at)] = value;
+        }
+        let on = (0..0x200).filter(|at| (0xB0..0xB9).contains(&(at & 0xFF)) && registers[usize::from(*at)] & 0x20 != 0);
+        (on.collect(), loud)
+    }
+
+    /// Played live, a song is stopped in a pass that waits and is run again after it: its notes are let go, silent, however
+    /// short the wait was, and what was heard while it waited is what the pass makes again.
+    #[test]
+    fn a_song_stopped_in_a_live_pass_leaves_no_note_on() {
+        if std::env::var_os("RRC_GAME").is_none() {
+            eprintln!("skipped: no game (RRC_GAME)");
+            return;
+        }
+        let stops = |song: &super::Driver, inputs: &rrc_runtime::Inputs| {
+            let (mut song, tick) = (song.clone(), Tick { number: 1, sync: "play", inputs, spun: None, next: None });
+            song.begin(inputs);
+            let stopped = catch_unwind(AssertUnwindSafe(|| song.stop_song(&tick))).is_ok();
+            song.finish();
+            (song, stopped)
+        };
+        for waited in [0, 20, 120] {
+            let mut song = Arena::start().music_driver;
+            song.init();
+            song.start_song(&super::name_at(crate::INTRO_SONG), 100);
+            let mut all = std::mem::take(&mut song.opl);
+            while voices(&all, 0).0.len() < 4 {
+                all.extend(song.serve_live(1));
+            }
+            let mut inputs = rrc_platform::inputs(&[]).live();
+            let (mut waits, stopped) = stops(&song, &inputs);
+            assert!(!stopped, "a second's wait");
+            let mut heard = std::mem::take(&mut waits.opl);
+            heard.extend(waits.serve_live(waited));
+            inputs.poll(&rrc_platform::inputs(&[]));
+            inputs.again(waits.runs());
+            let (again, stopped) = stops(&song, &inputs);
+            assert!(stopped && again.opl.starts_with(&heard), "waited {waited}");
+            let wait_ended = all.len() + heard.len();
+            all.extend(again.opl);
+            assert_eq!(voices(&all, wait_ended), (vec![], vec![]), "waited {waited}");
+        }
+    }
 }

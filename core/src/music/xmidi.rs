@@ -425,6 +425,11 @@ impl Sequencer {
         self.seq(handle).map_or(0xFFFF, |s| s.status)
     }
 
+    /// Whether the sequence's volume is 0 now, or it has none.
+    pub fn is_silent(&mut self, handle: u16) -> bool {
+        self.seq(handle).is_none_or(|s| s.vol_percent == 0)
+    }
+
     /// `set_rel_volume` (B1h): the volume's target; at once (`XMIDI_volume`) without a gradient, else in steps of
     /// `grad` ms over the difference.
     pub fn set_rel_volume(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, handle: u16, volume: u16, grad: u16) {

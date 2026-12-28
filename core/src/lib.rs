@@ -2151,7 +2151,7 @@ impl Simulation for Arena {
     /// with arguments `+11FAA` their sound options; the intro (+01246) reads the mouse (update_mouse); the main
     /// menu's screen of buttons (`main_menu.rs`) to its first poll.
     fn power_on(&mut self, tick: &Tick) {
-        self.music_driver.begin(tick.inputs.runs());
+        self.music_driver.begin(tick.inputs);
         self.menu_return = FROM_MENU;
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
@@ -2205,7 +2205,7 @@ impl Simulation for Arena {
     fn step(&mut self, tick: &Tick) {
         self.music_driver.opl.clear();
         // The music driver follows the pass's services and calls in their order (D174), its last services at the end.
-        self.music_driver.begin(tick.inputs.runs());
+        self.music_driver.begin(tick.inputs);
         self.map_blocks = tick
             .inputs
             .runs()
@@ -3481,14 +3481,14 @@ impl Arena {
 
     /// `+16937`: the buffer dissolved to the screen, unless `player_flags` & 2 (F4's pixelation off).
     pub(crate) fn dissolve(&mut self) {
-        if self.player.flags & 2 == 0 {
+        if transitions::pixelated(self.player.flags) {
             self.drawn.push(drawn::Drawn::Dissolve);
         }
     }
 
     /// `+16937` in a rectangle (x, y, width, height), unless `player_flags` & 2.
     pub(crate) fn dissolve_in(&mut self, rect: [u16; 4]) {
-        if self.player.flags & 2 == 0 {
+        if transitions::pixelated(self.player.flags) {
             self.drawn.push(drawn::Drawn::DissolveIn(rect));
         }
     }
@@ -6478,6 +6478,10 @@ impl Screen {
                 }
                 None => self.records(scene.drawn, frame),
             }
+            if halted && scene.modal == Modal::World && click_waited_bare(scene.drawn) {
+                self.after_hotkeys(scene, frame, compass_at.is_none());
+                self.stopped = Some((frame.clone(), self.pending.len()));
+            }
             return;
         }
         let after = &scene.drawn[compass_at.unwrap_or(0)..];
@@ -7885,6 +7889,16 @@ fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
     Some(start..end + 1 + after)
 }
 
+/// Whether a pass played live waits where a message box was taken off, the click that answered it still down (+1738A), and the
+/// view is to be shown whole there: quirk `message_off_bare`, fixed; kept, it is on the screen without the compass and the
+/// pointer until then.
+fn click_waited_bare(drawn: &[drawn::Drawn]) -> bool {
+    let [before @ .., drawn::Drawn::Stops] = drawn else { return false };
+    let copies = |d: &&drawn::Drawn| matches!(d, drawn::Drawn::Dissolve | drawn::Drawn::Copied);
+    let off = before.iter().rev().find(|d| !copies(d));
+    matches!(off, Some(drawn::Drawn::TextBoxEnd)) && !rrc_runtime::keeps("message_off_bare")
+}
+
 /// The port, with what is `beside` it (Rrecreate D303, D309): a comparison's run, or played (from power-on, or `play --start
 /// DIR`, from where `rrc start` left the original).
 pub fn main(beside: impl Into<rrc_platform::mods::Beside<Arena, Screen>>) -> std::process::ExitCode {
@@ -7919,7 +7933,7 @@ impl Boxes<'_> {
         (font, tiles, colour): (u32, interface::Tiles, u8),
     ) {
         let dissolve = |drawn: &mut Vec<drawn::Drawn>| {
-            if player_flags & 2 == 0 {
+            if transitions::pixelated(player_flags) {
                 drawn.push(drawn::Drawn::Dissolve);
             }
         };
@@ -8009,6 +8023,19 @@ mod tests {
         assert_eq!(last, b"1 gp");
         assert_eq!(&buffer[10 * 320 + 32..10 * 320 + 38], [7; 6], "Dagger from 32");
         assert_eq!((buffer[10 * 320 + 31], buffer[10 * 320 + 202]), (0, 7), "1 at 202");
+    }
+
+    /// Quirk `message_off_bare`, a pass played live that waits for a click's button: shown whole once its box is off, fixed.
+    #[test]
+    fn a_view_a_message_was_taken_off_both_ways() {
+        use drawn::Drawn::{Compass, Copied, Dissolve, Stops, TextBoxEnd, Wait};
+        let off = [Compass, TextBoxEnd, Dissolve, Copied, Copied, Stops];
+        assert!(!click_waited_bare(&off));
+        rrc_runtime::fix("message_off_bare");
+        assert!(click_waited_bare(&off));
+        for other in [&off[..5], &[Compass, Copied, Stops], &[TextBoxEnd, Copied, Wait, Stops]] {
+            assert!(!click_waited_bare(other), "{other:?}");
+        }
     }
 
     /// Quirk `list_row_colour_stack`: kept, the row goes astray (nothing drawn of it); fixed, the colour set and the

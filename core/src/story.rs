@@ -159,7 +159,7 @@ impl Arena {
             match *act {
                 Act::Release => self.release_wait(tick),
                 Act::Flc(name) => {
-                    let over = self.flc_over_clip();
+                    let over = self.show_over_clip();
                     self.flc_once(tick, name, &mut story, over);
                 }
                 Act::Black => story.shown.push(Step::Black),
@@ -175,7 +175,7 @@ impl Arena {
                 Act::Pictures { name, digit, table, count, esc: site } => {
                     for n in 0..count {
                         let (picture, retraces) = table_picture(name, digit, table, n);
-                        let dissolved = self.player.flags & 2 == 0;
+                        let dissolved = crate::transitions::pixelated(self.player.flags);
                         let held = self.kept_wait(tick, retraces);
                         story.shown.push(Step::Picture(picture, held, dissolved));
                         if esc(tick, site) {
@@ -207,6 +207,14 @@ impl Arena {
     pub(crate) fn flc_over_clip(&self) -> Option<[u16; 4]> {
         let c = |i: usize| self.clip.get(i).copied().unwrap_or(0);
         (self.flc_over != 0).then(|| [c(0), c(1), c(2), c(3)])
+    }
+
+    /// The same for a show's FLC: once a cinematic played, `pointer_drawn`'s 400h is never cleared for the intro after a
+    /// death or the story of a game begun new, and the scroll unrolls over what the buffer had, the quote's text or the main
+    /// menu, in its own palette (quirk `scroll_film_over_last_picture`). Fixed, the buffer is cleared for it, as for the
+    /// first.
+    fn show_over_clip(&self) -> Option<[u16; 4]> {
+        self.flc_over_clip().filter(|_| rrc_runtime::keeps("scroll_film_over_last_picture"))
     }
 
     /// `+0654A`, DS:A902's 200h clear: each frame decoded and copied into the buffer, then a key in the queue
@@ -368,7 +376,7 @@ impl Arena {
                         live.next_act();
                         continue;
                     }
-                    let clip = self.flc_over_clip();
+                    let clip = self.show_over_clip();
                     story.shown.push(Step::Flc { flc: name.to_owned(), frame: next, palette: next == 0, clip });
                     live.at = At::Flc { next: next + 1, frames, delay, shown: count };
                     break false;
@@ -396,7 +404,7 @@ impl Arena {
                         continue;
                     }
                     let (picture, retraces) = table_picture(name, digit, table, n);
-                    let dissolved = self.player.flags & 2 == 0;
+                    let dissolved = crate::transitions::pixelated(self.player.flags);
                     story.shown.push(Step::Picture(picture, retraces, dissolved));
                     live.at = At::Kept { n, since: None, retraces };
                     break false;

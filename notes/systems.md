@@ -682,8 +682,8 @@ menu's screen of buttons begins its first round by waiting for the button to be 
   cinematic left it (the census of afe99d4 found the port clearing it before them, by `questfiregem`'s tick 18). With it, `+0618F` (AX 2) draws
   an FLC's frames over the buffer within the clip, colour 0 left out (`+05A6A`); without it the buffer is cleared
   first (`+0942A`, `+059D8`). So the intro after a death draws SCROLL.FLC over the quote (QUOTE.IMG) its story
-  showed, where from power-on it clears it: a drawing the game goes on the same through, reproduced, not a bug
-  registered (it changes nothing the game does). Mapped as `flc_over` (`pointer_drawn`, mask 400h).
+  showed, where from power-on it clears it: the quote's letters stay under the scroll, green in its palette (the person saw
+  it: quirk `scroll_film_over_last_picture`, begun fixed). Mapped as `flc_over` (`pointer_drawn`, mask 400h).
 - The game's main (`+010A3`): `player_flags` & 7FFFh, the clip the screen's, the intro (`+01246`: its song and
   show), the main menu (`+010C9`). The main menu's first pass ends at its wait before the pointer is drawn
   (`Drawn::MainMenu`).
@@ -953,7 +953,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The right click (`+28542`): gives up what waits for a click; the spell points back from `spell_cost_paid`
   (DS:0F84, the last cast's: quirk `right_click_refunds_last_cast`, UESP's glitch); then `+256AF` (quirk
   `pilfer_cancel_tests_other_flags`).
-- DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, `+220CD`: the memory
+- DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, `+220CD` at once, with no
+  fade of the screen or the song as at the main menu's Exit (quirk `pause_exit_cut`, begun fixed): the memory
   and drivers given back, the screen's mode, then `in*.64`, `re*.64`, `eq*.??`, `gl*.??` and `*.$*` (DS:3B02)
   deleted from the drive's root, DS:3A67 printed and the program left (`mov sp,[1040h]`, `ret far`), so the menu's
   own deletions after the call (`+25A1E`: `in*.64`, `log.64`, `re*.64`) never run and `LOG.64` stays: changes nothing,
@@ -2379,6 +2380,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   without a journey, the level read back; R C 1 Enter, the vision at the rest's end) matches whole, lockstep too.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
+- A message box answered by a click (`+1730C`) is taken off on the press; the pass then waits at `+1738A` until the button is up, before
+  the compass and the pointer: the view stands without them for the click (quirk `message_off_bare`, begun fixed). The choice boxes wait
+  for the button before they are taken off.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,
   which at a keeper clicked in the world's pass (`+1F692`, after the compass) is the view's (top row 22, not the
   screen's 49); its choice (Y or N) stops the pass before the interface, the pointer and the view's copy, so the

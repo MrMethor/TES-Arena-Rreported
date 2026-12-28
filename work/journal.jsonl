@@ -33345,3 +33345,48 @@
 {"t":1798469997,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
 {"t":1798472155,"cmd":"pass","args":["--help"],"ok":false}
 {"t":1798472816,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at b9c73bc started 1798470040"}
+{"t":1798472913,"cmd":"quirk","args":["scroll_film_over_last_picture","--at","ACD.EXE+0618F","--what","a film once played (+23086), pointer_drawn's 400h stays set: the scroll of the opening after a death (+01246), or of the story of a game begun again, is drawn over what the buffer held (+05A6A, colour 0 left out), not over a cleared one (+0942A): the quote's letters stay under it in the scroll's palette, green","--fix","the buffer is cleared before a show's scroll, as from power-on","--plain","Quote's text left behind the opening scroll"],"ok":true}
+{"t":1798472913,"cmd":"quirk","args":["pause_exit_cut","--at","ACD.EXE+25A1B","--what","DROP TO DOS from the game menu (+259FB) goes straight to +220CD: no fade, the music cut off, where the main menu's Exit (+011B1) fades both first","--fix","the picture and the music fade out first, as the main menu's Exit","--plain","No fade when leaving from the pause screen"],"ok":true}
+{"t":1798472914,"cmd":"show","args":["--asm","ACD.EXE+259FB"],"ok":true,"sourced":3}
+{"t":1798472914,"cmd":"show","args":["--asm","ACD.EXE+011B1"],"ok":true}
+{"t":1798473076,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798473076,"cmd":"compare","args":["sheethelmquit","--transplant","1"],"ok":true,"session":"sheethelmquit","end":"match"}
+{"t":1798473084,"cmd":"compare","args":["sheethelmquit","--transplant","1","--fix","pause_exit_cut"],"ok":true}
+{"t":1798473117,"cmd":"compare","args":["death","--transplant","1","--fix","scroll_film_over_last_picture"],"ok":false}
+{"t":1798473408,"cmd":"compare","args":["streets","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473408,"cmd":"compare","args":["menuloaddeathexit","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473409,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473409,"cmd":"compare","args":["newgame","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473410,"cmd":"compare","args":["mainload","--played","--fast"],"ok":true}
+{"t":1798473411,"cmd":"compare","args":["questgemini","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798473412,"cmd":"compare","args":["questdagoth","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473412,"cmd":"compare","args":["saveload","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798473413,"cmd":"compare","args":["classlist","--played","--fast"],"ok":true}
+{"t":1798473413,"cmd":"compare","args":["levelup","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473532,"cmd":"compare","args":["questdagothleave","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798473535,"cmd":"compare","args":["loadcancel","--played","--fast"],"ok":true}
+{"t":1798473535,"cmd":"compare","args":["loadempty","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798473535,"cmd":"compare","args":["mainload","--played","--fast"],"ok":true}
+{"t":1798473535,"cmd":"compare","args":["saveload","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798474292,"cmd":"start","args":["rest","--tick","3"],"ok":true}
+{"t":1798474426,"cmd":"quirk","args":["--help"],"ok":false}
+{"t":1798474445,"cmd":"show","args":["ACD.EXE+1730C","--asm"],"ok":true}
+{"t":1798474556,"cmd":"quirk","args":["message_off_before_release","--at","ACD.EXE+1738A","--what","a message box answered by a click is taken off, and the pass then waits there until the mouse button is let go, before the compass, the pointer and the interface are drawn: the view stands without them for as long as the click lasts","--fix","the button's release is waited for with the box still on, as the choice boxes do, and the pass goes on at once","--plain","Compass vanishes as a click closes a message"],"ok":true}
+{"t":1798476416,"cmd":"compare","args":["restnone","--transplant","1"],"ok":true,"session":"restnone","end":"match"}
+{"t":1798476419,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798476421,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":true,"session":"roomrest","end":"match"}
+{"t":1798476427,"cmd":"compare","args":["questno","--transplant","1"],"ok":true,"session":"questno","end":"match"}
+{"t":1798476428,"cmd":"compare","args":["rest","--transplant","1"],"ok":true,"session":"rest","end":"match"}
+{"t":1798476428,"cmd":"compare","args":["cast","--transplant","1"],"ok":true,"session":"cast","end":"match"}
+{"t":1798476435,"cmd":"compare","args":["sheethelmquit","--transplant","1"],"ok":true,"session":"sheethelmquit","end":"match"}
+{"t":1798476439,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1798476441,"cmd":"compare","args":["restnone","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476442,"cmd":"compare","args":["roomrest","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476443,"cmd":"compare","args":["cast","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476443,"cmd":"compare","args":["rest","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476443,"cmd":"compare","args":["death","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476445,"cmd":"compare","args":["sheethelmquit","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476445,"cmd":"compare","args":["questno","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476449,"cmd":"compare","args":["journey","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798476494,"cmd":"mods","ok":true}
+{"t":1798476703,"cmd":"mods","args":["--bugs"],"ok":true}

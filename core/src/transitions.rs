@@ -39,6 +39,16 @@ pub fn fade(frame: &mut Frame, target: &[u8], steps: i16, shown: &mut Vec<Shown>
     }
 }
 
+/// Whether the buffer is dissolved to the screen: not while `player_flags` & 2 (F4's pixelation off). What a dissolve would
+/// have taken is said left out, or a played port would hold its last picture for as long (Rrecreate D315).
+pub fn pixelated(player_flags: u16) -> bool {
+    let on = player_flags & 2 == 0;
+    if !on {
+        rrc_runtime::left_out(DISSOLVED >> 10);
+    }
+    on
+}
+
 /// `+16937` over the whole screen (most callers' AX 0, BX 0, CX 140h, DX C8h): for each of 64000 counts, the
 /// generator (`+169A5`: DS:4B8E × 5E5h + 29h) picks a place (its value mod 64000: a row of 320, a column), whose
 /// buffer pixel is copied to the screen; at a count left that is a multiple of 400h a retrace waited (`+06BDE`), the
@@ -90,6 +100,14 @@ mod tests {
         let mut shown = Vec::new();
         fade(&mut frame, &[1; 768], 1, &mut shown);
         assert_eq!((shown.len(), frame.palette[0]), (0, 1));
+    }
+
+    #[test]
+    fn a_dissolve_turned_off_is_said_left_out() {
+        rrc_runtime::left_out_made();
+        assert!(pixelated(0) && rrc_runtime::left_out_made() == 0);
+        assert!(!pixelated(2));
+        assert_eq!(rrc_runtime::left_out_made(), 62, "the refreshes one shows");
     }
 
     #[test]
