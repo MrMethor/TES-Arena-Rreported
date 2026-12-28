@@ -33343,3 +33343,5 @@
 {"t":1798468471,"cmd":"mods","ok":true}
 {"t":1798468665,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798469997,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
+{"t":1798472155,"cmd":"pass","args":["--help"],"ok":false}
+{"t":1798472816,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at b9c73bc started 1798470040"}
