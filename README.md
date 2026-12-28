@@ -1,4 +1,4 @@
-# The Elder Scrolls: Arena – Rust port
+# The Elder Scrolls I: Arena Rreported
 
 A faithful port of TES Arena in native Rust for Windows.
 
