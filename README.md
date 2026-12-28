@@ -13,38 +13,44 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 | ![The title screen](screenshots/title.png) | ![Choosing a class](screenshots/class.png) |
 | --- | --- |
 | ![A new character](screenshots/character.png) | ![The first dungeon](screenshots/dungeon.png) |
-| ![The automap](screenshots/automap.png) | ![The game menu](screenshots/menu.png) |
+| ![The automap](screenshots/automap.png) | ![The main menu, with the settings' gear icon in the top right](screenshots/menu.png) |
 
 ## How to run
 
 1. Own a copy of the game. Right now it only works with the Steam version, which is the CD-ROM 1.07 version. I haven't tested any others yet.
 2. Download the [release](https://github.com/MrMethor/tes-arena-port/releases) for your OS and unzip it.
-3. Run either the arena.exe or the arena-settings.exe.
+3. Run arena.exe.
 If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
 
-![The unzipped release: arena.exe, arena-settings.exe, arena.toml and the saves folder](screenshots/files.png)
+![The unzipped release: the licences folder, arena.exe and README.txt](screenshots/files.png)
 
 - The port can load your Steam saves but only writes to its own `saves` folder, so your originals stay unharmed.
 - They are also back and forth compatible, meaning you can play the saved games from the port on the original and vice versa, this however can result in some buggy results the more it is juggled between the versions
 
 ## What works
 
-- I tested the basic stuff myself, but haven't tried a full playthrough, so many edge cases will show up where features are either missing or broken.
-- However, I'm 90% sure that at least 85% of the actual game is playable, maybe even enjoyable.
-- The testing that has been done is minimal: mostly the agent using a few testing and frame comparison tools, which are very accurate but also extremely limited in scope.
+- Most of the content up to leaving the starting dungeon is tested and working.
+- Beyond that, while not fully tested, it should be playable up to the very end.
 
 ## Performance
 
-The game runs at full CPU speed, with the actual game loop running at the same maximum as the DOS version about 18 updates per second
+The game runs at full CPU speed, with the actual game loop running at the same maximum as the DOS version, about 18 updates per second.
 
-Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. There are occasional stutters, which I haven't focused on resolving, but I'd say it's still preferable to the DOS version. Definitely fixable for the future though.
+Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. The stuttering from Alpha 1 is mostly fixed.
 
 ## Settings and controls
 
-- **Settings:** there is a config app, which right now is quite bare bones: just the screen preferences and switches for the bugs that the agent found in the original.
-- **Controls:** the default controls are identical to the dos version, it is possible to change them as of now, but not yet in the settings app
+- **Settings:** the settings are now part of the game, opened from the main menu or the pause menu by the gear icon in the top right.
+- **Controls:** keybinds can now be changed in the settings.
 
-<img src="screenshots/settings.png" alt="The settings program: the display, the picture's shape and the switches for the original's bugs" width="600">
+| ![The pause menu, with the settings' gear icon in the top right](screenshots/pause.png) | ![The settings: the DISPLAY page](screenshots/settings.png) |
+| --- | --- |
+
+## Sound
+
+The digital sounds are directly from the original.
+
+Music on the other hand uses open source code to recreate the Sound Blaster FM sound. Plan is to add more music options in the future.
 
 ## Purpose
 
@@ -61,7 +67,7 @@ Open an issue in this repository's **Issues** tab with:
 - a screenshot or a short video, if it's something you can see or hear
 - your `saves` folder and `arena.toml`, zipped, if it happens in a certain save
 
-If the game closes with an error, attach the `arena-crash` folder it leaves beside `arena.exe`, zipped. If it freezes, turn on "Console window beside the game" in `arena-settings.exe`, make it happen again and copy the text from that window.
+If the game closes with an error, attach the `arena-crash` folder it leaves beside `arena.exe`, zipped. If it freezes, turn on "Console window" on the DISPLAY page of the settings, make it happen again and copy the text from that window.
 
 If you can, check whether the DOS version does the same. Many of the original's bugs are kept on purpose and have a switch in the settings.
 
