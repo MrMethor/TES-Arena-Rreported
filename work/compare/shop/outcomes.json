@@ -26,11 +26,11 @@
     "fields_only": true,
     "drew": false,
     "unsounded": [
+      "mixer",
       "opl",
-      "pcm",
-      "mixer"
+      "pcm"
     ],
-    "port": "dd6d00d235dc853207b8b5a34456bb0a3c8ae54338c5bf0ec817aa1a43476c5c",
-    "by": "comparison"
+    "port": "b31a02242302bba60ea04b85d3d5cb9de0692a03f411bc4506115604b1f33473",
+    "by": "census"
   }
 }

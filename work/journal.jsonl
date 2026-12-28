@@ -33490,3 +33490,4 @@
 {"t":1798481674,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798482799,"cmd":"start","args":["kaeltavern","--tick","90"],"ok":true}
 {"t":1798483379,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
+{"t":1798486344,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at f2896a5 started 1798483383"}
