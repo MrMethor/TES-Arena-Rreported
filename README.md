@@ -19,8 +19,9 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 
 1. Own a copy of the game. Right now it only works with the Steam version, which is the CD-ROM 1.07 version. I haven't tested any others yet.
 2. Download the [release](https://github.com/MrMethor/TES-Arena-Rreported/releases) for your OS and unzip it.
-3. Run arena.exe.
-If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
+3. Run arena.exe
+- Since the exe has no signature windows will show a warning. In order to run it you have to press "More Info" and "Run Anyway".
+- If you have the Steam version downloaded in `steamapps`, it should detect it automatically. If it doesn't, it asks for the game's folder location.
 
 ![The unzipped release: the licences folder, arena.exe and README.txt](screenshots/files.png)
 
@@ -36,7 +37,7 @@ If you have the Steam version downloaded in `steamapps`, it should detect it aut
 
 The game runs at full CPU speed, with the actual game loop running at the same maximum as the DOS version, about 18 updates per second.
 
-Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. The stuttering from Alpha 1 is mostly fixed.
+Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. The stuttering from Alpha 1 has been fixed.
 
 ## Settings and controls
 
