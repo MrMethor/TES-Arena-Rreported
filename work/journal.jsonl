@@ -33488,3 +33488,4 @@
 {"t":1798481047,"cmd":"compare","args":["boat","--transplant","1","--fix","song_change_holds_world"],"ok":false,"sourced":1}
 {"t":1798481343,"cmd":"mods","ok":true}
 {"t":1798481674,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798482799,"cmd":"start","args":["kaeltavern","--tick","90"],"ok":true}
