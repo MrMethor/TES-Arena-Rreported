@@ -149,14 +149,14 @@ crlf "$work/notice1.txt" "$one/licences/README.txt"
 printf '%s\n' \
   "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \
-  "Start arena.exe. The settings (display, mods, the original's bugs) are in the game: the gear on the main menu and" \
-  "the pause screen, or F12 anywhere." \
+  "Start arena.exe. The settings (display, controls, mods, the original's bugs) are in the game: the gear on the main" \
+  "menu and the pause screen, or F12 anywhere." \
   "" \
   "It needs your copy of Arena (CD 1.07, as on Steam) and asks for its folder once if it can't find it. Your saves" \
   "are in saves\\, your settings in arena.toml: delete it to start over." \
   "" \
   "More options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--mod MOD]... [--loads]" \
-  "[--ips N] [--controls FILE]; arena.exe play --actions lists the actions for a controls file." \
+  "[--ips N] [--settings FILE]; arena.exe play --actions lists the actions for the [keys] of arena.toml." \
   > "$work/readme1.txt"
 crlf "$work/readme1.txt" "$one/README.txt"
 rm -f "$dist/arena-port-$rev-windows-x64.zip"

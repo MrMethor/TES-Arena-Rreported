@@ -114,11 +114,16 @@ impl Live for Arena {
     // The passes' times, measured from the recordings (`rrc pace`, Rrecreate D274): on the PC `ips` names there, else
     // `arena play --ips N`'s.
     const PACE: &'static str = include_str!("../../pace.toml");
-    /// The game's actions in the world (`actions.rs`, Rrecreate D162): `arena play --controls FILE` binds them.
+    /// The game's actions in the world (`actions.rs`, Rrecreate D162), which the player's own keys stand for (D312).
     const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
 
     fn waits_at(&self) -> &'static str {
         Arena::waits_at(self)
+    }
+
+    /// The world's pass, no screen or message over it: elsewhere a key is a list's, or a letter written.
+    fn commands(&self) -> bool {
+        Arena::waits_at(self) == "play"
     }
 
     /// A list's own arrows: a list box's keys (`+31E19`), and the equipment's list's buttons' (`+133D4`, `+1338A`: the

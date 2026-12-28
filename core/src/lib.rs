@@ -17,7 +17,7 @@
 //! This is the port's core (Rrecreate D303): what the port has beside the original's game is in `mods/`, which it knows
 //! nothing of, and the program with both in `app/`.
 
-mod actions;
+pub mod actions;
 mod artifacts;
 mod attack;
 mod attributes;

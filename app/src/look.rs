@@ -242,6 +242,7 @@ mod tests {
         assert_eq!([cog.at(7, 2), cog.at(7, 0), cog.at(1, 8)], arrow);
         let abouts: Vec<_> = arena_mods::all().iter().map(|it| it.about()).collect();
         let bugs = rrc_platform::settings::bugs(<Arena as rrc_platform::Live>::QUIRKS).unwrap();
-        assert_eq!(rrc_platform::menu::unfit(&style, &abouts, &bugs), Vec::<String>::new());
+        let keys = (arena_core::actions::ACTIONS, crate::keys::KEYS);
+        assert_eq!(rrc_platform::menu::unfit(&style, &abouts, &bugs, keys), Vec::<String>::new());
     }
 }
