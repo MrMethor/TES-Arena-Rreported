@@ -33310,3 +33310,4 @@
 {"t":1798419367,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798419804,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
 {"t":1798419911,"cmd":"suspects","args":["--help"],"ok":false}
+{"t":1798421997,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 4896769 started 1798419821"}
