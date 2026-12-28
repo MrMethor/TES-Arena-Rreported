@@ -33298,3 +33298,13 @@
 {"t":1798413383,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798415367,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":true}
 {"t":1798417858,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at e8b55c5 started 1798415550"}
+{"t":1798419193,"cmd":"mods","ok":true}
+{"t":1798419194,"cmd":"compare","args":["savecancel","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798419194,"cmd":"compare","args":["heldkey","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798419195,"cmd":"compare","args":["mapnote","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798419198,"cmd":"compare","args":["rename","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798419203,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798419204,"cmd":"compare","args":["talk","--transplant","1"],"ok":true,"session":"talk","end":"match"}
+{"t":1798419204,"cmd":"compare","args":["store","--transplant","1"],"ok":true,"session":"store","end":"match"}
+{"t":1798419204,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1798419367,"cmd":"mods","args":["--bugs"],"ok":true}
