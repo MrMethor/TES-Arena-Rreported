@@ -37,7 +37,7 @@ The goal is a 99% accurate behavioral port, which can then be expanded with QOL 
 
 The game runs at full CPU speed, with the actual game loop running at the same maximum as the DOS version, about 18 updates per second.
 
-Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. The stuttering from Alpha 1 is mostly fixed.
+Compared to the DOS version it is surprisingly smooth and, most importantly, consistent, which makes sense because it's a '94 game running on modern hardware and native Rust. The stuttering from Alpha 1 has been fixed.
 
 ## Settings and controls
 
