@@ -17,7 +17,7 @@ const WASD: Preset = Preset {
     ],
 };
 
-pub const KEYS: Keys = Keys { says: "Keys while you walk about", presets: &[WASD] };
+pub const KEYS: Keys = Keys { says: "The keys hold while you walk about.", presets: &[WASD] };
 
 #[cfg(test)]
 mod tests {

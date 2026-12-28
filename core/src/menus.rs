@@ -5,6 +5,7 @@
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 
+use crate::actions;
 use crate::choice::ChoiceBox;
 use crate::commands::Commands;
 use crate::{Arena, unported};
@@ -49,7 +50,9 @@ impl Arena {
     /// off first, +0541E, and drawn again after, +05454), and true when the menu closes. A click on no button,
     /// or Esc (x FFFF, signed below every button), waits for another. A button that leaves the menu as it was (the
     /// volumes, the detail) goes back to the wait (+254C3), which a held button passes round again with no tick: the
-    /// volume a step each round (`arrives`: as many as the original went round).
+    /// volume a step each round (`arrives`: as many as the original went round). Esc is no answer here (the wait takes it only
+    /// with `player_state` & 2, which the list of saved games alone sets: quirk `game_menu_ignores_escape`); fixed, pressed
+    /// again it closes the menu, as CONTINUE does.
     pub(crate) fn game_menu_click(&mut self, tick: &Tick) -> bool {
         let (mut polled, mut passed) = (0u64, 0u64);
         let mut arrived = false;
@@ -74,7 +77,11 @@ impl Arena {
             // +16FA2: the poll copied the buffer, with the settings as the last round drew them.
             self.menu_settings = Some(self.settings.clone());
             let Some((x, y)) = clicked else {
-                return false;
+                if rrc_runtime::keeps("game_menu_ignores_escape") || !commands.key_pressed(tick, actions::MENU) {
+                    return false;
+                }
+                self.menu_pointer = Some((commands.mouse.x, commands.mouse.y));
+                return true;
             };
             let commands = Commands {
                 keys: &mut self.keys,

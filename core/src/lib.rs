@@ -3251,6 +3251,13 @@ impl Arena {
                 false
             }
         };
+        // The Esc that answered the menu's box or its save screen, still down, isn't pressed anew for the menu.
+        if matches!(self.began, Modal::Dropping | Modal::Save)
+            && !rrc_runtime::keeps("game_menu_ignores_escape")
+            && let Some(seen) = actions::MENU.key().and_then(|key| self.keys.seen.get_mut(key))
+        {
+            *seen = 1;
+        }
         // The main quest's favour's box opened in a screen's answer; answered, the screen that follows it.
         if !closed && self.quest.is_some() {
             self.modal = Modal::Quest;

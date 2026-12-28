@@ -33324,3 +33324,18 @@
 {"t":1798425627,"cmd":"suspects","ok":false}
 {"t":1798425627,"cmd":"suspects","args":["--judge","ACD.EXE+07997","--quirk","load_citizens_over_guards"],"ok":true}
 {"t":1798425651,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1798462743,"cmd":"show","args":["game_menu","--asm"],"ok":true,"sourced":3}
+{"t":1798462816,"cmd":"show","args":["ACD.EXE+16937","--asm"],"ok":true}
+{"t":1798462816,"cmd":"show","args":["player_flags"],"ok":true,"sourced":3}
+{"t":1798463230,"cmd":"quirk","args":["--help"],"ok":false}
+{"t":1798463230,"cmd":"show","args":["+16F91"],"ok":false}
+{"t":1798463250,"cmd":"quirk","args":["game_menu_ignores_escape","--at","ACD.EXE+2542A","--what","game_menu, which Esc opens, never sets player_state & 2 as the other screens the keys open do (the sheet, the automap, the logbook): its wait for a click (+16F91) looks at Esc only with that bit (+16FB4), so Esc does nothing there and only CONTINUE closes it","--fix","Esc let go and pressed again closes it, as CONTINUE does","--plain","Esc doesn't close the pause menu"],"ok":true}
+{"t":1798463363,"cmd":"xrefs","args":["player_state"],"ok":false}
+{"t":1798463384,"cmd":"show","args":["+16F91"],"ok":false}
+{"t":1798463398,"cmd":"session","ok":true}
+{"t":1798463527,"cmd":"compare","args":["savecancel","--transplant","1"],"ok":true,"session":"savecancel","end":"match"}
+{"t":1798463534,"cmd":"compare","args":["savecancel","--transplant","1","--fix","game_menu_ignores_escape"],"ok":false,"sourced":3}
+{"t":1798463675,"cmd":"inputs","ok":false}
+{"t":1798463675,"cmd":"show","args":["--session","savecancel","--ticks"],"ok":false}
+{"t":1798465341,"cmd":"mods","ok":true}
+{"t":1798465681,"cmd":"mods","args":["--bugs"],"ok":true}

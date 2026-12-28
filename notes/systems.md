@@ -55,9 +55,10 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   actor in use (`+0Fh` & 4000h clear) 61h, x from 4000h less its x (session `cheatkeys`, matching whole with the map
   drawn from tick 38).
 - **The game menu's buttons** (DS:5C2C, `game_menu` +2542A): the port has them (`menus.rs`): the volumes (+25BA5,
-  +25BBC, +25BE6, +25BFE), the detail (+25A73), LOAD +25A3E, SAVE +25A37; NEW GAME +25A47 and DROP TO DOS +259FB
-  aren't ported. A handler answers in its carry whether the menu closes. `wait_for_click`'s poll (+16F91) is the
-  sync point `click`.
+  +25BBC, +25BE6, +25BFE), the detail (+25A73), LOAD +25A3E, SAVE +25A37, NEW GAME +25A47 and DROP TO DOS +259FB. A
+  handler answers in its carry whether the menu closes. `wait_for_click`'s poll (+16F91) is the sync point `click`: it
+  takes Esc only with `player_state` & 2 (+16FB4), which the list of saved games alone sets (+2677B), so Esc doesn't
+  close this menu (quirk `game_menu_ignores_escape`).
 
 ## Fonts, tiles and pictures the start-up loads (+21F51 on)
 

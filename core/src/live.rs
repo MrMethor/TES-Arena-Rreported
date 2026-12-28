@@ -4,6 +4,7 @@
 //! (ACD.EXE+0A428) ends when the count passes the pass's start; `keyboard_interrupt` (ACD.EXE+0718A) keeps the key
 //! states and queues the keys' characters; the mouse is the driver's.
 
+use rrc_platform::options::GameOption;
 use rrc_platform::{Host, Live, MouseDriver, Next};
 use rrc_runtime::Inputs;
 use rrc_runtime::actions::Pc;
@@ -116,6 +117,24 @@ impl Live for Arena {
     const PACE: &'static str = include_str!("../../pace.toml");
     /// The game's actions in the world (`actions.rs`, Rrecreate D162), which the player's own keys stand for (D312).
     const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
+
+    /// F4's pixelation, the dissolve between two screens: the original has it in the player's record alone (`player_flags` & 2),
+    /// so its opening and a new game's story always dissolve (Rrecreate D313).
+    const OPTIONS: &'static [GameOption] = &[GameOption {
+        name: "pixelation",
+        what: "Pixelation",
+        explains: "One screen dissolves into the next in dots, the opening's pictures too. F4 turns it on and off in the game.",
+    }];
+
+    /// Off with the flag set; the player set it where F4 is down as `key_pressed` saw it go down (`+0481E`).
+    fn option(&self, _: &str) -> (bool, bool) {
+        let seen = crate::actions::PIXELATION.key().and_then(|key| self.keys.seen.get(key));
+        (self.player.flags & 2 == 0, seen.is_some_and(|seen| *seen != 0))
+    }
+
+    fn set_option(&mut self, _: &str, on: bool) {
+        self.player.flags = self.player.flags & !2 | if on { 0 } else { 2 };
+    }
 
     fn waits_at(&self) -> &'static str {
         Arena::waits_at(self)

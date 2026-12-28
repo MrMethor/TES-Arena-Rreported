@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-28, three things of the person's on the release e8911ef1f** (Rrecreate D313). F4's pixelation holds for the opening and a new
+  game's story too: the original has it in the player's record alone (`player_flags` & 2, tested by `+16937`), so nothing before a
+  game went by it. The program keeps it (`Live::OPTIONS` in `core/src/live.rs`, `[options]` in `arena.toml`, a row of the DISPLAY
+  page) and gives it to the state between passes; `+16937`'s port and the shows of `story.rs` were as they are. Esc closes the pause
+  screen: quirk `game_menu_ignores_escape`, fixed in the port on its own, shown by `savecancel`, whose second Esc the original
+  ignores. The Esc that answered DROP TO DOS or left the list of saved games does nothing more until it is let go. The controls' page
+  has the mouse's rows over the keys, the presets on the first line, and a right click clears a key's box. Tried by hand on Linux:
+  the opening's pages, a new game's story and a message with the option on and off, a game saved with it off and loaded with it on.
 - **2026-12-28, the keys' page** (the person's wish; Rrecreate D312): the settings' CONTROLS page, two keys an action, its actions in
   `core/src/actions.rs`, its keys and the W, A, S, D preset in `app/src/keys.rs` (`notes/play.md`). They hold while the game waits
   for the player in the world (`Live::commands`), so letters typed in a name or a note stay letters. Tried on Linux and under Wine,

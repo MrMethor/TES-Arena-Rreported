@@ -175,7 +175,7 @@ impl Commands<'_> {
     }
 
     /// `key_pressed` (ACD.EXE+259D8): the key is down and wasn't reported since it went down.
-    fn key_pressed(&mut self, tick: &Tick, action: &Action) -> bool {
+    pub(crate) fn key_pressed(&mut self, tick: &Tick, action: &Action) -> bool {
         let Some(key) = action.key() else {
             return false;
         };
