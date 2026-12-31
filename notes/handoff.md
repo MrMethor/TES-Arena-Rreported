@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-31, the port as an Android app** (the person's wish; Rrecreate D318; `notes/releases.md`, "The Android app"): `app/src/lib.rs` has the
+  program (`play()`), `app/android/` makes it a library, `tools/package-android.sh` the app. A finger is the mouse with its left button, and
+  nothing else: all of the game was reached so but the blows, which are the right button's (the controls' "Swap the two buttons" would
+  make a finger that one; a second finger as the right button is offered to the person). The phone's keyboard comes up where the game
+  waits for letters (`letters` in `core/src/live.rs`): the editor's waits, and the class's ten questions, whose answers are the keys A, B
+  and C alone (DS:4172's regions 2 to 4 have no place). Found there, and true of the PC's too: with `list_arrows_run_while_held` fixed the
+  questions' text rolled by one row of pixels a click; its two ends roll while held again, whatever the switch.
 - **2026-12-31, smooth movement, a mod** (`mods/src/smooth.rs`; Rrecreate D317, its plan `docs/plans/modern-mode.md`, B): the player's own
   walking and turning so far. A pass draws its view from where the last one left the player and then moves them, so where the next view is
   from is known as the pass ends: `core/src/between.rs` says that way (`view_way`: none past a jump of over a cell, a level entered, a

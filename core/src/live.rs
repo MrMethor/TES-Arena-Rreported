@@ -195,6 +195,13 @@ impl Live for Arena {
         Arena::waits_at(self) == "play"
     }
 
+    /// The editor's waits (`+0A172`, `+0A17E`, `+0A096`), a name, a number, a word written; and the class's questions, whose
+    /// answers are the keys A, B and C and no place on the screen (DS:4172's regions).
+    fn letters(&self) -> bool {
+        let asked = self.stage == crate::Stage::Creation && self.creation == crate::creation::Creation::Questions;
+        asked || matches!(Arena::waits_at(self), "key" | "key_release" | "enter_release")
+    }
+
     /// A list's own arrows: a list box's keys (`+31E19`), and the equipment's list's buttons' (`+133D4`, `+1338A`: the
     /// keypad's - and +).
     fn wheel(&self) -> Option<[Pc; 2]> {

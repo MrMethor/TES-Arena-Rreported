@@ -1,6 +1,7 @@
 # The Elder Scrolls: Arena, ported: its core (the faithful port, which rrc compares with the original), its mods, and the
-# program with both (Rrecreate D303). `cargo build --release` builds the program, `arena`; `--workspace`, all three.
+# program with both (Rrecreate D303). `cargo build --release` builds the program, `arena`; `--workspace`, all of them;
+# `app/android` is the program as an Android app's library (Rrecreate D318, tools/package-android.sh).
 [workspace]
 resolver = "3"
-members = ["core", "mods", "app"]
+members = ["core", "mods", "app", "app/android"]
 default-members = ["app"]

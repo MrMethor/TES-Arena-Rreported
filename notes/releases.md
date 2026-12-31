@@ -120,3 +120,19 @@ The first play package ran the port through `rrc start` from a script ("Play Are
 start from power-on need no recording. The person then said what a port is, a standalone program reading the
 original's files: D226 made the port unpack the program and start from its book itself, and the play package became
 `arena.exe` alone.
+
+## The Android app
+
+`Arena-Rreported-NAME.apk` (Rrecreate D318), built by `tools/package-android.sh`, whose head says what it needs: Google's NDK (from
+`dl.google.com`, which the environment has to allow) and Ubuntu's packages. For phones of 64 bits with Android 8.1 or later. It begins by asking for
+the folder with the player's own copy of the game (the one with `ACD.EXE`, or one above it) and copies it into the app's own; the settings,
+the saves, `log.txt`, `arena-stutter.txt` and a fault's `arena-crash` are in `Android/data/rrecreate.arena/files` on the phone. Nothing of
+the game is in the app.
+
+- **The key it is signed with** decides whether a phone takes the next one as an update: another key's has to be put on after the first is
+  taken off, its saves with it. The test builds' key is this machine's (`~/.rrecreate/android-test.keystore`), made anew where it is missing;
+  a release's is the person's to keep (`RRC_KEYSTORE`), never committed.
+- **To try it here:** an emulator of Android without the machine's help takes 7 GB of disk and 2 minutes to begin
+  (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off -gpu swiftshader_indirect`), and `ABIS="aarch64-linux-android x86_64-linux-android"` builds for it. Touches
+  go in by its console (`event mouse X Y 0 1`), at once; `adb shell input` takes seconds each. It has no sound to hear and says nothing of
+  a phone's pace.

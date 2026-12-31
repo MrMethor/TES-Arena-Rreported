@@ -28,6 +28,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "arena-android"
+version = "0.1.0"
+dependencies = [
+ "arena-port",
+ "rrc-platform",
+]
+
+[[package]]
 name = "arena-core"
 version = "0.1.0"
 dependencies = [
@@ -739,6 +747,7 @@ version = "0.1.0"
 dependencies = [
  "font8x8",
  "minifb",
+ "ndk",
  "nuked-opl3",
  "rrc-runtime",
  "serde",

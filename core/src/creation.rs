@@ -721,8 +721,8 @@ impl Arena {
             } else {
                 self.drawn.extend([copied, Drawn::PointerInto(self.mouse.x, self.mouse.y)]);
             }
-            // A step each round while it is held (quirk `list_arrows_run_while_held`; fixed, one a click).
-            if self.movement.buttons == 0 || !rrc_runtime::keeps("list_arrows_run_while_held") {
+            // A step of a row of pixels each round while it is held, which no switch changes: a text is a hundred of them.
+            if self.movement.buttons == 0 {
                 return;
             }
             if tick.inputs.is_live() {

@@ -1183,7 +1183,7 @@ provenance = "agent"
 [[quirk]]
 name = "list_arrows_run_while_held"
 at = "ACD.EXE+31F52"
-what = "a list box's round (+31C8F, two refreshes) runs its arrow's handler (+31F52, +31F78) as long as the button is held on it; the equipment's list (+1338A, +133D4: ten refreshes) and the ten questions' scroll (+228D1, +22900) the same: a click a little long moves by several rows"
+what = "a list box's round (+31C8F, two refreshes) runs its arrow's handler (+31F52, +31F78) as long as the button is held on it; the equipment's list (+1338A, +133D4: ten refreshes) the same: a click a little long moves by several rows"
 fix = "a click moves by one row, however long it is held"
 shown = "classdrag tick 11: list.rows[1]"
 plain = "A held scroll arrow keeps scrolling"
