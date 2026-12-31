@@ -33546,3 +33546,5 @@
 {"t":1798757420,"cmd":"mods","args":["--bugs","--jobs","3"],"ok":true}
 {"t":1798758296,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
 {"t":1798758312,"cmd":"compare","args":["kaeltavern","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798759983,"cmd":"show","args":["--help"],"ok":false}
+{"t":1798759990,"cmd":"show","args":["ACD.EXE+01214","--asm"],"ok":true}
