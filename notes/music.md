@@ -1,5 +1,13 @@
 # The music (under way since 2026-11-15)
 
+## Two versions of each song
+
+`GLOBAL.BSA` has each of the 33 songs twice, `.XMI` and `.XFM`. The program's names are all `.xmi`; its opener (`+011DA`) takes the `.xfm` instead
+while DS:1010 isn't 0, which only the music driver's start sets (`+2FD4B`), for a driver whose timbre file is `SAMPLE.AD`: the plain AdLib's, of
+nine voices. With `SBP2FM.ADV` (`SAMPLE.OPL`), as in the sessions and the port, it is the `.XMI`, the fuller one: 24130 notes against 20946 in
+all, `OVERSNOW` 254 s against 81, `DUNGEON1` and `DUNGEON4` twice as long. Their instruments are General MIDI's numbers (47 timpani, 48 strings, 60
+horn). Read from the bytes on 2026-12-31, not run.
+
 ## What it is
 
 Arena's music is Miles' AIL 2 XMIDI driver, `SBP2FM.ADV` (the Sound Blaster Pro 2's: the OPL3, `YMF262`), which
