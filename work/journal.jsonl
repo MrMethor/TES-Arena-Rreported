@@ -33544,3 +33544,5 @@
 {"t":1798757193,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
 {"t":1798757268,"cmd":"mods","args":["--jobs","3"],"ok":true}
 {"t":1798757420,"cmd":"mods","args":["--bugs","--jobs","3"],"ok":true}
+{"t":1798758296,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
+{"t":1798758312,"cmd":"compare","args":["kaeltavern","--transplant","1","--played","--fast"],"ok":false}
