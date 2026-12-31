@@ -33527,3 +33527,10 @@
 {"t":1798752169,"cmd":"mods","args":["--bugs"],"ok":true}
 {"t":1798752569,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
 {"t":1798753038,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":false}
+{"t":1798753835,"cmd":"mods","args":["--help"],"ok":false}
+{"t":1798753887,"cmd":"mods","args":["smooth","--sessions","streets,wild,dungeon,snowvillage,questdagothdown,palacelair,kaeltemple,wildstart","--every","2","--jobs","2"],"ok":false}
+{"t":1798754071,"cmd":"mods","args":["smooth","--sessions","streets,wild,dungeon,snowvillage,questdagothdown,palacelair,kaeltemple,wildstart","--every","2","--jobs","2"],"ok":true}
+{"t":1798754188,"cmd":"mods","args":["smooth","--sessions","streets,questdagothdown,kaeltemple","--every","2","--jobs","2"],"ok":true}
+{"t":1798754359,"cmd":"mods","args":["smooth","--sessions","streets,wild,dungeon,questdagothdown,palacelair,kaeltemple,bow,weaponbreak,wildask","--every","1000","--jobs","2"],"ok":true}
+{"t":1798754393,"cmd":"mods","args":["smooth","--sessions","streets,dungeon,questdagothdown,palacelair,bow,weaponbreak,wildask","--every","2","--jobs","2"],"ok":true}
+{"t":1798755343,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 726dfc0 started 1798753117"}
