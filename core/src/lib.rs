@@ -42,6 +42,7 @@ mod drawn;
 mod transitions;
 mod editor;
 mod encounters;
+mod finer;
 mod floor;
 mod fog;
 mod inf;
@@ -4301,6 +4302,8 @@ pub struct Scene<'a> {
     pub liquid_pages_left: LiquidPages,
     /// The view's place as the world's pass began.
     pub view_camera: Option<view::Camera>,
+    /// And between whole units, for a picture between two passes (`Screen::seen_from`): none in the game's own.
+    pub finer: Option<finer::Finer>,
     /// `world_frame_count` as the view was drawn (an animated flat's frame by its low byte, the volcano's whole).
     pub view_frames: u16,
     /// The effect's text this pass drew (+05011).
@@ -4719,6 +4722,7 @@ fn eye(
     };
     view::Eye {
         camera,
+        finer: None,
         sines: movement::sines(),
         projection: projection(level),
         clip: view_clip(level),
@@ -4921,6 +4925,7 @@ impl rrc_runtime::present::Shows for Arena {
             flags: &self.flags,
             camera,
             view_camera: self.view_camera,
+            finer: None,
             view_frames: self.clock.frames,
             view_light: self.view_light.clone(),
             view_dark: self.view_dark.as_deref(),
@@ -6023,7 +6028,8 @@ impl Screen {
         // Unlit (`world_flags` & 8000h) as the view saw them: by day `light_by_hour` sets it after the view.
         let mut view_flags = scene.flags.clone();
         view_flags.world = scene.view_world.unwrap_or(view_flags.world);
-        let eye = eye(level, &lit, &view_flags, scene.moving_lights, camera);
+        let mut eye = eye(level, &lit, &view_flags, scene.moving_lights, camera);
+        eye.finer = scene.finer;
         let unlit = eye.unlit;
         let levels = |i: usize| lit.light_levels.get(i).copied().unwrap_or(0);
         let cells = view_cells(&scene.map, &scene.map2, &scene.floor, level, scene.sight, scene.flags);
@@ -6200,6 +6206,7 @@ impl Screen {
                     latitude: scene.sky_state.1,
                     day: scene.sky_state.2,
                     angle: camera.angle,
+                    finer: scene.finer.map(|finer| finer.angle),
                 },
                 table.as_slice(),
                 *at,
@@ -6207,12 +6214,8 @@ impl Screen {
             _ => None,
         };
         let mut planes = planes::Planes {
-            eye: planes::Eye {
-                x: camera.x,
-                z: camera.z,
-                y: camera.y,
-                angle: camera.angle,
-            },
+            eye: planes::Eye { x: camera.x, z: camera.z, y: camera.y, angle: camera.angle },
+            finer: scene.finer,
             built: {
                 let (z, angle, _) = scene.tables.unwrap_or((camera.z, camera.angle, level.wall_height));
                 planes::Eye { x: camera.x, z, y: camera.y, angle }

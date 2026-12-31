@@ -17,6 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-31, the pointer goes with the smooth movement** (the person's wish; Rrecreate D320): `Screen::seen_from` is given the mouse, and draws
+  the pass's screen with the pointer there, the zone's arrow over the view (`movement::zone_pointer`) or the sword on the bar. A pass whose
+  zones didn't run (a jump, a fall) has none moved, as the original. What the game reads of the mouse is as it was. Filmed: it moved in every
+  third picture of 60 a second by 11 to 16 pixels, now in each by 3 to 5.
+- **2026-12-31, the smooth movement's small jumps** (Rrecreate D319), which the person saw while a direction was held: the original's whole units and
+  512ths of a turn are too few for pictures so close together. A picture between two passes is seen from a place in fractions
+  (`core/src/finer.rs`; `view::Eye::seen` keeps a corner to a sixteenth of a unit where it is near, `planes::Planes::finer_cast` casts the
+  floor's rows from there, the sky, the compass and the fog go by it), at rest too. The pass's own picture is drawn as it was (`finer` is none).
+  Measured on the pictures of a play at 60 a second, by how a wall's shift differs from one picture to the next: 1 to 3 pixels before, 0.1 to 0.9
+  after, in the start dungeon and a town's street. On a phone the pictures come by its screen's refreshes.
 - **2026-12-31, the port as an Android app** (the person's wish; Rrecreate D318; `notes/releases.md`, "The Android app"): `app/src/lib.rs` has the
   program (`play()`), `app/android/` makes it a library, `tools/package-android.sh` the app. A finger is the mouse with its left button, and
   nothing else: all of the game was reached so but the blows, which are the right button's (the controls' "Swap the two buttons" would

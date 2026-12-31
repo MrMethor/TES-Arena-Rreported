@@ -26,6 +26,8 @@ pub struct Screen {
     pub half_h: i16,
     pub centre: i16,
     pub horizon: i16,
+    /// How many of the corners' own make a unit of the map (`finer::Finer`; the original's 1).
+    pub units: i16,
 }
 
 /// A corner in the normalised frustum (`+085AE`'s 12-byte records): x, y, depth, its outcode, u, v.
@@ -55,7 +57,7 @@ fn midpoint(a: &Vertex, b: &Vertex) -> Vertex {
 /// is under twice the nearest's, else as four octagons, a corner's quarter each (its two edges' midpoints and
 /// those between, the centre): v0's, v1's, v3's, v2's.
 pub fn quad(buffer: &mut [u8], texture: &[u8], v: &[Vertex; 4], s: &Screen) {
-    let depths = v.map(|c| c.d.wrapping_add(30));
+    let depths = v.map(|c| c.d.wrapping_add(30 * s.units));
     let most = depths.iter().copied().fold(-32767i16, i16::max);
     let least = depths.iter().copied().fold(32767i16, i16::min);
     if most < 0 {
@@ -238,7 +240,7 @@ fn polygon(buffer: &mut [u8], texture: &[u8], corners: &[Vertex], s: &Screen) {
             let (x, y, d) = (
                 scale(c.x, s.focal_x, s.half_w),
                 scale(c.y, s.focal_y, s.half_h),
-                c.d.wrapping_add(30),
+                c.d.wrapping_add(30 * s.units),
             );
             Clipped {
                 x,

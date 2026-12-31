@@ -276,6 +276,31 @@ impl crate::Arena {
     }
 }
 
+impl Zone {
+    /// Its pointer at the mouse (`Mouse::pointer`): the zone's entry of ARROWS.CIF (+2865A: each skipped by its length).
+    fn pointer(&self, (x, y): (u16, u16)) -> [u16; 5] {
+        let cif = arrows();
+        let byte = |at: usize| cif.get(at).copied().unwrap_or(0);
+        let word = |at: usize| u16::from_le_bytes([byte(at), byte(at + 1)]);
+        let mut at = 0usize;
+        for _ in 0..self.cursor {
+            at += usize::from(word(at + 10)) + 12;
+        }
+        [x, y, word(at + 4), word(at + 6), (at + 12) as u16]
+    }
+
+    /// The mouse is in it (its edges are its own).
+    fn has(&self, (x, y): (u16, u16)) -> bool {
+        let (x, y) = (x as i16, y as i16);
+        x >= self.x0 as i16 && x <= self.x1 as i16 && y >= self.y0 as i16 && y <= self.y1 as i16
+    }
+}
+
+/// The pointer the mouse zones would draw with the mouse `at` in the view (`Mouse::pointer`); none in no zone, as they leave it.
+pub(crate) fn zone_pointer(at: (u16, u16)) -> Option<[u16; 5]> {
+    zones().iter().find(|zone| zone.has(at)).map(|zone| zone.pointer(at))
+}
+
 fn zones() -> Vec<Zone> {
     let words = program().u16s(MOVE_ZONES, 9 * 6);
     words
@@ -834,34 +859,12 @@ impl Walker<'_> {
         }
         // Off the bar: the pointer taken off the screen if it is there (ACD.EXE+285E9).
         self.mouse.bar = 2;
-        let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
-        let inside = |z: &&Zone| {
-            x >= z.x0 as i16 && x <= z.x1 as i16 && y >= z.y0 as i16 && y <= z.y1 as i16
-        };
-        if let Some(zone) = zones().iter().find(inside) {
+        if let Some(zone) = zones().iter().find(|zone| zone.has((self.mouse.x, self.mouse.y))) {
             let old = std::mem::replace(&mut self.movement.mouse_mover, zone.mover);
             if old != NO_MOVER && self.movement.buttons & 1 != 0 {
                 self.movement.key_mover = old;
             }
-            // Its pointer at the mouse: the zone's entry of ARROWS.CIF (+2865A: each skipped by its length).
-            let cif = arrows();
-            let word = |at: usize| {
-                u16::from_le_bytes([
-                    cif.get(at).copied().unwrap_or(0),
-                    cif.get(at + 1).copied().unwrap_or(0),
-                ])
-            };
-            let mut at = 0usize;
-            for _ in 0..zone.cursor {
-                at += usize::from(word(at + 10)) + 12;
-            }
-            self.mouse.pointer = vec![
-                self.mouse.x,
-                self.mouse.y,
-                word(at + 4),
-                word(at + 6),
-                (at + 12) as u16,
-            ];
+            self.mouse.pointer = zone.pointer((self.mouse.x, self.mouse.y)).to_vec();
         }
         false
     }

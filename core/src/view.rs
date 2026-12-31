@@ -5,6 +5,7 @@
 //! What it draws from that the simulation doesn't keep (the textures and the light tables in the EMS page
 //! frame, DS:9030's segment) is the presentation's, loaded from the game's files.
 
+use crate::finer::{self, Finer, Seen};
 use crate::textures::TABLES;
 
 /// The screen's width: a row of the buffer, and the step between a column's pixels.
@@ -28,22 +29,24 @@ pub struct Span {
 }
 
 /// `+0E045` (to depth 2) and `+0B145`: where the segment from `a` to `b` (lateral, depth) meets the near
-/// plane, its lateral at least 35 either side (16-bit signed; a segment along the plane divides by 20).
-fn intersect(a: (i16, i16), b: (i16, i16)) -> (i16, i16) {
-    let along = i32::from(b.0.wrapping_sub(a.0)) * i32::from(NEAR.wrapping_sub(a.1));
+/// plane, its lateral at least 35 either side (16-bit signed; a segment along the plane divides by 20). `units` to a
+/// unit of the map, 1 the original's (`Finer`).
+fn intersect(a: (i16, i16), b: (i16, i16), units: i16) -> (i16, i16) {
+    let near = NEAR * units;
+    let along = i32::from(b.0.wrapping_sub(a.0)) * i32::from(near.wrapping_sub(a.1));
     let mut across = b.1.wrapping_sub(a.1);
     if across == 0 {
-        across = 20;
+        across = 20 * units;
     }
     let mut lateral = ((along / i32::from(across)) as i16).wrapping_add(a.0);
     if lateral < 0 {
-        if lateral >= -35 {
-            lateral = -35;
+        if lateral >= -35 * units {
+            lateral = -35 * units;
         }
-    } else if lateral <= 35 {
-        lateral = 35;
+    } else if lateral <= 35 * units {
+        lateral = 35 * units;
     }
-    (lateral, NEAR)
+    (lateral, near)
 }
 
 impl Quad {
@@ -58,10 +61,11 @@ impl Quad {
 
     /// `+0B049`: the quad clipped to the near plane (depth 2), and the part of the texture left: all of it
     /// in front of the plane; a corner behind it moved onto it, the texture cut in proportion (from its
-    /// end if the first corner moved); none with both behind.
-    pub fn clip(&mut self) -> Option<Span> {
+    /// end if the first corner moved); none with both behind. `units` to a unit of the map.
+    pub fn clip(&mut self, units: i16) -> Option<Span> {
+        let near = NEAR * units;
         let (d0, d1) = (self.v[0].2, self.v[1].2);
-        if d0 >= NEAR && d1 >= NEAR {
+        if d0 >= near && d1 >= near {
             return Some(Span {
                 span: 0x1000,
                 first: 0,
@@ -69,16 +73,16 @@ impl Quad {
         }
         let before = self.length();
         let part = |q: &Quad| ((((u32::from(q.length())) << 6) / u32::from(before)) as u16) << 6;
-        if d1 > NEAR {
-            let (lateral, depth) = intersect((self.v[1].0, d1), (self.v[0].0, d0));
+        if d1 > near {
+            let (lateral, depth) = intersect((self.v[1].0, d1), (self.v[0].0, d0), units);
             (self.v[0].0, self.v[0].2, self.v[3].0, self.v[3].2) = (lateral, depth, lateral, depth);
             let span = part(self);
             Some(Span {
                 span,
                 first: 0x1000u16.wrapping_sub(span),
             })
-        } else if d0 > NEAR {
-            let (lateral, depth) = intersect((self.v[0].0, d0), (self.v[1].0, d1));
+        } else if d0 > near {
+            let (lateral, depth) = intersect((self.v[0].0, d0), (self.v[1].0, d1), units);
             (self.v[1].0, self.v[1].2, self.v[2].0, self.v[2].2) = (lateral, depth, lateral, depth);
             Some(Span {
                 span: part(self),
@@ -574,23 +578,31 @@ impl Projection {
         (scale(top, self.focal_x), scale(bottom, self.focal_y))
     }
 
+    /// `+0E032` for a size: what is `width` wide and `height` high at `depth`, `units` of it to a unit of the map.
+    fn size(&self, width: u16, height: u16, depth: i16, units: i16) -> (i16, i16) {
+        let scale = |v: u16, focal: i16| {
+            ((i32::from(v as i16) * i32::from(focal) * i32::from(units)) / i32::from(depth)) as i16
+        };
+        (scale(width, self.focal_x), scale(height, self.focal_y))
+    }
+
     /// `+0ADD4`: a corner (lateral, z, depth) on the screen; none beyond 3500 either side. At the near
-    /// plane (depth 30) a lateral within 30 is pushed out to 30 (-30 on the left).
-    pub fn corner(&self, lateral: i16, z: i16, depth: i16) -> Option<(i16, i16)> {
+    /// plane (depth 30) a lateral within 30 is pushed out to 30 (-30 on the left). `units` to a unit of the map.
+    pub fn corner(&self, lateral: i16, z: i16, depth: i16, units: i16) -> Option<(i16, i16)> {
         let mut lateral = lateral;
         if lateral >= 0 {
-            if lateral as u16 >= 0xDAC {
+            if i32::from(lateral) >= 0xDAC * i32::from(units) {
                 return None;
             }
-            if depth == 30 && lateral <= 30 {
-                lateral = 30;
+            if depth == 30 * units && lateral <= 30 * units {
+                lateral = 30 * units;
             }
         } else {
-            if lateral < -3500 {
+            if i32::from(lateral) < -3500 * i32::from(units) {
                 return None;
             }
-            if depth == 30 && lateral >= -30 {
-                lateral = -30;
+            if depth == 30 * units && lateral >= -30 * units {
+                lateral = -30 * units;
             }
         }
         let (x, y) = self.heights(lateral, z, depth);
@@ -642,6 +654,8 @@ pub struct NearFace {
     pub column_step: u16,
     pub top: i16,
     pub bottom: i16,
+    /// How many of its laterals, depths and heights make a unit of the map (`Finer`; 0 as 1, the original's).
+    pub units: i16,
 }
 
 /// The entries of the table `+0BBB6` builds (DS:92A0, `collision_grid`'s bytes reused; `move_player`
@@ -687,16 +701,20 @@ pub fn near_face(
     }
     let mut table = [0xFFFFu16; TABLE + 1];
     table[0] = 0;
-    let fixed =
-        |v: i16| -> i32 { ((i32::from(v) << 12) / i32::from(columns as i16)) as i16 as i32 };
+    let units = face.units.max(1);
+    // The quotient's low word, which holds a cell's length in whole units and not in parts of them.
+    let fixed = |v: i16| -> i32 {
+        let step = (i32::from(v) << 12) / i32::from(columns as i16);
+        if units == 1 { i32::from(step as i16) } else { step }
+    };
     let (lateral_step, depth_step) = (fixed(face.lateral_step), fixed(face.depth_step));
     let mut lateral = i32::from(face.lateral) << 12;
-    let mut depth = i32::from(face.depth.wrapping_add(30)) << 12;
+    let mut depth = i32::from(face.depth.wrapping_add(30 * units)) << 12;
     let mut di = face.first;
     let mut start = face.left;
     let mut placed = false;
     // DS:BAAA: set by the first column placed; none placed, the last near face's.
-    let mut near_depth = *kept;
+    let mut near_depth = kept.saturating_mul(units);
     let mut length = 0i16;
     let mut past_right = false;
     for _ in 0..=columns {
@@ -743,7 +761,7 @@ pub fn near_face(
         return;
     }
     // The edges at the first placed column's depth and at the last's.
-    *kept = near_depth;
+    *kept = near_depth / units;
     let (t0, b0) = p.heights(face.top, face.bottom, near_depth);
     let (top0, bottom0) = (t0.wrapping_add(p.horizon), b0.wrapping_add(p.horizon));
     let (t1, b1) = p.heights(face.top, face.bottom, (depth >> 12) as i16);
@@ -845,6 +863,8 @@ pub struct Wall {
 /// 8000h (unlit), the textures' first EMS page (DS:C8F0), and a light given once (DS:CB59 bit 0, CB5A).
 pub struct Eye<'a> {
     pub camera: Camera,
+    /// Where it is between whole units, for a picture between two passes: none in the game's own.
+    pub finer: Option<Finer>,
     pub sines: &'a [i16],
     pub projection: Projection,
     pub clip: Clip,
@@ -857,6 +877,22 @@ pub struct Eye<'a> {
 }
 
 impl Eye<'_> {
+    /// Points of the map as the camera sees them, (lateral, depth) each, and heights from it: in whole units as `+093BC`
+    /// makes them, or finer.
+    fn seen<const N: usize, const M: usize>(
+        &self,
+        points: [(i16, i16); N],
+        heights: [i16; M],
+        far: f64,
+    ) -> Seen<N, M> {
+        if let Some(finer) = &self.finer {
+            return finer.seen(points, heights, far);
+        }
+        let c = self.camera;
+        let at = points.map(|(x, y)| rotate(self.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y)));
+        Seen { at, heights: heights.map(|z| z.wrapping_add(c.z)), units: 1 }
+    }
+
     /// `+0AC13`: a world quad as the screen face it makes, with texture `texture`: none if it is turned
     /// away (`+0AE0D`), behind the near plane (`+0B049`), beyond the sides (`+0ADD4`), above the view, or
     /// edge on.
@@ -876,18 +912,10 @@ impl Eye<'_> {
             return None;
         }
         // Each corner from the camera, turned with it, 30 nearer.
-        let seen = |x: i16, y: i16| {
-            let (lateral, depth) = rotate(
-                self.sines,
-                c.angle,
-                x.wrapping_sub(c.x),
-                y.wrapping_sub(c.y),
-            );
-            (lateral, depth.wrapping_sub(30))
-        };
-        let (top, bottom) = (q.top.wrapping_add(c.z), q.bottom.wrapping_add(c.z));
-        let (l0, d0) = seen(q.x0, q.y0);
-        let (l1, d1) = seen(q.x1, q.y1);
+        let seen = self.seen([(q.x0, q.y0), (q.x1, q.y1)], [q.top, q.bottom], finer::FAR);
+        let units = seen.units;
+        let [top, bottom] = seen.heights;
+        let [(l0, d0), (l1, d1)] = seen.at.map(|(lateral, depth)| (lateral, depth.wrapping_sub(30 * units)));
         let mut quad = Quad {
             v: [
                 (l0, top, d0),
@@ -896,12 +924,12 @@ impl Eye<'_> {
                 (l0, bottom, d0),
             ],
         };
-        let span = quad.clip()?;
+        let span = quad.clip(units)?;
         let p = self.projection;
-        let (x0, top0) = p.corner(quad.v[0].0, quad.v[0].1, quad.v[0].2.wrapping_add(30))?;
-        let (x1, top1) = p.corner(quad.v[1].0, quad.v[1].1, quad.v[1].2.wrapping_add(30))?;
+        let (x0, top0) = p.corner(quad.v[0].0, quad.v[0].1, quad.v[0].2.wrapping_add(30 * units), units)?;
+        let (x1, top1) = p.corner(quad.v[1].0, quad.v[1].1, quad.v[1].2.wrapping_add(30 * units), units)?;
         let low = |v: (i16, i16, i16)| {
-            (((i32::from(v.1) * i32::from(p.focal_y)) / i32::from(v.2.wrapping_add(30))) as i16)
+            (((i32::from(v.1) * i32::from(p.focal_y)) / i32::from(v.2.wrapping_add(30 * units))) as i16)
                 .wrapping_add(p.horizon)
         };
         let (bottom1, bottom0) = (low(quad.v[2]), low(quad.v[3]));
@@ -933,6 +961,7 @@ impl Eye<'_> {
             column_step,
             top: quad.v[0].1,
             bottom: quad.v[2].1,
+            units,
         };
         let light = if self.unlit {
             None
@@ -1089,7 +1118,7 @@ impl<'a> Painter<'a> {
             transparent,
             unlit: self.unlit,
         };
-        if wall.near.depth as u16 <= 500 {
+        if wall.near.depth as u16 <= 500 * wall.near.units.max(1) as u16 {
             let mut light = Light {
                 level,
                 span,
@@ -2375,25 +2404,20 @@ impl<'a, 'b> Walk<'a, 'b> {
             crate::unported("a cap's texture past the level's: the page frame holding what the port doesn't keep");
             return;
         };
-        let c = self.eye.camera;
+        let seen = self.eye.seen(corners, [z], finer::CAP_FAR);
+        let units = seen.units;
         let places = program.i16s(CAP_CORNERS, 8);
-        let near = program.i16s(CAP_NEAR, 1)[0];
+        let near = program.i16s(CAP_NEAR, 1)[0].wrapping_mul(units);
         let mut all_near = true;
         let mut vertices = [crate::polygons::Vertex::default(); 4];
-        for (i, &(x, y)) in corners.iter().enumerate() {
-            let (lateral, depth) = rotate(
-                self.eye.sines,
-                c.angle,
-                x.wrapping_sub(c.x),
-                y.wrapping_sub(c.y),
-            );
-            let d = depth.wrapping_sub(30);
+        for (i, &(lateral, depth)) in seen.at.iter().enumerate() {
+            let d = depth.wrapping_sub(30 * units);
             if d.wrapping_sub(near) >= 0 {
                 all_near = false;
             }
             vertices[i] = crate::polygons::Vertex {
                 x: lateral,
-                y: z.wrapping_add(c.z),
+                y: seen.heights[0],
                 d,
                 u: places[2 * i],
                 v: places[2 * i + 1],
@@ -2413,6 +2437,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             half_h: half(clip.top, clip.bottom.wrapping_add(1)),
             centre: p.centre,
             horizon: p.horizon,
+            units,
         };
         crate::polygons::quad(self.painter.buffer, texture, &vertices, &screen);
     }
@@ -2561,14 +2586,13 @@ impl<'a, 'b> Walk<'a, 'b> {
                 picture.get(at + 1).copied().unwrap_or(0),
             ])
         };
-        let c = self.eye.camera;
         let (x, z, y) = l.at;
-        let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
-        if depth <= 20 {
+        let Seen { at: [(lateral, depth)], heights: [rz], units } = self.eye.seen([(x, y)], [z], finer::FAR);
+        if depth <= 20 * units {
             return;
         }
         let p = self.painter.projection;
-        let (sx, sy) = p.heights(lateral, z.wrapping_add(c.z), depth);
+        let (sx, sy) = p.heights(lateral, rz, depth);
         let (mut left, mut top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
         let depth = if look.quarter {
             ((depth as u16) >> 2) as i16
@@ -2581,7 +2605,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             let scaled = |v: u16| ((u32::from(v) * u32::from(look.scale)) >> 8) as u16;
             (w, h) = (scaled(w), scaled(h));
         }
-        let (sw, sh) = p.heights(w as i16, h as i16, depth);
+        let (sw, sh) = p.size(w, h, depth, units);
         if sw <= 0 || sh <= 0 {
             return;
         }
@@ -2664,19 +2688,14 @@ impl<'a, 'b> Walk<'a, 'b> {
         if look.awake {
             height = scaled(height, AWAKE_HEIGHT);
         }
-        let c = self.eye.camera;
         let (x, z, y) = l.at;
-        let (rx, rz, ry) = (
-            x.wrapping_sub(c.x),
-            z.wrapping_sub(height as i16).wrapping_add(c.z),
-            y.wrapping_sub(c.y),
-        );
-        let (lateral, depth) = rotate(self.eye.sines, c.angle, rx, ry);
-        if depth <= 20 {
+        let Seen { at: [(lateral, depth)], heights: [rz], units } =
+            self.eye.seen([(x, y)], [z.wrapping_sub(height as i16)], finer::FAR);
+        if depth <= 20 * units {
             return;
         }
         let p = self.painter.projection;
-        let (sx, sy) = p.heights(lateral.wrapping_add(l.lateral), rz, depth);
+        let (sx, sy) = p.heights(lateral.wrapping_add(l.lateral.wrapping_mul(units)), rz, depth);
         let (mut left, top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
         let depth = if look.quarter {
             ((depth as u16) >> 2) as i16
@@ -2687,7 +2706,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         if look.scale != 0 {
             width = scaled(width, u32::from(look.scale));
         }
-        let (sw, sh) = p.heights(width as i16, height as i16, depth);
+        let (sw, sh) = p.size(width, height, depth, units);
         if sw <= 0 || sh <= 0 {
             return;
         }
@@ -2805,18 +2824,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         if raised != (self.cells.flags & 0x20 == 0) {
             return;
         }
-        let c = self.eye.camera;
         let (x, y) = (
             ((self.cell.0 << 7) + 0x40) as i16,
             ((self.cell.1 << 7) + 0x40) as i16,
         );
-        let (lateral, depth) = rotate(
-            self.eye.sines,
-            c.angle,
-            x.wrapping_sub(c.x),
-            y.wrapping_sub(c.y),
-        );
-        if depth <= 20 || (lateral.unsigned_abs() >= 3000 && (depth as u16) < 500) {
+        let Seen { at: [(lateral, depth)], units, .. } = self.eye.seen([(x, y)], [], finer::FAR);
+        if depth <= 20 * units || (lateral.unsigned_abs() / units as u16 >= 3000 && depth as u16 / (units as u16) < 500) {
             return;
         }
         // +0D18E
@@ -2864,13 +2877,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         // +0C746, a still flat; +0C2CE, a DFA's (`+0C1E0`): placed alike, but for what is said.
         let animated = count != 0;
-        let (rx, rz, ry) = (
-            x.wrapping_sub(c.x),
-            z.wrapping_add(c.z),
-            y.wrapping_sub(c.y),
-        );
-        let (lateral, mut depth) = rotate(self.eye.sines, c.angle, rx, ry);
-        if depth <= 20 {
+        let Seen { at: [(lateral, mut depth)], heights: [rz], units } = self.eye.seen([(x, y)], [z], finer::FAR);
+        if depth <= 20 * units {
             return;
         }
         let p = self.painter.projection;
@@ -2901,7 +2909,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             let scaled = |v: u16| ((u32::from(v) * 0x200) >> 8) as u16;
             (w, h) = (scaled(w), scaled(h));
         }
-        let (sw, sh) = p.heights(w as i16, h as i16, depth);
+        let (sw, sh) = p.size(w, h, depth, units);
         if sw <= 0 || sh <= 0 {
             return;
         }
@@ -3200,7 +3208,7 @@ mod tests {
         let mut q = Quad {
             v: [(0, -50, -8), (20, -50, 12), (20, 50, 12), (0, 50, -8)],
         };
-        let span = q.clip().unwrap();
+        let span = q.clip(1).unwrap();
         assert_eq!(q.v[0], (35, -50, 2), "the cut corner pushed out to 35");
         assert_eq!(q.v[3], (35, 50, 2));
         assert_eq!(
@@ -3214,7 +3222,7 @@ mod tests {
             v: [(0, 0, 5), (20, 0, 9), (20, 0, 9), (0, 0, 5)],
         };
         assert_eq!(
-            whole.clip(),
+            whole.clip(1),
             Some(Span {
                 span: 0x1000,
                 first: 0
@@ -3223,7 +3231,7 @@ mod tests {
         let mut behind = Quad {
             v: [(0, 0, 1), (20, 0, 2), (20, 0, 2), (0, 0, 1)],
         };
-        assert_eq!(behind.clip(), None);
+        assert_eq!(behind.clip(1), None);
     }
 
     #[test]
@@ -3241,11 +3249,11 @@ mod tests {
             horizon: 73,
         };
         assert_eq!(
-            p.corner(10, -50, 30),
+            p.corner(10, -50, 30, 1),
             Some((160 + 160, 73 - 266)),
             "pushed out to 30 at the near plane"
         );
-        assert_eq!(p.corner(4000, 0, 100), None);
+        assert_eq!(p.corner(4000, 0, 100, 1), None);
     }
 
     #[test]

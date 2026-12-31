@@ -6,8 +6,9 @@
 //! where the next one's view will be from is known, and the pictures up to it come no later than the original's.
 
 use crate::drawn::Drawn;
+use crate::finer::Finer;
 pub use crate::movement::Held;
-use crate::{Arena, Modal, Screen, Stage, planes, view};
+use crate::{Arena, Modal, Screen, Stage, movement, planes, view};
 use rrc_runtime::present::{Frame, Presentation, Shows};
 
 /// Where a view is seen from, and what its floor and ceiling are cast from (`Tables`: a turn, a jump and a fall build them;
@@ -16,6 +17,8 @@ use rrc_runtime::present::{Frame, Presentation, Shows};
 pub struct Eye {
     camera: view::Camera,
     tables: Option<planes::Build>,
+    /// Where it is between whole units: none where a pass saw from.
+    finer: Option<Finer>,
 }
 
 /// The way of the view through a pass: where the pass drew it from, and where the next will.
@@ -37,20 +40,44 @@ fn turned(angle: i32) -> i32 {
     (angle + HALF_TURN).rem_euclid(2 * HALF_TURN) - HALF_TURN
 }
 
+/// `angle` as so many of `player_angle`'s units from half a turn left to half a turn right, and as one of its own.
+fn signed(angle: f64) -> f64 {
+    round(angle + f64::from(HALF_TURN)) - f64::from(HALF_TURN)
+}
+fn round(angle: f64) -> f64 {
+    angle.rem_euclid(f64::from(2 * HALF_TURN))
+}
+
 impl Eye {
     /// Where the view looks, in `player_angle`'s units.
-    pub fn angle(&self) -> u16 {
-        self.camera.angle
+    pub fn angle(&self) -> f64 {
+        self.finer().angle
+    }
+
+    /// Where it is, whole units and what is between them.
+    fn finer(&self) -> Finer {
+        self.finer.unwrap_or_else(|| {
+            let view::Camera { x, y, z, angle } = self.camera;
+            let built = self.tables.map_or((z, angle), |(z, angle, ..)| (z, angle));
+            let built = (built.0.into(), built.1.into());
+            Finer { x: x.into(), y: y.into(), z: z.into(), angle: angle.into(), built }
+        })
+    }
+
+    /// The eye there, `tables` its walls' height and rows: what goes by whole units (a cell, a light) by those it is past.
+    fn there(finer: Finer, tables: Option<(u16, i16)>) -> Eye {
+        let whole = |v: f64| v.floor() as i16;
+        let (x, y, z) = (whole(finer.x), whole(finer.y), whole(finer.z));
+        let tables = tables.map(|(walls, rows)| (whole(finer.built.0), finer.built.1.floor() as u16, walls, rows));
+        Eye { camera: view::Camera { x, y, z, angle: finer.angle.floor() as u16 }, tables, finer: Some(finer) }
     }
 
     /// The same looking `by` further round to the right.
-    pub fn turned(mut self, by: i32) -> Eye {
-        let to = |angle: u16| (i32::from(angle) + by).rem_euclid(2 * HALF_TURN) as u16;
-        self.camera.angle = to(self.camera.angle);
-        if let Some((_, angle, ..)) = &mut self.tables {
-            *angle = to(*angle);
-        }
-        self
+    pub fn turned(self, by: f64) -> Eye {
+        let mut finer = self.finer();
+        finer.angle = round(finer.angle + by);
+        finer.built.1 = round(finer.built.1 + by);
+        Eye::there(finer, self.tables.map(|(.., walls, rows)| (walls, rows)))
     }
 }
 
@@ -62,25 +89,21 @@ impl Way {
 
     /// The view so much of the way on, 0 to 1.
     pub fn at(&self, part: f64) -> Eye {
-        let on = |by: i32| (f64::from(by) * part).round() as i32;
-        let moved = |from: i16, to: i16| (i32::from(from) + on(i32::from(to) - i32::from(from))) as i16;
-        let round = |from: u16, to: u16| {
-            (i32::from(from) + on(turned(i32::from(to) - i32::from(from)))).rem_euclid(2 * HALF_TURN) as u16
-        };
-        let (from, to) = (self.from.camera, self.to.camera);
-        let camera = view::Camera {
-            x: moved(from.x, to.x),
-            y: moved(from.y, to.y),
-            z: moved(from.z, to.z),
-            angle: round(from.angle, to.angle),
+        let (from, to) = (self.from.finer(), self.to.finer());
+        let on = |from: f64, to: f64| from + (to - from) * part;
+        let turned = |from: f64, to: f64| round(from + signed(to - from) * part);
+        let finer = Finer {
+            x: on(from.x, to.x),
+            y: on(from.y, to.y),
+            z: on(from.z, to.z),
+            angle: turned(from.angle, to.angle),
+            built: (on(from.built.0, to.built.0), turned(from.built.1, to.built.1)),
         };
         let tables = match (self.from.tables, self.to.tables) {
-            (Some(from), Some(to)) if from != to => {
-                Some((moved(from.0, to.0), round(from.1, to.1), to.2, moved(from.3, to.3)))
-            }
-            (from, _) => from,
+            (Some((.., from)), Some((.., walls, to))) => Some((walls, on(from.into(), to.into()).round() as i16)),
+            (from, _) => from.map(|(.., walls, rows)| (walls, rows)),
         };
-        Eye { camera, tables }
+        Eye::there(finer, tables)
     }
 }
 
@@ -118,18 +141,38 @@ impl Arena {
             (Some(drawn), Some(left)) => drawn.2 == left.2,
             _ => true,
         };
-        (goes_on && same_walls)
-            .then_some(Way { from: Eye { camera: from, tables: drawn }, to: Eye { camera: to, tables: left } })
+        (goes_on && same_walls).then_some(Way {
+            from: Eye { camera: from, tables: drawn, finer: None },
+            to: Eye { camera: to, tables: left, finer: None },
+        })
     }
 }
 
 impl Screen {
-    /// The screen of `state`'s last pass drawn again as it was then, seen from `eye`: `self` and `frame` are what the pass
-    /// found. From where the pass saw it, it is the pass's own, pixel for pixel.
-    pub fn seen_from(&self, frame: &Frame, state: &Arena, eye: &Eye) -> Frame {
+    /// The screen of `state`'s last pass drawn again as it was then, seen from `eye`, the pointer at the `mouse` where that is
+    /// given: `self` and `frame` are what the pass found. From where the pass saw it, with its own pointer, it is the pass's
+    /// own, pixel for pixel.
+    pub fn seen_from(&self, frame: &Frame, state: &Arena, eye: &Eye, mouse: Option<(u16, u16)>) -> Frame {
         let (mut screen, mut frame) = (self.clone(), frame.clone());
         let mut scene = state.scene();
         scene.view_camera = Some(eye.camera);
+        if let Some(finer) = eye.finer {
+            // The compass and the fog go by the view too, not by the player a pass on.
+            scene.finer = Some(finer);
+            scene.angle = eye.camera.angle;
+            if let Some(fog) = &mut scene.fog_layer {
+                (fog.angle, fog.moved) = (eye.camera.angle, (eye.camera.x as u16, eye.camera.y as u16));
+            }
+        }
+        // A pass whose mouse zones didn't run (a jump, a fall) moves no pointer.
+        let mut pointer = [0xFFFF; 5];
+        if let Some(mouse) = mouse.filter(|_| scene.bar.0 != 0) {
+            let on_bar = mouse.1 >= scene.level.view_rect[3];
+            if !on_bar {
+                pointer = movement::zone_pointer(mouse).unwrap_or(pointer);
+            }
+            (scene.bar.0, scene.bar_at, scene.pointer) = (if on_bar { 1 } else { 2 }, mouse, &pointer);
+        }
         let mut builds = scene.table_builds.to_vec();
         if let Some(build @ (z, angle, walls, rows)) = eye.tables
             && (scene.tables, scene.tables_rows) != (Some((z, angle, walls)), Some(rows))
@@ -151,14 +194,19 @@ mod tests {
 
     #[test]
     fn a_way_goes_from_where_the_pass_saw_to_where_the_next_will_by_the_shorter_turn() {
-        let eye = |x, z, angle, tables| Eye { camera: view::Camera { x, y: 100, z, angle }, tables };
+        let eye = |x, z, angle, tables| Eye { camera: view::Camera { x, y: 100, z, angle }, tables, finer: None };
         let way =
-            Way { from: eye(1000, 60, 506, Some((60, 506, 100, 98))), to: eye(1032, 70, 12, Some((60, 12, 100, 98))) };
-        assert_eq!((way.turns(), way.at(0.0), way.at(1.0)), (18, way.from, way.to));
-        assert_eq!(way.at(0.5), eye(1016, 65, 3, Some((60, 3, 100, 98))));
-        assert_eq!(way.at(0.5).turned(-9), eye(1016, 65, 506, Some((60, 506, 100, 98))));
+            Way { from: eye(1000, 60, 506, Some((60, 506, 100, 98))), to: eye(1032, 71, 12, Some((60, 12, 100, 98))) };
+        assert_eq!((way.turns(), way.at(0.0).camera, way.at(1.0).camera), (18, way.from.camera, way.to.camera));
+        let half = way.at(0.5);
+        // Whole units for what goes by them, and where it is between them.
+        assert_eq!((half.camera, half.tables), (eye(1016, 65, 3, None).camera, Some((60, 3, 100, 98))));
+        assert_eq!(half.finer, Some(Finer { x: 1016.0, y: 100.0, z: 65.5, angle: 3.0, built: (60.0, 3.0) }));
+        assert_eq!(way.at(0.25).angle(), 510.5);
+        let back = half.turned(-9.25);
+        assert_eq!((back.angle(), back.camera.angle, back.tables), (505.75, 505, Some((60, 505, 100, 98))));
         // The planes' tables not built on the way: they stay as they were.
         let raised = Way { from: eye(0, 60, 0, None), to: eye(0, 70, 0, None) };
-        assert_eq!(raised.at(0.5), eye(0, 65, 0, None));
+        assert_eq!((raised.at(0.5).camera, raised.at(0.5).tables), (eye(0, 65, 0, None).camera, None));
     }
 }

@@ -221,7 +221,8 @@ mod tests {
         let mut state = Arena { stage: Stage::MainMenu, ..Arena::default() };
         let presentation = Screen::default();
         let of = |state: &Arena| {
-            let icons = look.icons(&Now { state, presentation: &presentation, us: 0, last: None, next: None });
+            let icons =
+                look.icons(&Now { state, presentation: &presentation, us: 0, last: None, next: None, pointer: None });
             icons.iter().map(|icon| icon.at).collect::<Vec<_>>()
         };
         assert_eq!(of(&state), [(277, 27)]);

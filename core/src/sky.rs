@@ -49,6 +49,8 @@ pub struct Now {
     pub latitude: u16,
     pub day: u16,
     pub angle: u16,
+    /// The angle between two of its units, for a picture between two passes: none in the game's own.
+    pub finer: Option<f64>,
 }
 
 impl Sky {
@@ -218,7 +220,13 @@ fn turn(sines: &[i16], angle: u16, a: i16, b: i16) -> (i16, i16, u16) {
 fn place(sines: &[i16], p: &Projection, now: Now, (x, z, y): (i16, i16, i16), tilt: i16) -> Option<((i16, i16), bool)> {
     let (x, z, _) = turn(sines, (now.time_of_day >> 1) & 0x1FF, x, z);
     let (z, y, _) = turn(sines, (now.latitude.wrapping_add(tilt as u16)).wrapping_neg() & 0x1FF, z, y);
-    let (lateral, depth) = rotate(sines, now.angle & 0x1FF, x, y);
+    let (lateral, depth) = match now.finer {
+        Some(angle) => {
+            let (lateral, depth) = crate::finer::turned(angle, f64::from(x), f64::from(y));
+            (lateral.round() as i16, depth.round() as i16)
+        }
+        None => rotate(sines, now.angle & 0x1FF, x, y),
+    };
     if depth <= 1000 {
         return Some(((lateral, z), false));
     }

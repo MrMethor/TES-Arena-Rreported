@@ -7,6 +7,12 @@
 //! 55 ms. Turning "at once" leaves that out too: the view turns from the picture after the key on, ahead of the game's, by what
 //! the next pass will make of the keys as they are; and a key let go before that pass saw it is let go to the game after it, so
 //! that the view needn't turn back. That changes when the game sees the key, by less than a pass, and nothing else.
+//!
+//! Every picture is seen finer than the original's whole units and 512ths of a turn (`arena_core::between`), at rest too: rounded
+//! to those, a view that moves by a few of them a picture jumped by up to some pixels, near walls most.
+//!
+//! The mouse's pointer is where the mouse is at every picture, with the arrow of the part of the view it is over; the original
+//! draws it once a pass. The game has the mouse as it had: a pass reads it when it did.
 
 use arena_core::between::{Eye, Held, Way};
 use arena_core::{Arena, Screen};
@@ -34,6 +40,9 @@ pub struct Smooth {
     ahead: Option<Ahead>,
 }
 
+/// Where a picture is seen from, and where the mouse is in it.
+type Sight = (Eye, Option<(u16, u16)>);
+
 /// A pass, and the pictures after it.
 struct Pass {
     number: u64,
@@ -41,6 +50,8 @@ struct Pass {
     way: Option<Way>,
     /// Its screen drawn again is what it was: found where it is first needed.
     again: Option<bool>,
+    /// How it was last seen, and the picture.
+    shown: Option<(Sight, Frame)>,
 }
 
 impl Smooth {
@@ -49,18 +60,26 @@ impl Smooth {
         let last = now.last?;
         if self.pass.as_ref().is_none_or(|pass| pass.number != last.number) {
             let way = if last.sync == "play" { now.state.view_way() } else { None };
-            self.pass = Some(Pass { number: last.number, way, again: None });
+            self.pass = Some(Pass { number: last.number, way, again: None, shown: None });
         }
         self.pass.as_ref()?.way
     }
 
-    /// The last pass's screen, `frame`, seen from `eye`; none where drawing it again doesn't make what it was, so that
-    /// nothing drawn like it would belong after it.
+    /// The last pass's screen, `frame`, seen from `eye`, the pointer where the mouse is now; none where drawing it again doesn't
+    /// make what it was, so that nothing drawn like it would belong after it.
     fn seen(&mut self, now: &Now<Arena, Screen>, frame: &Frame, way: &Way, eye: &Eye) -> Option<Frame> {
         let (last, pass) = (now.last?, self.pass.as_mut()?);
-        let from = |eye: &Eye| last.presentation.seen_from(&last.frame, now.state, eye);
-        let again = *pass.again.get_or_insert_with(|| from(&way.from) == *frame);
-        again.then(|| from(eye))
+        let from = |eye: &Eye, mouse| last.presentation.seen_from(&last.frame, now.state, eye, mouse);
+        let again = *pass.again.get_or_insert_with(|| from(&way.from, None) == *frame);
+        if !again {
+            return None;
+        }
+        let mouse = now.pointer.map(|(x, y)| (x.max(0) as u16, y.max(0) as u16));
+        // At rest one picture is all the pass's.
+        if pass.shown.as_ref().is_none_or(|(sight, _)| *sight != (*eye, mouse)) {
+            pass.shown = Some(((*eye, mouse), from(eye, mouse)));
+        }
+        pass.shown.as_ref().map(|(_, seen)| seen.clone())
     }
 }
 
@@ -124,11 +143,10 @@ impl Mod<Arena, Screen> for Smooth {
             let takes = now.last.zip(now.next).map_or(1, |(last, next)| next - last.us);
             let next = now.state.would_turn(&ahead.next().is());
             let to = ahead.goes(&Turning { end: way.to.angle(), by: way.turns(), part, next }, (now.us, takes));
-            eye = eye.turned(i32::from(to) - i32::from(eye.angle()));
+            eye = eye.turned(to - eye.angle());
         }
-        if eye != way.from
-            && let Some(seen) = self.seen(now, frame, &way, &eye)
-        {
+        // At rest too: seen in whole units it would stand up to one of them aside.
+        if let Some(seen) = self.seen(now, frame, &way, &eye) {
             *frame = seen;
         }
     }
@@ -151,7 +169,7 @@ impl Holds {
 /// The game's turning at a picture, in `player_angle`'s units, to the right: the angle the last pass left, how far it turned to
 /// it, how much of the time to the next pass is gone, and how far that one will turn with what is held now.
 struct Turning {
-    end: u16,
+    end: f64,
     by: i32,
     part: f64,
     next: i32,
@@ -227,8 +245,8 @@ impl Ahead {
     }
 
     /// The view turns on to the picture at `us`, `takes` the time between two passes: the angle it looks at then.
-    fn goes(&mut self, game: &Turning, (us, takes): (u64, u64)) -> u16 {
-        let end = f64::from(game.end);
+    fn goes(&mut self, game: &Turning, (us, takes): (u64, u64)) -> f64 {
+        let end = game.end;
         // The game's own by now, from where the pass left it.
         let own = -f64::from(game.by) * (1.0 - game.part);
         let (mut past, since) = match self.shown.filter(|_| self.on) {
@@ -250,7 +268,7 @@ impl Ahead {
         past += by;
         let angle = (end + past).rem_euclid(512.0);
         self.shown = Some((angle, us));
-        angle.round() as u16 % 512
+        angle
     }
 }
 
@@ -287,7 +305,7 @@ mod tests {
     /// The right turning key held from `down` to `up` (µs), `rate` pictures a second, a pass made in a frame of the window's of
     /// its own or `with` the next picture's: the view's angles at the pictures, with their times, and the game's angle in the
     /// end.
-    fn turned((down, up): (u64, u64), rate: u64, on: bool, with: bool) -> (Vec<(u64, f64, u16)>, u16) {
+    fn turned((down, up): (u64, u64), rate: u64, on: bool, with: bool) -> (Vec<(u64, f64)>, u16) {
         let mut ahead = Ahead { on, ..Ahead::default() };
         let (mut keys, mut angle, mut by, mut last) = (KeyStates::default(), 500u16, 0, 0);
         let turns = |held: &Held| if held.keys[0x4D] != 0 { TURN } else { 0 };
@@ -313,8 +331,7 @@ mod tests {
             if us == picture {
                 let part = (us - last) as f64 / PASS as f64;
                 let next = turns(&ahead.next().is());
-                let drawn = ahead.goes(&Turning { end: angle, by, part, next }, (us, PASS));
-                shown.push((us, ahead.shown.unwrap().0, drawn));
+                shown.push((us, ahead.goes(&Turning { end: angle.into(), by, part, next }, (us, PASS))));
                 picture += 1_000_000 / rate;
             }
         }
@@ -322,7 +339,7 @@ mod tests {
     }
 
     /// The steps of the view from one picture to the next, with the time each ends at.
-    fn steps(shown: &[(u64, f64, u16)]) -> Vec<(u64, f64)> {
+    fn steps(shown: &[(u64, f64)]) -> Vec<(u64, f64)> {
         shown.windows(2).map(|two| (two[1].0, signed(two[1].1 - two[0].1))).collect()
     }
 
@@ -338,8 +355,7 @@ mod tests {
                     let steps = steps(&shown);
                     let shows: Vec<_> = steps.iter().filter(|(_, by)| *by != 0.0).collect();
                     let case = format!("{rate} Hz, down {down}, up {up}, with {with}: {shows:.2?}");
-                    let back = |two: &[(u64, f64, u16)]| signed(f64::from(two[1].2) - f64::from(two[0].2)) < 0.0;
-                    assert!(!shown.windows(2).any(back), "a picture back, {case}");
+                    assert!(steps.iter().all(|(_, by)| *by >= 0.0), "a picture back, {case}");
                     // What no picture shows apart.
                     let turns: Vec<_> = steps.iter().filter(|(_, by)| by.abs() > 0.5).collect();
                     if turns.len() < 2 {
@@ -353,7 +369,7 @@ mod tests {
                     assert!(on.iter().all(|(_, by)| (by - each).abs() < 0.01), "uneven, {case}");
                     assert!(turns[0].0 <= down + 2 * frame, "late, {case}");
                     assert!(turns[turns.len() - 1].0 <= up + PASS + 2 * frame, "on and on, {case}");
-                    assert_eq!(shown[shown.len() - 1].2, angle, "{case}");
+                    assert!((shown[shown.len() - 1].1 - f64::from(angle)).abs() < 0.001, "{case}");
                 }
             }
         }

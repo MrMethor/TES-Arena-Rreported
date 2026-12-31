@@ -3,6 +3,7 @@
 //! (`+0DC67`), over the floor's background (`+0DEA8`: the water's or the lava's picture where a liquid was
 //! seen, else the dark).
 
+use crate::finer::{Finer, turned};
 use crate::view::{Clip, Projection, WIDTH, rotate};
 
 /// The light tables' offsets by level (DS:CCD2, which +0AAA2 fills): F010h + level × 100h, 15 of them.
@@ -13,6 +14,8 @@ fn level_table(level: u16) -> u16 {
 const DARKEST: u16 = 13;
 /// A table row: its left end's x and y, its right end's (world units halved, from the camera).
 type Row = [i16; 4];
+/// Where a row's cast begins on its plane, x and y, and how far a pixel goes there (16.16 of the units halved).
+type Cast = [i32; 4];
 /// A build of the tables (`+0DA8E`, and its `+0DB78`): the height, the angle and the walls' height it was made at, and
 /// the view's bottom less the bob then (its rows' count).
 pub type Build = (i16, u16, u16, i16);
@@ -68,6 +71,8 @@ pub struct Eye {
 /// cell's high byte, E0h the first; the light tables), the ceiling's texture's offset in it (DS:CB64).
 pub struct Planes<'a> {
     pub eye: Eye,
+    /// Where they are between whole units, for a picture between two passes: none in the game's own.
+    pub finer: Option<Finer>,
     /// The height and angle the tables were built at (`Tables`): the rows are cast from them, the light and the
     /// texels from the eye.
     pub built: Eye,
@@ -194,6 +199,40 @@ impl Planes<'_> {
             return Some((z, angle, walls));
         }
         None
+    }
+
+    /// (x, y) as the view sees it (`+093BC`: lateral and depth), from the middle of the map's horizon.
+    fn turned(&self, x: i16, y: i16) -> (i16, i16) {
+        match &self.finer {
+            Some(finer) => {
+                let (lateral, depth) = turned(finer.angle, f64::from(x), f64::from(y));
+                (lateral.round() as i16, depth.round() as i16)
+            }
+            None => rotate(self.sines, self.eye.angle, x, y),
+        }
+    }
+
+    /// The cast of `row` over `width` pixels: from its left end, under the eye, to its right.
+    fn cast(&self, row: Row, width: i16) -> Cast {
+        let [x0, y0, x1, y1] = row;
+        let from = |at: i16, eye: i16| (i32::from(at) << 16).wrapping_add(i32::from((eye as u16 >> 1) as i16) << 16);
+        let step = |from: i16, to: i16| (i32::from(to.wrapping_sub(from)) << 16) / i32::from(width);
+        [from(x0, self.eye.x), from(y0, self.eye.y), step(x0, x1), step(y0, y1)]
+    }
+
+    /// And of the table's row `i` of the floor or the ceiling (`way` as `rows` has it) made as `table_at` does, nothing of it
+    /// rounded.
+    fn finer_cast(&self, finer: &Finer, i: usize, way: i16, width: i16) -> Cast {
+        let p = &self.projection;
+        let ((z, angle), walls) = (finer.built, f64::from(self.wall_height));
+        let height = if way > 0 || self.built.z == self.wall_height >> 1 { z } else { walls - z };
+        let depth = height * f64::from(p.focal_y) / (i + 2) as f64;
+        let lateral = depth * f64::from(self.clip.left.wrapping_sub(p.centre)) / f64::from(p.focal_x);
+        let (left, right) = (turned(511.0 - angle, lateral, depth), turned(511.0 - angle, -lateral, depth));
+        // Halved: 16.16 of two units, which their halves rounded down lose half of one of.
+        let from = |at: f64, eye: f64| (((at + eye) / 2.0 - 0.5) * 65536.0) as i32;
+        let step = |from: f64, to: f64| ((to - from) / 2.0 * 65536.0 / f64::from(width)) as i32;
+        [from(left.0, finer.x), from(left.1, finer.y), step(left.0, right.0), step(left.1, right.1)]
     }
 
     /// The rows of a table built at `angle` (`table`).
@@ -368,7 +407,7 @@ impl Planes<'_> {
     fn volcano_drawn(&self, buffer: &mut [u8]) {
         let Some(v) = &self.volcano else { return };
         let p = &self.projection;
-        let (x, depth) = rotate(self.sines, self.eye.angle, v.x, v.z);
+        let (x, depth) = self.turned(v.x, v.z);
         if depth <= 100 {
             return;
         }
@@ -394,7 +433,7 @@ impl Planes<'_> {
         let p = &self.projection;
         let clip = Clip { bottom: p.horizon - 1, ..self.clip };
         for picture in self.horizon {
-            let (x, depth) = rotate(self.sines, self.eye.angle, picture.x, picture.z);
+            let (x, depth) = self.turned(picture.x, picture.z);
             if depth <= 100 {
                 continue;
             }
@@ -509,13 +548,17 @@ impl Planes<'_> {
             crate::unported("the floor and the ceiling's rows with world_flags & 4000h (+0D531)");
             return;
         }
+        let cast = |i: usize, row: Row, width: i16| match &self.finer {
+            Some(finer) => self.finer_cast(finer, i, way, width),
+            None => self.cast(row, width),
+        };
         // +0D7A3: the floor with `world_flags` & 8000h (a town by day) unlit.
         if self.flags & 0x8000 != 0 && way > 0 {
             let width = self.clip.right.wrapping_sub(self.clip.left).wrapping_add(1);
             let mut y = horizon + first as i16;
             for i in first..rows.max(first as i16) as usize {
                 let Some(&row) = table.get(i) else { break };
-                self.row_unlit(buffer, (y as usize) * WIDTH + self.clip.left as usize, row, width);
+                self.row_unlit(buffer, (y as usize) * WIDTH + self.clip.left as usize, cast(i, row, width), width);
                 y += 1;
             }
             return;
@@ -529,7 +572,7 @@ impl Planes<'_> {
             self.row(
                 buffer,
                 start,
-                row,
+                cast(i, row, width),
                 width,
                 &lights[(i * 16).min(lights.len())..],
                 way < 0,
@@ -541,15 +584,9 @@ impl Planes<'_> {
     /// `+0D7AD` (unlit): a row from its left end to its right, two pixels a texel, each its texture's texel as it is,
     /// from the texture of the cell under it (its high byte E0h + its place in the page frame), none at or past
     /// `floor_limit` (the background shows).
-    fn row_unlit(&self, buffer: &mut [u8], start: usize, row: Row, width: i16) {
+    fn row_unlit(&self, buffer: &mut [u8], start: usize, cast: Cast, width: i16) {
         crate::work::count(crate::work::Kind::PlainPixel, width as usize);
-        let [x0, y0, x1, y1] = row;
-        let mut u =
-            (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
-        let mut v =
-            (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
-        let du = (i32::from(x1.wrapping_sub(x0)) << 16) / i32::from(width);
-        let dv = (i32::from(y1.wrapping_sub(y0)) << 16) / i32::from(width);
+        let [mut u, mut v, du, dv] = cast;
         let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
         let mut at = start;
         for _ in 0..(width as u16 >> 1) {
@@ -581,18 +618,12 @@ impl Planes<'_> {
         &self,
         buffer: &mut [u8],
         start: usize,
-        row: Row,
+        cast: Cast,
         width: i16,
         lights: &[u16],
         ceiling: bool,
     ) {
-        let [x0, y0, x1, y1] = row;
-        let mut u =
-            (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
-        let mut v =
-            (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
-        let du = (i32::from(x1.wrapping_sub(x0)) << 16) / i32::from(width);
-        let dv = (i32::from(y1.wrapping_sub(y0)) << 16) / i32::from(width);
+        let [mut u, mut v, du, dv] = cast;
         let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
         let stretch = (width as u16 >> 3) as usize;
         // A stretch filled dark moves u on by DS:D754, which +0D86F makes from EDX after loading DX with
@@ -672,6 +703,7 @@ mod tests {
                 y: 0,
                 angle: 0,
             },
+            finer: None,
             built: Eye {
                 x: 0,
                 z: 60,

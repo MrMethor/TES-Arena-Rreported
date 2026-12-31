@@ -33534,3 +33534,13 @@
 {"t":1798754359,"cmd":"mods","args":["smooth","--sessions","streets,wild,dungeon,questdagothdown,palacelair,kaeltemple,bow,weaponbreak,wildask","--every","1000","--jobs","2"],"ok":true}
 {"t":1798754393,"cmd":"mods","args":["smooth","--sessions","streets,dungeon,questdagothdown,palacelair,bow,weaponbreak,wildask","--every","2","--jobs","2"],"ok":true}
 {"t":1798755343,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 726dfc0 started 1798753117"}
+{"t":1798756988,"cmd":"compare","args":["streets","--transplant","1"],"ok":true,"session":"streets","end":"match"}
+{"t":1798756991,"cmd":"compare","args":["wild","--transplant","1"],"ok":true,"session":"wild","end":"match"}
+{"t":1798756998,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
+{"t":1798757009,"cmd":"compare","args":["snowvillage","--transplant","1"],"ok":true,"session":"snowvillage","end":"match"}
+{"t":1798757162,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":true,"session":"questdagothdown","end":"match"}
+{"t":1798757164,"cmd":"compare","args":["palacelair","--transplant","1"],"ok":true,"session":"palacelair","end":"match"}
+{"t":1798757193,"cmd":"compare","args":["wildstart","--transplant","1"],"ok":true,"session":"wildstart","end":"match"}
+{"t":1798757193,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798757268,"cmd":"mods","args":["--jobs","3"],"ok":true}
+{"t":1798757420,"cmd":"mods","args":["--bugs","--jobs","3"],"ok":true}
