@@ -33521,3 +33521,5 @@
 {"t":1798740348,"cmd":"compare","args":["t-19","--transplant","1"],"ok":true,"session":"t-19","end":"match"}
 {"t":1798740353,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":true,"session":"questdagothdown","end":"match"}
 {"t":1798740353,"cmd":"compare","args":["pit","--transplant","1"],"ok":true,"session":"pit","end":"match"}
+{"t":1798741206,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
+{"t":1798743260,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 42738b5 started 1798741209"}
