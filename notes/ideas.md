@@ -18,7 +18,8 @@ Roland MT-32, the AWE32, the Gravis Ultrasound and others, and the `ARENA.BAT` i
 - **A sound font** (medium; the one to begin with): a synthesizer in the program plays the notes with recorded instruments, from an `.sf2` file the
   player picks. The same on Windows, Linux and a phone. The notes go on coming from the game's own sequencer, so the tempo, the loops, the
   fades and the volume stay as they are; only what sounds them changes. A mod, off to begin with, the OPL3 a switch away. `rustysynth` (MIT) is a
-  synthesizer to build on.   - **Fonts that may come with the port** (looked for on 2026-12-31, each one's licence read; the size is what the songs' 30 instruments and 22 drums take,
+  synthesizer to build on.
+  - **Fonts that may come with the port** (looked for on 2026-12-31, each one's licence read; the size is what the songs' 30 instruments and 22 drums take,
     16-bit): GeneralUser GS 2.0.3 (its own licence: "feel free to use it in your software projects, and to modify"; its author can't
     vouch for each sample's origin; 14 MB); FluidR3 GM (MIT, 49 MB); MuseScore General Lite (MIT, parts CC0 or public domain, made from FluidR3; 23 MB
     compressed, SF3); TimGM6mb (GPL 2, so a file of its own beside the program with its licence; 3 MB); St. GIGA's FM set (CC BY, 6 MB); 3HS88PWN4 (MIT in the
