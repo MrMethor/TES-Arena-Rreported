@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-31, smooth movement, a mod** (`mods/src/smooth.rs`; Rrecreate D317, its plan `docs/plans/modern-mode.md`, B): the player's own
+  walking and turning so far. A pass draws its view from where the last one left the player and then moves them, so where the next view is
+  from is known as the pass ends: `core/src/between.rs` says that way (`view_way`: none past a jump of over a cell, a level entered, a
+  film or a screen) and draws the last pass's screen from any place on it (`seen_from`). The mod draws the pass again from its own place
+  once a pass and shows nothing between unless that is its frame. Options: the FPS cap, and the turning, with the game or at once: then
+  the view turns by what the next pass will make of the keys (`Arena::would_turn`, checked against 3681 passes of 103 sessions), and
+  a key let go before a pass saw it is given to the game after that pass. Off until switched on, for the person to try. Next: the
+  creatures, townspeople, arrows, spells and doors, which a pass moves before it draws and which would come a pass late.
 - **2026-12-28, the world stood still for a second as its music changed** (quirk `song_change_holds_world`; Rrecreate D316), likely the
   person's stutter at random moments. `+2FE28` fades the song over 800 ms and waits 70 refreshes, and the world's pass calls it at a town's
   tune's end, at dusk and dawn and at a new level (`play_song`, `+239F6`). Fixed, the song fades as the game goes on and the next begins

@@ -300,7 +300,12 @@ impl Live for Arena {
         if !matches!(self.waits_at(), "play" | "cinematic" | "show") {
             return None;
         }
-        Some(((interrupts(us) + 1) * BIOS_DIVISOR * 1_000_000).div_ceil(PIT_HZ))
+        // The world's loop waits for as many as the game's speed says (`pass_start`), the others look at each.
+        let more = devices.started.filter(|_| self.waits_at() == "play").map_or(0, |(from, base)| {
+            let count = base.wrapping_add(interrupts(us).saturating_sub(interrupts(from)) as u16);
+            (self.clock.pass_start.wrapping_sub(count) as i16).max(0) as u64
+        });
+        Some(((interrupts(us) + 1 + more) * BIOS_DIVISOR * 1_000_000).div_ceil(PIT_HZ))
     }
 
     /// A wait in the pass's middle (a message box's, a key or a click; Rrecreate D273): polled again when a key, the

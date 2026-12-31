@@ -23,7 +23,7 @@ impl Lighter {
 
 impl Mod<Arena, Screen> for Lighter {
     fn about(&self) -> About {
-        About::new("lighter", "A lighter picture").number("by", "How much lighter", 1..=10, 3)
+        About::new("lighter", "A lighter picture").number("by", "Magnitude", 1..=10, 3)
     }
 
     fn set(&mut self, options: &Options) {

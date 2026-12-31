@@ -22,6 +22,7 @@ mod artifacts;
 mod attack;
 mod attributes;
 mod automap;
+pub mod between;
 mod music;
 mod narration;
 mod story;

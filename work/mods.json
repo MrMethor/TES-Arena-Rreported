@@ -1,10 +1,25 @@
 {
-  "code": "5aec9ace84d4ff792807075924136190510dff7f8b3f1132b79685f9fa3fcb50",
+  "code": "c4154b4560db7345f8e93185638293b1a747083de75f41d7bc2974e8c062873f",
   "mods": {
     "lighter": {
       "sessions": 8,
       "switched": 1194,
       "pictures": 2272
+    },
+    "smooth": {
+      "sessions": 8,
+      "switched": 1194,
+      "pictures": 2618
+    },
+    "smooth:turning=At once": {
+      "sessions": 8,
+      "switched": 1194,
+      "pictures": 2437
+    },
+    "together": {
+      "sessions": 8,
+      "switched": 1194,
+      "pictures": 2618
     }
   }
 }

@@ -217,6 +217,65 @@ struct Zone {
     y1: u16,
 }
 
+/// How much of `turn_speed` a turner of `zone` takes with the mouse at `x`, of 100h: to the left by how far left in it
+/// (+28911), to the right by how far right (+28969).
+fn share_left(zone: &Zone, x: u16) -> u16 {
+    let width = zone.x1.wrapping_sub(zone.x0);
+    let from = x.wrapping_sub(zone.x0).wrapping_sub(width);
+    (u32::from(from.wrapping_neg() << 8) / u32::from(width)) as u16
+}
+
+fn share_right(zone: &Zone, x: u16) -> u16 {
+    let from = x.wrapping_sub(zone.x0);
+    (u32::from(from << 8) / u32::from(zone.x1.wrapping_sub(zone.x0))) as u16
+}
+
+/// The turners' angle: `share` of `turn_speed`, halved in water (`world2` & 10h) but for Argonians (`race` 7).
+fn turned(turn_speed: u16, world2: u16, race: u8, share: u16) -> u16 {
+    let speed = if world2 & 0x10 != 0 && race != 7 { turn_speed >> 1 } else { turn_speed };
+    (u32::from(share) * u32::from(speed) >> 8) as u16
+}
+
+/// What the player holds down: the keys by scan code, the mouse's buttons and where it is.
+pub struct Held<'a> {
+    pub keys: &'a [u8],
+    pub buttons: u8,
+    pub mouse: (u16, u16),
+}
+
+impl crate::Arena {
+    /// How far a pass would turn the player with this held, to the right, as `input_frame` does: a turning key's zone's
+    /// edge while the left button is up, else the mouse's zone; not in a jump or a fall, nor paralysed. For the pictures
+    /// between passes alone (`between`): the pass's own turn is `Walker`'s.
+    pub fn would_turn(&self, held: &Held) -> i32 {
+        if self.movement.jump != 0 || self.flags.world & 0x800 != 0 || self.player.record.flags & 0x40 != 0 {
+            return 0;
+        }
+        let zones = zones();
+        let down = |action: &Action| action.held(held.keys, 0);
+        let share = if held.buttons & 1 != 0 {
+            let (x, y) = held.mouse;
+            let bottom = self.level.view_rect.get(3).copied().unwrap_or(0);
+            let inside = |z: &&Zone| (z.x0..=z.x1).contains(&x) && (z.y0..=z.y1).contains(&y);
+            match zones.iter().find(inside).filter(|_| y < bottom) {
+                Some(z) if matches!(z.mover, TURN_LEFT | MOVE_FORWARD_LEFT) => (share_left(z, x), -1),
+                Some(z) if matches!(z.mover, TURN_RIGHT | MOVE_FORWARD_RIGHT) => (share_right(z, x), 1),
+                _ => return 0,
+            }
+        } else if down(actions::SIDESTEP) {
+            return 0;
+        } else if down(actions::TURN_LEFT) {
+            (share_left(&zones[3], 0), -1)
+        } else if down(actions::TURN_RIGHT) {
+            (share_right(&zones[5], 0x13C), 1)
+        } else {
+            return 0;
+        };
+        let turn = turned(self.movement.turn_speed, self.flags.world2, self.player.record.race, share.0);
+        i32::from(turn) * share.1
+    }
+}
+
 fn zones() -> Vec<Zone> {
     let words = program().u16s(MOVE_ZONES, 9 * 6);
     words
@@ -966,13 +1025,10 @@ impl Walker<'_> {
     /// `turn_left` from ACD.EXE+28911, by how far left the mouse is in `zone`; with a button held (a
     /// key holds it).
     fn turn_left_in(&mut self, zone: &Zone) {
-        let width = zone.x1.wrapping_sub(zone.x0);
-        let from = self.mouse.x.wrapping_sub(zone.x0).wrapping_sub(width);
         if self.movement.buttons & 1 == 0 {
             return;
         }
-        let share = (u32::from(from.wrapping_neg() << 8) / u32::from(width)) as u16;
-        let turn = self.turn_by(share);
+        let turn = self.turn_by(share_left(zone, self.mouse.x));
         if self.player.record.flags & 0x40 == 0 {
             self.player.angle = self.player.angle.wrapping_sub(turn);
         }
@@ -997,13 +1053,10 @@ impl Walker<'_> {
 
     /// `turn_right` from ACD.EXE+28969, by how far right the mouse is in `zone`.
     fn turn_right_in(&mut self, zone: &Zone) {
-        let width = zone.x1.wrapping_sub(zone.x0);
-        let from = self.mouse.x.wrapping_sub(zone.x0);
         if self.movement.buttons & 1 == 0 {
             return;
         }
-        let share = (u32::from(from << 8) / u32::from(width)) as u16;
-        let turn = self.turn_by(share);
+        let turn = self.turn_by(share_right(zone, self.mouse.x));
         if self.player.record.flags & 0x40 == 0 {
             self.player.angle = self.player.angle.wrapping_add(turn);
         }
@@ -1022,11 +1075,7 @@ impl Walker<'_> {
 
     /// The turners' angle: their share of `turn_speed`, halved in water but for Argonians.
     fn turn_by(&self, share: u16) -> u16 {
-        let mut speed = self.movement.turn_speed;
-        if self.flags.world2 & 0x10 != 0 && self.player.record.race != 7 {
-            speed >>= 1;
-        }
-        (u32::from(share) * u32::from(speed) >> 8) as u16
+        turned(self.movement.turn_speed, self.flags.world2, self.player.record.race, share)
     }
 
     /// `walk` (ACD.EXE+28F80): `speed` (scaled by `walk_accel`, which rises while a button or key
