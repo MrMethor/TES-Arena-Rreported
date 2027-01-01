@@ -51,6 +51,9 @@ repository's `sessions\`, commits and pushes them; the cloud session follows the
 
 ## Before a release
 
+- **The name and the icon** (the person's, 2027-01-01; Rrecreate D322): "The Elder Scrolls I: Arena" in the window's bar and under the app's icon; the icon is the
+  game's own ARENA.ICO (64 by 64), which Steam's version has in its folder, read from the person's copy by `tools/game-icon.sh` as a release is packed. It is in
+  the releases at their word and never in the repository. A build without it (`cargo build`) has no icon.
 - **The code is committed:** the script refuses changes in `core`, `mods`, `app`, `Cargo.toml`, `Cargo.lock`, `standalone.json` or
   `quirks.toml` (a release is of a commit).
 - **The book is current:** after a change to the mapping or the knowledge, `rrc standalone` writes `standalone.json`

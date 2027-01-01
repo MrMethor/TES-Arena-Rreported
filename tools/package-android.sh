@@ -50,5 +50,12 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 bash "$here/tools/licences.sh" "$work/licences" arena-android aarch64-linux-android "The app"
-RRC_LICENCES="$work/licences" "$rrecreate/platform/android/pack.sh" "$here/dist/$name.apk" rrecreate.arena "Arena Rreported" arena ACD.EXE \
-  "${1:-$rev}" "$(git -C "$here" rev-list --count HEAD)" "$here/app/android/icon.png" "$key" "${libs[@]}"
+# The icon is the game's own, from the person's copy (ImageMagick makes its larger size): it goes into the app, never into the
+# repository. A launcher cuts it to its shape, so its edges go on past it.
+icon="$("$here/tools/game-icon.sh")"
+convert "$icon" -background black -alpha remove -filter Lanczos -resize 288x288 \
+  -set option:distort:viewport 432x432-72-72 -virtual-pixel Mirror -distort SRT 0 +repage "$work/whole.png"
+convert "$icon" -filter Lanczos -resize 192x192 "$work/icon.png"
+RRC_LICENCES="$work/licences" RRC_ICON_WHOLE="$work/whole.png" \
+  "$rrecreate/platform/android/pack.sh" "$here/dist/$name.apk" rrecreate.arena "The Elder Scrolls I: Arena" arena ACD.EXE \
+  "${1:-$rev}" "$(git -C "$here" rev-list --count HEAD)" "$work/icon.png" "$key" "${libs[@]}"

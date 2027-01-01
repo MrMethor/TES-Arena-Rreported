@@ -7938,7 +7938,8 @@ fn click_waited_bare(drawn: &[drawn::Drawn]) -> bool {
 /// The port, with what is `beside` it (Rrecreate D303, D309): a comparison's run, or played (from power-on, or `play --start
 /// DIR`, from where `rrc start` left the original).
 pub fn main(beside: impl Into<rrc_platform::mods::Beside<Arena, Screen>>) -> std::process::ExitCode {
-    rrc_platform::main("Arena", None, beside).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
+    rrc_platform::main("The Elder Scrolls I: Arena", None, beside)
+        .unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
 
 /// A message box's look's colour that asks for the colour texts are drawn in as it is (DS:9288: `Drawn::TextBox`'s
