@@ -781,3 +781,34 @@ floor (`+0D17F`, texture DS:CD06 = 0: the level's INF has no `*TOP`) ask for con
 context the frame holds (`view::Painter::mapped`, `map`), unknown after a flat's picture. Drawing from whatever page
 is mapped is a drawing slip of the original that changes nothing the game does: the game goes on the same, and
 the frames show it as the original's.
+
+## Animations (2027-01-01; `mods/src/animations.rs`, `core/src/given.rs`)
+
+The original goes on a picture with each pass of the world's loop, whatever it animates. Nothing holds them: the loop waits for one of the clock's
+counts a pass (54.9 ms, 18.2 passes a second), and for a second one only where `world_flags2` & 400h is off, which the shipped game always sets
+(+22B11). So on a fast PC all go at 18.2 pictures a second; on one of 8 MIPS a pass took about 200 ms and on one of 16 about 100 ms, so 5 to 10.
+
+| What | Pictures | The original, a fast PC | With the mod |
+|---|---|---|---|
+| Flats (people who stand, fires, fountains, signs) | 2 to 32, the count in the DFA | one a pass: 2 pictures change places 9 times a second, 32 take 1.8 s | each held 2 counts, or longer so that they come round in a second (18 counts) |
+| Flats that burn or flow (`FLOWING`) | 4 to 6 | one a pass | 2 counts |
+| Water, lava | 5 | one a pass | 3 counts |
+| The volcano outdoors | 6 | one a pass | 3 counts |
+| A creature's walk | 6 | one every second pass | the same |
+| Townspeople's and persons' walk | 6 | one a pass | 2 counts |
+| A creature's blow (pictures 8 to 11), a fall (3) | 4, 3 | one a pass, the bite at 10 | 2 counts, seen to its end |
+| The weapon in the hand, a person's blow, spells' pictures | | one a pass | left: a blow is timed by them |
+
+Measured in the window (60 pictures a second filmed, without and with the mod): the tavern's barkeeper 18.2 and 2.0 changes a second, its torch 18.2 and 9.2,
+the harbour's water 18.2 and 6.0, a rat's bite 55 and 110 ms a picture, a man crossing the street in the same places at the same moments with half as many
+steps. The same with the smooth movement on.
+
+**What others chose** for the same pictures: Daggerfall Unity 5 a second for people and animals, 12 for lights, 6 for a creature's walk, 10 for its blow;
+OpenTESArena 12 for all, 3 for townspeople who stand, 14 for a blow.
+
+**How:** the core's state, its passes and its own picture stay as they were. The mod has the pass just drawn drawn again (`Screen::given`) with the
+pictures it names (`Given`), only where drawing it again without them is that pass's picture, pixel for pixel; the smooth movement's pictures
+have them too (`Scene::with_given`). `rrc mods animations` over the 117 sessions with people, creatures or water: the game is the core's.
+
+Some files have empty pictures (GUARD1M's second to fourth of five, CRYSBALL, one or two of NCART1): a guard blinks away in the original. It changes nothing the
+game does, a drawing slip; the mod leaves the empty ones out (`Flat::pictures`).

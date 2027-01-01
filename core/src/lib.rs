@@ -21,6 +21,7 @@ pub mod actions;
 mod artifacts;
 mod attack;
 mod attributes;
+pub mod given;
 mod automap;
 pub mod between;
 mod music;
@@ -690,6 +691,9 @@ pub struct Arena {
     /// draws them: the scene's, unmapped.
     #[serde(default)]
     pub shown: Vec<Shown>,
+    /// What a mod shows in place of the animations' own pictures, and for which pass (`world_frame_count`).
+    #[serde(skip)] // not fed: a mod's alone, and no comparison has one on
+    pub given: Option<(u16, given::Given)>,
     /// The people's pictures' names (`Level::people_pictures`) as the view drew `shown` with them: a guards' call
     /// later in the pass (the crime's, in the command keys) reads theirs over the citizens' (`+01AF9`) after it.
     /// The scene's; none, the level's.
@@ -1751,6 +1755,7 @@ impl Arena {
             listed: &listed,
             frames: self.clock.frames as u8,
             counts: &level.flat_frames.0,
+            given: &[],
             memory: Some(&memory),
             province: self.location.province,
         });
@@ -4307,6 +4312,8 @@ pub struct Scene<'a> {
     pub finer: Option<finer::Finer>,
     /// `world_frame_count` as the view was drawn (an animated flat's frame by its low byte, the volcano's whole).
     pub view_frames: u16,
+    /// What a mod shows in place of the animations' own pictures: none in the game's own.
+    pub given: Option<&'a given::Given>,
     /// The effect's text this pass drew (+05011).
     pub effect: Option<Vec<u8>>,
     /// The hit's cross hatch this pass drew (`+04C03`).
@@ -4930,6 +4937,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_camera: self.view_camera,
             finer: None,
             view_frames: self.clock.frames,
+            given: None,
             view_light: self.view_light.clone(),
             view_dark: self.view_dark.as_deref(),
             view_near_lights: self.view_near_lights.clone(),
@@ -6054,8 +6062,9 @@ impl Screen {
             // +0DEA8: the next of the animation's 5 frames, as the pages hold it: the file `+0DFDB` read last, the
             // water's recoloured by `+002F2` at a light step.
             self.water_frame = (self.water_frame + 1) % 5;
+            let water_frame = scene.given.and_then(|g| g.liquid).filter(|&f| f < 5).unwrap_or(self.water_frame);
             let given = self.liquid_given.as_ref().map(|(_, pages)| {
-                let k = usize::from(self.water_frame);
+                let k = usize::from(water_frame);
                 let at = (k / 2) * 0x10000 + (k & 1) * 0x7D00;
                 pages.get(at..at + textures::FRAME).unwrap_or(&[])
             });
@@ -6066,7 +6075,7 @@ impl Screen {
             };
             let animation = self.animations[usize::from(!water)]
                 .get_or_insert_with(|| textures::animation(water));
-            let at = usize::from(self.water_frame) * textures::FRAME;
+            let at = usize::from(water_frame) * textures::FRAME;
             let frame = animation.get(at..).unwrap_or(&[]);
             match scene.liquid_pages.step {
                 _ if given.is_some() => planes::Background::Picture(given.unwrap_or(&[])),
@@ -6164,7 +6173,8 @@ impl Screen {
                     })
                 } else {
                     let size = (word(6).unwrap_or(0), word(8).unwrap_or(0));
-                    match scene.view_frames.checked_rem(word(0).unwrap_or(0)) {
+                    let frames = scene.given.and_then(|g| g.volcano).unwrap_or(scene.view_frames);
+                    match frames.checked_rem(word(0).unwrap_or(0)) {
                         Some(frame) => view::dfa_frame(file, frame).map(|pixels| planes::Volcano {
                             pixels,
                             size,
@@ -6320,6 +6330,7 @@ impl Screen {
             listed: &listed,
             frames: scene.view_frames as u8,
             counts: &level.flat_frames.0,
+            given: scene.given.map_or(&[], |g| &g.flats),
             memory: None,
             province: scene.province,
         });

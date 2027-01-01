@@ -17,6 +17,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2027-01-01, the animations' speed, a mod** (the person's wish; Rrecreate D323; `notes/view.md`, "Animations"): "Animations: Even / Original" on the MODS
+  page, even to begin with. The original goes on a picture a pass, 18 a second on a fast PC; the mod holds each longer. The core is as it was.
 - **2027-01-01, the releases' name and icon** (the person's wish; `notes/releases.md`, Rrecreate D322).
 - **2027-01-01, the music with recorded instruments** (the person's choice from `notes/ideas.md`; Rrecreate D321; `notes/music.md`): a mod, on to begin
   with, "Music: General MIDI / Sound Blaster" on the MODS page, switched as it plays. The sound font is in the program, 12 MB. The licences of

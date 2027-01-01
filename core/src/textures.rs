@@ -121,6 +121,7 @@ pub struct Textures {
 /// map cell shows one: only an actor listed with it would).
 #[derive(Clone)]
 pub struct Flat {
+    pub name: String,
     pub bytes: Option<Vec<u8>>,
 }
 
@@ -141,9 +142,8 @@ pub fn flats(inf: &[u8]) -> Vec<Flat> {
                 let line = line.strip_prefix(b"-").unwrap_or(line);
                 let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
                 let file = name(&line[..end]);
-                flats.push(Flat {
-                    bytes: game_file(&file).ok(),
-                });
+                let bytes = game_file(&file).ok();
+                flats.push(Flat { name: file, bytes });
             }
             Some(_) => {}
         }

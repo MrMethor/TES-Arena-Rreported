@@ -1417,6 +1417,13 @@ pub fn unpack(data: &[u8], total: u16) -> Vec<u8> {
 /// first frame: frame k is the first with the k-th block's pieces copied over it (`+056A8`: after the count,
 /// how many pieces, each an offset, a length and its bytes).
 pub fn dfa_frame(dfa: &[u8], frame: u16) -> Option<Vec<u8>> {
+    let pixels = dfa_unpacked(dfa, frame)?;
+    crate::work::count(crate::work::Kind::Unpacked, pixels.len());
+    Some(pixels)
+}
+
+/// The same, as no work of the original's.
+pub(crate) fn dfa_unpacked(dfa: &[u8], frame: u16) -> Option<Vec<u8>> {
     let word = |at: usize| {
         usize::from(u16::from_le_bytes([
             dfa.get(at).copied().unwrap_or(0),
@@ -1427,7 +1434,6 @@ pub fn dfa_frame(dfa: &[u8], frame: u16) -> Option<Vec<u8>> {
         return None;
     }
     let size = word(6) * word(8);
-    crate::work::count(crate::work::Kind::Unpacked, size);
     let (mut pixels, _) = rrc_runtime::codecs::rle_counted(dfa.get(10..)?, size);
     pixels.resize(size, 0);
     if frame > 0 {
@@ -1463,6 +1469,9 @@ pub struct Sprites<'a> {
     pub frames: u8,
     /// `flat_frames` (DS:CA97): each flat's frames by its number, as its load wrote them.
     pub counts: &'a [u8],
+    /// The pictures a mod has for the level's flats in place of those by `frames`, by their place from `base` on; none of the
+    /// game's own.
+    pub given: &'a [Option<u8>],
     /// The data segment from DS:BB08 as the game keeps it (`Arena::game_block`), made when a word of it is asked
     /// for (`+0C2AA`'s moves: quirk `renderer_moves_by_record`).
     pub memory: Option<&'a dyn Fn() -> Vec<u8>>,
@@ -2817,6 +2826,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         let Some(s) = &self.sprites else { return };
         let (records, base, pictures, lights, frames, counts) =
             (s.records, s.base, s.pictures, s.lights, s.frames, s.counts);
+        let given = s.given.get(usize::from(index)).copied().flatten();
         let record = |n: u16, i: usize| records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
         // +0CFBF: the floor's walk (`world_flags` without 20h) takes the flats whose record's first byte is positive
         // (+0CFEB), the walls' walk the others (+0D014).
@@ -2861,7 +2871,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             if let Some(f) = &mut self.found {
                 f.flat_look = count;
             }
-            (frame, count)
+            (given.filter(|&g| g < count & 0x7F).unwrap_or(frame), count)
         };
         let Some(bytes) = &picture.bytes else {
             crate::unported("a flat whose file isn't there (not loaded: +0F25E)");

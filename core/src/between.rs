@@ -151,10 +151,10 @@ impl Arena {
 impl Screen {
     /// The screen of `state`'s last pass drawn again as it was then, seen from `eye`, the pointer at the `mouse` where that is
     /// given: `self` and `frame` are what the pass found. From where the pass saw it, with its own pointer, it is the pass's
-    /// own, pixel for pixel.
+    /// own, pixel for pixel, but for the animations a mod gave other pictures ([`crate::given`]).
     pub fn seen_from(&self, frame: &Frame, state: &Arena, eye: &Eye, mouse: Option<(u16, u16)>) -> Frame {
         let (mut screen, mut frame) = (self.clone(), frame.clone());
-        let mut scene = state.scene();
+        let mut scene = state.scene().with_given(state);
         scene.view_camera = Some(eye.camera);
         if let Some(finer) = eye.finer {
             // The compass and the fog go by the view too, not by the player a pass on.
