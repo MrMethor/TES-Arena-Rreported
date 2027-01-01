@@ -33642,3 +33642,6 @@
 {"t":1798774700,"cmd":"compare","args":["mapnoteleft","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798774704,"cmd":"work","args":["--played"],"ok":false}
 {"t":1798776533,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 3016a2b started 1798774714"}
+{"t":1798780102,"cmd":"mods","args":["--jobs","4","--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart"],"ok":true}
+{"t":1798780168,"cmd":"mods","args":["--jobs","4"],"ok":true}
+{"t":1798780274,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}

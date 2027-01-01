@@ -86,6 +86,10 @@ Checks before giving one:
 - `unzip -l` it: the play package is the five files above, nothing more.
 - `x86_64-w64-mingw32-objdump -p arena.exe | grep 'DLL Name'`: Windows' own DLLs only (DSOUND, GDI32, KERNEL32,
   USER32, ...).
+- The sound (Rrecreate D327): `arena-stutter.txt` beside the program says what it goes out by (`sound by WASAPI`, `PulseAudio`, `ALSA`), when it ended and why there is
+  none: the first thing to ask for where a player hears nothing. Here, over PipeWire with a null sink (`parec -d out.monitor` to hear it): stop the server as the
+  program plays and start it again, start the program without one, and under Wine make another device the default
+  (`HKCU\Software\Wine\Drivers\winepulse.drv`, `DefaultOutput`). Wine 9 finds its devices once: a program started without any stays silent there.
 - The standalone start on Linux, as on 2026-11-25: copy `target/release/arena` into an empty folder, run it under
   `xvfb-run` with the game's folder on its standard input (it asks, then writes `arena.toml`), take screenshots with
   `import -window root` after 6, 14 and 30 seconds: the intro's quote and the story's scroll.
@@ -128,7 +132,7 @@ original's files: D226 made the port unpack the program and start from its book 
 ## The Linux program
 
 `Arena-Rreported-NAME-linux-x64.tar.gz` (Rrecreate D325), built by `tools/package-linux.sh` on Ubuntu 24.04: `arena` alone, as the Windows zip, with its licences and a
-README. It needs glibc 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 or later), ALSA's library and an X server (Xwayland on a Wayland desktop); the script refuses a
+README. It needs glibc 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 or later), ALSA's library (its sound goes to PulseAudio or PipeWire, by `libpulse-simple`, and to ALSA without one) and an X server (Xwayland on a Wayland desktop); the script refuses a
 program that needs more. Tried under a window manager on a display of two monitors: the whole of the first, a window, the keys by their places under a French layout, the
 wheel, the sound, a start with no terminal (the folder asked by `zenity` or `kdialog`), and with Ubuntu 22.04's own libraries. To try that again: its `ubuntu-base`
 archive's `ld-linux-x86-64.so.2 --library-path ... ./arena`. Not tried: a graphical desktop on a real PC, and a Steam Deck.
@@ -146,5 +150,5 @@ the game is in the app.
   a release's is the person's to keep (`RRC_KEYSTORE`), never committed.
 - **To try it here:** an emulator of Android without the machine's help takes 7 GB of disk and 2 minutes to begin
   (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off -gpu swiftshader_indirect`), and `ABIS="aarch64-linux-android x86_64-linux-android"` builds for it. Touches
-  go in by its console (`event mouse X Y 0 1`), at once; `adb shell input` takes seconds each. It has no sound to hear and says nothing of
-  a phone's pace.
+  go in by its console (`event mouse X Y 0 1`), at once; `adb shell input` takes seconds each. Its sound isn't heard here:
+  `dumpsys media.audio_flinger` has its strength ("Signal power history"). It says nothing of a phone's pace.

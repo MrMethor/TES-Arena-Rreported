@@ -17,6 +17,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2027-01-01, the person hears nothing in release f1bccae30** (Rrecreate D327; `notes/releases.md`, "The sound"). Not met here: that release sounds under Wine, over PipeWire
+  and PulseAudio, and nothing of its sound had changed. What was found: an output lost during play, or not to be had as the program begins, left it silent until it was
+  started again. The output is now kept, and goes by Windows' audio engine and Linux's sound server. Whether that was the person's cause is not known: `arena-stutter.txt`
+  of a silent play says what its sound goes out by.
 - **2027-01-01, a release for Linux** (the person's wish; Rrecreate D325; `notes/releases.md`, "The Linux program") and **Steam's icon** in all three (D326).
   Trying it, a note on the automap went elsewhere as Enter was pressed: the original's, now `automap_note_before_first_column` (session `mapnoteleft`), kept by default.
 - **2027-01-01, the smooth movement of the others** (Rrecreate D324): creatures, people, missiles, spells and doors. `Arena::others_way` has where the
