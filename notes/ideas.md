@@ -11,24 +11,19 @@ A list to choose from, written 2026-12-31 with the person. Nothing here is decid
 
 ## Music
 
-What there is (2026-12-31, from the game's files and its code; `notes/music.md`): the songs are notes, 33 of them, written with General MIDI's
-instruments. The port plays them on the Sound Blaster Pro 2's chip (OPL3), the full version. The game itself came with drivers for General MIDI, the
-Roland MT-32, the AWE32, the Gravis Ultrasound and others, and the `ARENA.BAT` in the copy at hand starts it with General MIDI.
+What there is (`notes/music.md`): the songs are notes, 33 of them, written with General MIDI's instruments. The port plays them with recorded instruments,
+from the sound font GeneralUser GS inside the program, or on the Sound Blaster's chip, a line in the settings. The game itself came with
+drivers for the Roland MT-32, the AWE32, the Gravis Ultrasound and others besides.
 
-- **A sound font** (medium; the one to begin with): a synthesizer in the program plays the notes with recorded instruments, from an `.sf2` file the
-  player picks. The same on Windows, Linux and a phone. The notes go on coming from the game's own sequencer, so the tempo, the loops, the
-  fades and the volume stay as they are; only what sounds them changes. A mod, off to begin with, the OPL3 a switch away. `rustysynth` (MIT) is a
-  synthesizer to build on.
-  - **Fonts that may come with the port** (looked for on 2026-12-31, each one's licence read; the size is what the songs' 30 instruments and 22 drums take,
-    16-bit): GeneralUser GS 2.0.3 (its own licence: "feel free to use it in your software projects, and to modify"; its author can't
-    vouch for each sample's origin; 14 MB); FluidR3 GM (MIT, 49 MB); MuseScore General Lite (MIT, parts CC0 or public domain, made from FluidR3; 23 MB
-    compressed, SF3); TimGM6mb (GPL 2, so a file of its own beside the program with its licence; 3 MB); St. GIGA's FM set (CC BY, 6 MB); 3HS88PWN4 (MIT in the
-    file, WTFPL on its page; 5 MB, 17 of the 22 drums missing); PocketSongsGM (CC0, 0.2 MB, 9 drums missing).
-  - **Left out:** the SC-55, MT-32, Windows, phone and game sets (copied from the devices, whatever the page says), Arachno (personal use),
-    Musyng Kite (not commercial), SGM (samples in doubt), Neo Orchestra (sampled from plugins), OPL-3 FM (CC BY-SA, the sound there is already);
-    not whole yet: FreePats (GPL 3, 45 instruments), New Starlight Dream Lite (CC0, 43).
-  - **An orchestra made for Arena** (medium): VSCO 2 Community Edition (CC0) has recorded strings, brass, woodwinds, harp and timpani, what the songs mostly
-    ask for; the rest from the fonts above. Not looked into beyond its licence.
+- **Another sound font beside it** (small: the fonts below are looked up). Fonts that may come with the port (2026-12-31, each one's licence read; the size is
+  what the songs' instruments take, 16-bit): FluidR3 GM (MIT, 49 MB); MuseScore General Lite (MIT, parts CC0 or public domain, made from FluidR3; 23 MB
+  compressed, SF3); TimGM6mb (GPL 2, so a file of its own beside the program with its licence; 3 MB); St. GIGA's FM set (CC BY, 6 MB); 3HS88PWN4
+  (MIT in the file, WTFPL on its page; 5 MB, 17 of the 22 drums missing); PocketSongsGM (CC0, 0.2 MB, 9 drums missing). Left out: the SC-55, MT-32,
+  Windows, phone and game sets (copied from the devices, whatever the page says), Arachno (personal use), Musyng Kite (not commercial), SGM (samples
+  in doubt), Neo Orchestra (sampled from plugins), OPL-3 FM (CC BY-SA, the sound there is already); not whole yet: FreePats (GPL 3, 45
+  instruments), New Starlight Dream Lite (CC0, 43).
+- **An orchestra made for Arena** (medium): VSCO 2 Community Edition (CC0) has recorded strings, brass, woodwinds, harp and timpani, what the songs mostly
+  ask for; the rest from the fonts above. Not looked into beyond its licence.
 - **The system's MIDI device** (small after the first): for someone with a real synthesizer or a program that plays as one. `midir` (MIT).
   PC only. The volume and the timing are then the device's.
 - **The Roland MT-32** (large): an emulator of it (Munt) and the player's own copy of its ROMs. To find out: what the game sends it, its driver
@@ -76,6 +71,6 @@ Roland MT-32, the AWE32, the Gravis Ultrasound and others, and the `ARENA.BAT` i
 ## The order proposed
 
 1. The smooth movement finished.
-2. Quick save and autosave; the sound font.
+2. Quick save and autosave.
 3. The gamepad, then the Linux package.
 4. The new renderer.

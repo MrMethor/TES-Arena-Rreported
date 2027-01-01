@@ -2206,6 +2206,7 @@ impl Simulation for Arena {
     /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
         self.music_driver.opl.clear();
+        self.music_driver.synth.notes.clear();
         // The music driver follows the pass's services and calls in their order (D174), its last services at the end.
         self.music_driver.begin(tick.inputs);
         if let Some(next) = self.music_driver.faded() {
@@ -4441,6 +4442,8 @@ pub struct Scene<'a> {
 
     /// The music driver's OPL writes in the pass.
     pub opl: &'a [(u16, u8)],
+    /// The notes they are made of (Rrecreate D321).
+    pub notes: &'a [[u8; 3]],
 }
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
@@ -5014,6 +5017,7 @@ impl rrc_runtime::present::Shows for Arena {
             music_detected: self.music_driver.loaded(),
             digital: self.digital_loaded,
             opl: &self.music_driver.opl,
+            notes: &self.music_driver.synth.notes,
         }
     }
 }
@@ -5382,6 +5386,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     ) {
         // The music driver's OPL writes in the pass (or the start-up's).
         sounds.opl.extend_from_slice(scene.opl);
+        sounds.notes.extend_from_slice(scene.notes);
         if pass.is_none() {
             if scene.digital_checked {
                 // +2FD54: the driver's detection (+10C13) and its set-up (+10C19) each probe the mixer and check it;

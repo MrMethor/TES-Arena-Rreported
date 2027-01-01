@@ -5,7 +5,7 @@
 //! states and queues the keys' characters; the mouse is the driver's.
 
 use rrc_platform::options::GameOption;
-use rrc_platform::{Host, Live, MouseDriver, Next};
+use rrc_platform::{Ahead, Host, Live, MouseDriver, Next};
 use rrc_runtime::Inputs;
 use rrc_runtime::actions::{Action, Pc};
 use rrc_runtime::original::program;
@@ -347,18 +347,20 @@ impl Live for Arena {
     const MUSIC_ALONE: bool = true;
 
     /// The song's next services on a copy of the driver, each when its timer comes (`between`).
-    fn ahead(&self, devices: &Devices, host: &Host, us: u64) -> Option<Vec<(u64, (u16, u8))>> {
+    fn ahead(&self, devices: &Devices, host: &Host, us: u64) -> Option<Ahead> {
         let mut driver = self.music_driver.clone();
         let begun = devices.music.unwrap_or(host.us);
-        let mut writes = Vec::new();
+        let mut ahead = Ahead::default();
         for service in devices.services + 1.. {
             let at = begun + service * crate::music::SERVICE_US;
             if at > host.us + us {
                 break;
             }
-            writes.extend(driver.serve_live(1).into_iter().map(|write| (at, write)));
+            let (opl, notes) = driver.serve_live(1);
+            ahead.opl.extend(opl.into_iter().map(|write| (at, write)));
+            ahead.notes.extend(notes.into_iter().map(|note| (at, note)));
         }
-        Some(writes)
+        Some(ahead)
     }
 
     /// While the game waits: the music driver's services due by the host's clock (AIL's timer: one each 8333 us,
@@ -368,7 +370,9 @@ impl Live for Arena {
         let due = host.us.saturating_sub(begun) / crate::music::SERVICE_US;
         let count = due.saturating_sub(devices.services);
         devices.services = due;
-        sounds.opl.extend(self.music_driver.serve_live(count));
+        let (opl, notes) = self.music_driver.serve_live(count);
+        sounds.opl.extend(opl);
+        sounds.notes.extend(notes);
     }
 
     /// The original's handlers at a sync point (Rrecreate D194: a check of the port's own starts each pass from them):

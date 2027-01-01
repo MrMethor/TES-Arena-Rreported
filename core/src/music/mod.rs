@@ -181,13 +181,14 @@ impl Driver {
         self.log.push(Run::Call(function));
     }
 
-    /// Played live, while the game waits: `count` services (D176), their OPL writes apart from the pass's.
-    pub fn serve_live(&mut self, count: u64) -> Vec<(u16, u8)> {
-        let pass = std::mem::take(&mut self.opl);
+    /// Played live, while the game waits: `count` services (D176), their OPL writes and the notes of them apart from the
+    /// pass's.
+    pub fn serve_live(&mut self, count: u64) -> (Vec<(u16, u8)>, Vec<[u8; 3]>) {
+        let pass = (std::mem::take(&mut self.opl), std::mem::take(&mut self.synth.notes));
         for _ in 0..count {
             self.serve();
         }
-        std::mem::replace(&mut self.opl, pass)
+        (std::mem::replace(&mut self.opl, pass.0), std::mem::replace(&mut self.synth.notes, pass.1))
     }
 
     /// `serve_driver`, from the timer's interrupt.
@@ -453,13 +454,13 @@ mod tests {
             song.start_song(&super::name_at(crate::INTRO_SONG), 100);
             let mut all = std::mem::take(&mut song.opl);
             while voices(&all, 0).0.len() < 4 {
-                all.extend(song.serve_live(1));
+                all.extend(song.serve_live(1).0);
             }
             let mut inputs = rrc_platform::inputs(&[]).live();
             let (mut waits, stopped) = stops(&song, &inputs);
             assert!(!stopped, "a second's wait");
             let mut heard = std::mem::take(&mut waits.opl);
-            heard.extend(waits.serve_live(waited));
+            heard.extend(waits.serve_live(waited).0);
             inputs.poll(&rrc_platform::inputs(&[]));
             inputs.again(waits.runs());
             let (again, stopped) = stops(&song, &inputs);

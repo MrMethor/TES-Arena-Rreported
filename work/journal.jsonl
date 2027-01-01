@@ -33549,3 +33549,11 @@
 {"t":1798759983,"cmd":"show","args":["--help"],"ok":false}
 {"t":1798759990,"cmd":"show","args":["ACD.EXE+01214","--asm"],"ok":true}
 {"t":1798760244,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at ce7cc8c started 1798758341"}
+{"t":1798763884,"cmd":"mods","args":["--help"],"ok":false}
+{"t":1798763952,"cmd":"mods","ok":true}
+{"t":1798764108,"cmd":"mods","args":["--bugs"],"ok":true}
+{"t":1798764124,"cmd":"compare","args":["nodigital","--transplant","1"],"ok":false}
+{"t":1798764124,"cmd":"compare","args":["village","--transplant","1"],"ok":false}
+{"t":1798764127,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
+{"t":1798764127,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798764130,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}

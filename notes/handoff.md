@@ -17,6 +17,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2027-01-01, the music with recorded instruments** (the person's choice from `notes/ideas.md`; Rrecreate D321; `notes/music.md`): a mod, on to begin
+  with, "Music: General MIDI / Sound Blaster" on the MODS page, switched as it plays. The sound font is in the program, 12 MB. The licences of
+  a build are made by `tools/licences.sh` for both packages, the app's in its `assets/licences`.
 - **2026-12-31, the pointer goes with the smooth movement** (the person's wish; Rrecreate D320): `Screen::seen_from` is given the mouse, and draws
   the pass's screen with the pointer there, the zone's arrow over the view (`movement::zone_pointer`) or the sword on the bar. A pass whose
   zones didn't run (a jump, a fall) has none moved, as the original. What the game reads of the mouse is as it was. Filmed: it moved in every

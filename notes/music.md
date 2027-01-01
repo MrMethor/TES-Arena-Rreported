@@ -8,6 +8,26 @@ nine voices. With `SBP2FM.ADV` (`SAMPLE.OPL`), as in the sessions and the port, 
 all, `OVERSNOW` 254 s against 81, `DUNGEON1` and `DUNGEON4` twice as long. Their instruments are General MIDI's numbers (47 timpani, 48 strings, 60
 horn). Read from the bytes on 2026-12-31, not run.
 
+## Played by its notes, with recorded instruments (2027-01-01)
+
+The mod `mods/src/music.rs` (Rrecreate D321), on to begin with: the notes the port's driver makes the OPL's writes of (`Synth::notes`,
+`core/src/music/yamaha.rs`) are played by the platform with a sound font, `mods/sound/GeneralUser-GS-Arena.sf2`. Tempo, loops, fades and volume are the game's.
+
+- **The font** is GeneralUser GS 2.0.3, the person's choice of seven, cut down to the songs' instruments (32 MB to 12), its licence beside it. Made with
+  Rrecreate's `platform/tools/trim-font.py GeneralUser-GS.sf2 OUT --programs 9,11,14,40,41,44,45,46,47,48,49,50,52,56,57,58,60,61,68,70,71,72,73,74,76,89,92,93,116
+  --kit 0:KEYS --kit 48:KEYS`, KEYS `35,36,37,38,52,54,58,59,60,62,63,64,65,66,67,68,75,76,80,81,83,84`. All 33 songs are the same bit for bit with it and
+  with the whole font. Two drum kits, as the songs choose theirs by a program on channel 10: 0, or 48 (the orchestra's).
+- **What the original sends to a General MIDI card** was held against it: ACD.EXE run in Clockwork with `-Mgenmidi.adv -IOM330 -IRQM2 -DMAM1`
+  and `--midi FILE`. PERCNTRO's 238 messages from its first note and EVLINTRO's 707 are the port's, in their order and within 0.6 of a service (8.3 ms), up
+  to where the play faded them; so are those before the first note.
+- **The Sound Blaster plays less than the songs have.** Its driver's synthesizer takes channels 2 to 10 alone (`MIN_TRUE_CHAN` to `MAX_REC_CHAN`, AIL's
+  `YAMAHA.INC`), and 30 of the 33 songs have notes on channel 1, for the larger cards: 2352 notes of 24130, and three songs 680 more on
+  channel 11. `TOWN` is on channel 1 whole (18 notes), so a Sound Blaster is silent there; `NIGHT` for its first 26 s.
+  It is how the songs were written for two kinds of card, not a bug, and the port's chip plays what the original's did. With the instruments these parts
+  are heard.
+- **How loud:** at the synthesizer's gain of 0.225 the middle song is 1.7 dB louder than by the chip over its first 22 s (EVLINTRO 6 dB quieter, OVERSNOW, which begins
+  almost silent there, 24 louder), and the loudest peak is 0.65 of the output (PALACE), which leaves room for a voice.
+
 ## What it is
 
 Arena's music is Miles' AIL 2 XMIDI driver, `SBP2FM.ADV` (the Sound Blaster Pro 2's: the OPL3, `YMF262`), which

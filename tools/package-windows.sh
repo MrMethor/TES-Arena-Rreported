@@ -40,17 +40,6 @@ name="${name// /-}"
 bin_rr="$rrecreate/target/$target/release"
 bin_port="$here/target/$target/release"
 say "built" "rrc.exe, clockwork.exe ($rrecreate_rev), arena.exe, arena-core.exe ($port_rev)"
-# The OPL3 emulator arena.exe links (Nuked OPL3 in Rust, LGPL): its licence goes with it.
-opl="$(cd "$here" && cargo metadata --format-version 1 --quiet | python3 -c '
-import json, os, sys
-m = json.load(sys.stdin)
-print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "nuked-opl3"))')"
-# What arena.exe links: each crate and its licence.
-crates() {
-  (cd "$here" && cargo tree -p arena-port --target "$target" -e normal --prefix none -f '{p} {l}' --quiet) \
-    | sed 's/ (\*)$//; s/ (\/[^)]*)//; s/ (proc-macro)//' | sort -u
-}
-
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$dist"
@@ -74,12 +63,13 @@ kit() {
   sed -i "s/$cargo/command = [\"arena-core.exe\"]/; /^app = /d" "$into/port/rrc.toml"
   cp "$rrecreate/clockwork/LICENSE" "$into/licences/clockwork-GPL-2.0.txt"
   cp "$rrecreate/LICENSE" "$into/licences/rrecreate-MIT.txt"
-  cp "$opl/LICENSE" "$into/licences/nuked-opl3-LGPL-2.1.txt"
+  bash "$here/tools/licences.sh" "$work/linked" arena-core "$target" arena-core.exe
+  cp "$work/linked"/*-LGPL-2.1.txt "$into/licences/"
   printf '%s\n' \
     "bin\\clockwork.exe is Clockwork, Rrecreate's emulator, under the GNU GPL version 2 (clockwork-GPL-2.0.txt)." \
     "Its source: https://github.com/MrMethor/Rrecreate (clockwork/), commit $rrecreate_rev; what came from other" \
     "emulators is listed in that repository's THIRD_PARTY.md. rrc.exe, and the runtime arena-core.exe is built on, are" \
-    "MIT (rrecreate-MIT.txt); its OPL3 sound is Nuked OPL3 in Rust, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt)." \
+    "MIT (rrecreate-MIT.txt); it links Nuked OPL3 in Rust and OxiSynth, LGPL 2.1 (the two texts here)." \
     > "$work/notice.txt"
   crlf "$work/notice.txt" "$into/licences/README.txt"
 }
@@ -139,18 +129,9 @@ EOF
 # folder, and what its settings set) and saves\ beside itself.
 one="$work/$name"
 mkdir -p "$one/licences"
+bash "$here/tools/licences.sh" "$work/licences" arena-port "$target" arena.exe
+for text in "$work/licences"/*; do crlf "$text" "$one/licences/$(basename "$text")"; done
 cp "$bin_port/arena.exe" "$one/"
-crates > "$work/crates.txt"
-crlf "$work/crates.txt" "$one/licences/crates.txt"
-cp "$rrecreate/LICENSE" "$one/licences/rrecreate-MIT.txt"
-cp "$opl/LICENSE" "$one/licences/nuked-opl3-LGPL-2.1.txt"
-printf '%s\n' \
-  "arena.exe is built on Rrecreate's runtime and platform, MIT (rrecreate-MIT.txt):" \
-  "https://github.com/MrMethor/Rrecreate, commit $rrecreate_rev. Its OPL3 sound is Nuked OPL3 in Rust," \
-  "nuked-opl3 0.1, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt): https://github.com/tgies/nuked-opl3-rs." \
-  "crates.txt has every crate it links, each with its licence." \
-  > "$work/notice1.txt"
-crlf "$work/notice1.txt" "$one/licences/README.txt"
 printf '%s\n' \
   "The Elder Scrolls I: Arena Rreported${release:+, $release} (build $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
   "" \

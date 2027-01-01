@@ -201,6 +201,9 @@ pub struct Synth {
     pub low_p: u16,
     #[serde(default)]
     pub low_4_p: Option<u16>,
+    /// The messages the writes of the pass were made of, in order, for a synthesizer in its place (Rrecreate D321).
+    #[serde(skip)] // not fed: what was sent in the pass, as the driver's `opl`
+    pub notes: Vec<[u8; 3]>,
 }
 
 impl Default for Synth {
@@ -286,6 +289,7 @@ impl Default for Synth {
             high_p: 0,
             low_p: 0,
             low_4_p: None,
+            notes: Vec::new(),
         }
     }
 }
@@ -496,6 +500,7 @@ impl Synth {
     /// to MAX_REC_CHAN), note off on any; a pitch wheel, a controller, a program change, each flagging the slots of its
     /// channel for an update (`update_voice`).
     pub fn send_midi_message(&mut self, opl: &mut Vec<(u16, u8)>, status: u8, d1: u8, d2: u8) {
+        self.notes.push([status, d1, d2]);
         let chan = usize::from(status & 0x0F);
         match status & 0xF0 {
             0x90 if (1..=9).contains(&chan) => {

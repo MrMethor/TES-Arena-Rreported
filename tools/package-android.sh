@@ -47,5 +47,8 @@ if [ ! -f "$key" ]; then
   say "key" "$key, new: for test builds of this machine"
 fi
 # Each commit's number is past the last one's, as an update's has to be.
-"$rrecreate/platform/android/pack.sh" "$here/dist/$name.apk" rrecreate.arena "Arena Rreported" arena ACD.EXE \
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+bash "$here/tools/licences.sh" "$work/licences" arena-android aarch64-linux-android "The app"
+RRC_LICENCES="$work/licences" "$rrecreate/platform/android/pack.sh" "$here/dist/$name.apk" rrecreate.arena "Arena Rreported" arena ACD.EXE \
   "${1:-$rev}" "$(git -C "$here" rev-list --count HEAD)" "$here/app/android/icon.png" "$key" "${libs[@]}"
