@@ -33827,3 +33827,7 @@
 {"t":1798839923,"cmd":"compare","args":["loadtavern","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798839949,"cmd":"compare","args":["loadfar","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798840066,"cmd":"suspects","args":["--unlooked","--jobs","4"],"ok":true}
+{"t":1798840142,"cmd":"mods","args":["--sessions","loadfar,loadfogback,loadfogdeath,loadfoggrove,loadsnow,loadtavern,loadwild","--jobs","4"],"ok":true}
+{"t":1798840200,"cmd":"mods","args":["--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart","--jobs","4"],"ok":true}
+{"t":1798840318,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
+{"t":1798841006,"cmd":"work","args":["--played","--all","--jobs","4"],"ok":false}
