@@ -33557,3 +33557,13 @@
 {"t":1798764127,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
 {"t":1798764127,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
 {"t":1798764130,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1798765778,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
+{"t":1798765795,"cmd":"compare","args":["wildstart","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798765938,"cmd":"compare","args":["saveload","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765939,"cmd":"compare","args":["saveguards","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765939,"cmd":"compare","args":["personcuirass","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765939,"cmd":"compare","args":["saveguardsseen","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765942,"cmd":"compare","args":["savemonster","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765942,"cmd":"compare","args":["savewild","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765942,"cmd":"compare","args":["savetown","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798765949,"cmd":"compare","args":["wildstart","--transplant","1","--played","--fast"],"ok":true}

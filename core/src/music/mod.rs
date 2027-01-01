@@ -55,7 +55,7 @@ pub enum Run {
 }
 
 /// What of the driver isn't state ([`Driver::take_runs`]).
-pub type Runs = (VecDeque<Run>, usize, Vec<Run>, bool);
+pub type Runs = (VecDeque<Run>, usize, Vec<Run>, bool, Vec<[u8; 3]>);
 
 /// The driver: its sequencer and its synthesizer, the game's side of it, and the OPL writes of the pass.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -129,14 +129,15 @@ impl Driver {
     }
 
     /// What isn't state, taken out (the state rebuilt in the pass: a load) and given back: the pass's runs not made yet, how
-    /// many were, those made as they came, and whether it is played live. A pass that went on after a load without the last
-    /// two made its song's sound otherwise as it was run again.
+    /// many were, those made as they came, whether it is played live, and the notes sent in it so far. A pass that went on
+    /// after a load without one of the last three made its song's sound otherwise as it was run again.
     pub fn take_runs(&mut self) -> Runs {
-        (std::mem::take(&mut self.runs), self.made, std::mem::take(&mut self.log), self.live)
+        let notes = std::mem::take(&mut self.synth.notes);
+        (std::mem::take(&mut self.runs), self.made, std::mem::take(&mut self.log), self.live, notes)
     }
 
     pub fn give_runs(&mut self, runs: Runs) {
-        (self.runs, self.made, self.log, self.live) = runs;
+        (self.runs, self.made, self.log, self.live, self.synth.notes) = runs;
     }
 
     /// The pass ends: the services after the game's last call.
@@ -407,6 +408,19 @@ mod tests {
 
     /// Played live, a song is stopped in a pass that waits and is run again after it: its notes are let go, silent, however
     /// short the wait was, and what was heard while it waited is what the pass makes again.
+    /// A game loaded in a pass: what was sent to the card before it stays the pass's, its writes and its notes.
+    #[test]
+    fn a_load_keeps_the_pass_s_notes() {
+        let mut song = super::Driver::default();
+        song.synth.notes = vec![[0xB0, 7, 100], [0xC0, 48, 0]];
+        song.opl = vec![(0x105, 1)];
+        let runs = song.take_runs();
+        let read = rrc_runtime::serde_json::to_value(&song).unwrap();
+        song = rrc_runtime::serde_json::from_value(read).unwrap();
+        song.give_runs(runs);
+        assert_eq!((song.synth.notes, song.opl), (vec![[0xB0, 7, 100], [0xC0, 48, 0]], vec![(0x105, 1)]));
+    }
+
     #[test]
     fn the_next_song_begins_as_the_one_playing_has_faded() {
         if std::env::var_os("RRC_GAME").is_none() {

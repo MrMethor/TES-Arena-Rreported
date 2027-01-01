@@ -20,6 +20,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **2027-01-01, the music with recorded instruments** (the person's choice from `notes/ideas.md`; Rrecreate D321; `notes/music.md`): a mod, on to begin
   with, "Music: General MIDI / Sound Blaster" on the MODS page, switched as it plays. The sound font is in the program, 12 MB. The licences of
   a build are made by `tools/licences.sh` for both packages, the app's in its `assets/licences`.
+  The first build given to the person lost notes where a saved game is loaded: the load reads the whole state anew in the middle of a pass, and the
+  notes sent in it so far weren't carried over it (`music::Driver::take_runs`), so what followed was taken for heard already. The replay said so in 8 sessions
+  ("a pass run again made other sound"); mended, with a test. The fault was the port's alone.
 - **2026-12-31, the pointer goes with the smooth movement** (the person's wish; Rrecreate D320): `Screen::seen_from` is given the mouse, and draws
   the pass's screen with the pointer there, the zone's arrow over the view (`movement::zone_pointer`) or the sword on the bar. A pass whose
   zones didn't run (a jump, a fall) has none moved, as the original. What the game reads of the mouse is as it was. Filmed: it moved in every
