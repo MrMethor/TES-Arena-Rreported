@@ -13,5 +13,24 @@
     "unsounded": [],
     "port": "f925ed2ca15eb05921d3b712113430d74c25c1598bf4f66b3820bf6f9ccc59d6",
     "by": "comparison"
+  },
+  "transplant-fields": {
+    "recorded": "d93b81cee07b0d046319378032117780ac00ea726644a2f44784633b1078b3f8",
+    "from": 1,
+    "first": 1,
+    "last": 78,
+    "matched": 78,
+    "ticks": 78,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "opl",
+      "pcm",
+      "mixer"
+    ],
+    "port": "945736473cdf6d6958ea81b9d5d76c170839c02b7da53a6378a26e923a90f9d9",
+    "by": "comparison"
   }
 }
