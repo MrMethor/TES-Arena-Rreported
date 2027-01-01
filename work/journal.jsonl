@@ -33645,3 +33645,4 @@
 {"t":1798780102,"cmd":"mods","args":["--jobs","4","--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart"],"ok":true}
 {"t":1798780168,"cmd":"mods","args":["--jobs","4"],"ok":true}
 {"t":1798780274,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
+{"t":1798780893,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
