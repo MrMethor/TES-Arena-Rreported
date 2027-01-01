@@ -33641,3 +33641,4 @@
 {"t":1798774664,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
 {"t":1798774700,"cmd":"compare","args":["mapnoteleft","--transplant","1","--played","--fast"],"ok":true}
 {"t":1798774704,"cmd":"work","args":["--played"],"ok":false}
+{"t":1798776533,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 3016a2b started 1798774714"}
