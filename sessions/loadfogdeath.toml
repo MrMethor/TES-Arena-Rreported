@@ -1,0 +1,23 @@
+description = "a death in Ebonheart's fog (an edit: the personality 0), the main menu, a dungeon without fog loaded"
+inputs = "loadfogdeath.inputs"
+seconds = 2920.0
+
+[from]
+session = "questblackgateout"
+tick = 58
+cycle = 22602844319
+
+[trace]
+hash = "d93b81cee07b0d046319378032117780ac00ea726644a2f44784633b1078b3f8"
+run = "a7d216acb4d994fb5783876d959252ad5372dffd2b884364fe4b38c0bd36f3b5"
+ticks = 78
+clockwork = "0.1.0"
+memory = "495f510ea452291399c1ecfe6d3049eccc40192bb197ad896ba5e7e0bb8cbd29"
+identity = "f87223cb9351f7611f1fea9463cdfcbf81220797ecb6a1e310a2b45b6a2d6e23"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD3"
+type = "u8"
+note = "a scenario: the player's personality (player_record +2Fh) 0"
+value = 0

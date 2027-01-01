@@ -1,0 +1,16 @@
+description = "a game saved in Ebonheart's fog by night, a dungeon without fog loaded, then the saved game: its fog put on again"
+inputs = "loadfogback.inputs"
+seconds = 2882.0
+
+[from]
+session = "questblackgateout"
+tick = 58
+cycle = 22602844319
+
+[trace]
+hash = "568c66540b45c0c9710ce6f7af209975eb8d4a5bb054c01bf3a3e169b295ccf9"
+run = "2fb35a72192246ae559c0f5e9e188722be6035380811eabadb07fc2515ff5a5f"
+ticks = 181
+clockwork = "0.1.0"
+memory = "f913e7330a98a2162c9b31c7610bc789ea1e49c2436e0788ff8bad621fe1dc56"
+identity = "d5b40f26be1ce7feb4f1d3b4eb27d617b5ffadf744cbea10851e1110a2ab0fc6"

@@ -1,0 +1,16 @@
+description = "a game loaded in a village's rain; the dungeon loaded has none"
+inputs = "loadrain.inputs"
+seconds = 670.0
+
+[from]
+session = "rain"
+tick = 30
+cycle = 5108114063
+
+[trace]
+hash = "bdd56b9c8d565646b27ec0d3d969327cbd4ebbafb0f7d137b93a2df3e175edee"
+run = "afbbdeff93fe36c41ceed3b5dd8d4a449cfc2cba07aab471f80eecc4fb50666f"
+ticks = 83
+clockwork = "0.1.0"
+memory = "a2d91b7027a4e3614255806c8b8ffc41992740d6772d0e1143786aee00c89bc6"
+identity = "d8fe2fec68c91154522780f8011ba11b7a9e2db2f9de83a338b293e224db3798"

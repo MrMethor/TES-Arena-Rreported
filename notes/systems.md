@@ -89,11 +89,13 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - The load's order (`load_screen`): `in*.64`, `log.64`, `re*.64` deleted; DS:061E and walk_accel 0; the heap
   checked (+23B32, an `int3` on a bad heap); the release (+2623B, sync `load_release`); the slot list; no
   SAVEGAME, the message and the release again; the music let go (+2FE28), the automap written (+2404C: +24088
-  and DS:6636 0), +234CA (NORMAL.LGT), Kindly waiteth, `*.64` deleted (+261FA), `slot_files_copy`, +242AE;
+  and DS:6636 0), +234CA (`Arena::fog_cleared`: the fog
+  of the place left, NORMAL.LGT; the port had left it out until 2027-01-01, no session having loaded a game in the
+  fog: `loadfog`, `loadfogback`, `loadfogdeath`, `loadfoggrove`, `loadfogtown`), Kindly waiteth, `*.64` deleted (+261FA), `slot_files_copy`, +242AE;
   `savegame_read`, `saveengn_read`, player_flags | 4000h, `[CD42]` (`level_entered`); the pass goes on.
-  `saveengn_read` also runs, not ported: +2F11C (DS:0660's 16 records of 3Ch), the spells (+2A381), the city
-  data (+14754), +0E5C9 (outdoors), +0AAA2, the wilderness's files (world_flags2 & 200h), STATES (+29C5C),
-  +00B4F/+00B15 (task lists by location), +264EF (a town's), +03503.
+  `saveengn_read` also runs +2F11C (DS:0660's 16 records of 3Ch), the spells (+2A381), the city data (+14754),
+  +0E5C9 (outdoors), +0AAA2, the wilderness's files (world_flags2 & 200h), STATES (+29C5C), +00B4F/+00B15 (task
+  lists by location), +264EF (a building's song), +03503: all in `Arena::read_slot`.
 - `world_setup` (+22946) sets world_loop's task lists (DS:C3A4.., DS:CD1A.., DS:CD42.., far pointers): the
   port's passes run their tasks in its own order; a location other than a dungeon sets them otherwise.
 - The interface's layout DS:883E: the view rectangle (0, 0, 13Fh, 92h) and the mouse's height 3Dh after a load.

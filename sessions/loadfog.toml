@@ -1,0 +1,16 @@
+description = "the person's report (2027-01-01): a game loaded in Ebonheart's fog by night; the dungeon loaded has none"
+inputs = "loadfog.inputs"
+seconds = 2856.0
+
+[from]
+session = "questblackgateout"
+tick = 58
+cycle = 22602844319
+
+[trace]
+hash = "251d426f42cdc1fb18d450ba49e707800842a7c2f3f757d85dedd7f4bd59d53b"
+run = "538d375da54b493a5e9cda7a7b000e5a25e9ea4cb8c267db85a30cba390c6cfb"
+ticks = 75
+clockwork = "0.1.0"
+memory = "983475c373ca9722d0f6e670f64202e5b5ab3adf1307669ef7401d455b5aeb82"
+identity = "6596ffc6ebcd2b07ac3b47dc63f5f49099e7a07dc89bbab2b39be02f9d561d87"

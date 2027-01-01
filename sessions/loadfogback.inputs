@@ -1,0 +1,16 @@
+# From questblackgateout's tick 58 (Ebonheart in fog by night): SAVE GAME, the third slot, "fog" and Enter; LOAD GAME, the
+# first slot (a dungeon without fog); then LOAD GAME, the third slot: the foggy town again, its fog put on anew.
+2827000:{keydown esc}
+2827300:{keyup esc}
+2830000:{click 320 132}
+2832000:{click 320 34}
+2834000:fog{enter}
+2842000:{keydown esc}
+2842300:{keyup esc}
+2845000:{click 192 132}
+2847000:{click 320 10}
+2858000:{keydown esc}
+2858300:{keyup esc}
+2861000:{click 192 132}
+2863000:{click 320 34}
+2878000:{hold left 600}

@@ -1,0 +1,10 @@
+# savetown with the village in fog (an edit) between its save and the save's load: the clear village comes back clear.
+634000:{keydown esc}
+634300:{keyup esc}
+637000:{click 320 132}
+639000:{click 320 34}
+641000:town{enter}
+647000:{keydown esc}
+647300:{keyup esc}
+650000:{click 192 132}
+652000:{click 320 34}

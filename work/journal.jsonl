@@ -33646,3 +33646,114 @@
 {"t":1798780168,"cmd":"mods","args":["--jobs","4"],"ok":true}
 {"t":1798780274,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
 {"t":1798780893,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}
+{"t":1798837697,"cmd":"show","args":["--help"],"ok":false}
+{"t":1798837701,"cmd":"show","args":["ACD.EXE+2625D","--asm"],"ok":true}
+{"t":1798837702,"cmd":"show","args":["ACD.EXE+234CA","--asm"],"ok":true}
+{"t":1798837722,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1798837729,"cmd":"peek","args":["questblackgateout","--tick","58","place_fog","place_fog_again","time_of_day","light_levels","dark_colours"],"ok":true}
+{"t":1798837731,"cmd":"peek","args":["questebonheart","--tick","46","place_fog","place_fog_again","time_of_day","light_levels","dark_colours"],"ok":true}
+{"t":1798837731,"cmd":"peek","args":["questebonvolcano","--tick","1","place_fog","place_fog_again","time_of_day","light_levels","dark_colours"],"ok":true}
+{"t":1798837731,"cmd":"session","args":["--help"],"ok":false}
+{"t":1798837791,"cmd":"session","ok":true}
+{"t":1798837792,"cmd":"trace","args":["questblackgateout","--tick","46"],"ok":true}
+{"t":1798837799,"cmd":"inputs","args":["questblackgateout","--tick","46","--ticks","14"],"ok":true}
+{"t":1798837805,"cmd":"session","args":["add","loadfog","--seconds","2856","--from","questblackgateout","--tick","58","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfog.inputs"],"ok":true}
+{"t":1798837819,"cmd":"record","args":["loadfog"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","10","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o10.png"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","16","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o16.png"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","18","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o18.png"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","20","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o20.png"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","30","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o30.png"],"ok":true}
+{"t":1798837823,"cmd":"frame","args":["loadfog","--tick","70","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/o70.png"],"ok":true}
+{"t":1798837826,"cmd":"peek","args":["loadfog","--tick","30","place_fog","place_fog_again","time_of_day","light_levels","dark_colours","location_kind","world_flags2"],"ok":true}
+{"t":1798837863,"cmd":"compare","args":["loadfog","--transplant","1"],"ok":false,"session":"loadfog","end":"tick 20: the screen"}
+{"t":1798838087,"cmd":"session","args":["add","loadfogback","--seconds","2882","--from","questblackgateout","--tick","58","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfogback.inputs"],"ok":true}
+{"t":1798838110,"cmd":"record","args":["loadfogback"],"ok":true}
+{"t":1798838118,"cmd":"compare","args":["loadfog","--transplant","1"],"ok":true,"session":"loadfog","end":"match"}
+{"t":1798838121,"cmd":"compare","args":["loadfogback","--transplant","1"],"ok":true,"session":"loadfogback","end":"match"}
+{"t":1798838133,"cmd":"frame","args":["loadfogback","--tick","181","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/b.png"],"ok":true}
+{"t":1798838134,"cmd":"peek","args":["questgrove","--tick","10","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838134,"cmd":"peek","args":["questgrove","--tick","14","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838135,"cmd":"peek","args":["questgrove","--tick","18","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838137,"cmd":"peek","args":["questgrove","--tick","22","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838138,"cmd":"peek","args":["questgrove","--tick","26","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838139,"cmd":"peek","args":["questgrove","--tick","30","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838139,"cmd":"peek","args":["questgrove","--tick","34","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838141,"cmd":"peek","args":["questgrove","--tick","38","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838142,"cmd":"peek","args":["questgrove","--tick","42","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838143,"cmd":"peek","args":["questgrove","--tick","46","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838144,"cmd":"peek","args":["questgrove","--tick","50","place_fog","noon_light","location_kind"],"ok":true}
+{"t":1798838155,"cmd":"session","args":["add","loadfogdeath","--seconds","2920","--from","questblackgateout","--tick","58","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfogdeath.inputs"],"ok":true}
+{"t":1798838155,"cmd":"session","args":["edit","loadfogdeath","2","ACD.EXE+3BBD3","0","--type","u8","--note","a scenario: the player's personality (player_record +2Fh) 0"],"ok":true}
+{"t":1798838156,"cmd":"session","args":["add","loadfoggrove","--seconds","1089","--from","questgrove","--tick","55","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfoggrove.inputs"],"ok":true}
+{"t":1798838157,"cmd":"session","args":["add","loadfogtown","--seconds","664","--from","exit","--tick","31","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfogtown.inputs"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","40"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","50"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","60"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","70"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","80"],"ok":true}
+{"t":1798838158,"cmd":"trace","args":["savetown","--tick","90"],"ok":true}
+{"t":1798838163,"cmd":"session","args":["edit","loadfogtown","50","place_fog","1","--note","a scenario: the village in fog once it is saved"],"ok":true}
+{"t":1798838163,"cmd":"session","args":["edit","loadfogtown","50","place_fog_again","1","--note","a scenario: the village in fog once it is saved"],"ok":true}
+{"t":1798838173,"cmd":"record","args":["loadfogtown"],"ok":true}
+{"t":1798838176,"cmd":"record","args":["loadfoggrove"],"ok":true}
+{"t":1798838188,"cmd":"record","args":["loadfogdeath"],"ok":true}
+{"t":1798838197,"cmd":"peek","args":["loadfogtown","--tick","50","place_fog","time_of_day","world_flags","world_flags2"],"ok":false}
+{"t":1798838200,"cmd":"peek","args":["loadfogtown","--tick","54","place_fog","time_of_day","world_flags","world_flags2"],"ok":false}
+{"t":1798838204,"cmd":"peek","args":["loadfogtown","--tick","60","place_fog","time_of_day","world_flags","world_flags2"],"ok":false}
+{"t":1798838209,"cmd":"trace","args":["loadfogtown","--tick","17"],"ok":true}
+{"t":1798838209,"cmd":"frame","args":["loadfogtown","--tick","17","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/t17.png"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","2"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","5"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","8"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","10"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","12"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","14"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["loadfogtown","--tick","16"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","2"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","5"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","8"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","10"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","12"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","14"],"ok":true}
+{"t":1798838215,"cmd":"trace","args":["savetown","--tick","16"],"ok":true}
+{"t":1798838220,"cmd":"session","args":["edit","loadfogtown","1","player_record.experience","0","--note","as savetown: no level gained"],"ok":true}
+{"t":1798838226,"cmd":"compare","args":["loadfoggrove","--transplant","1"],"ok":true,"session":"loadfoggrove","end":"match"}
+{"t":1798838230,"cmd":"compare","args":["loadfogdeath","--transplant","1"],"ok":true,"session":"loadfogdeath","end":"match"}
+{"t":1798838233,"cmd":"record","args":["loadfogtown"],"ok":true}
+{"t":1798838234,"cmd":"peek","args":["loadfogtown","--tick","50","place_fog","time_of_day","world_flags","world_flags2"],"ok":true}
+{"t":1798838236,"cmd":"peek","args":["loadfogtown","--tick","54","place_fog","time_of_day","world_flags","world_flags2"],"ok":true}
+{"t":1798838237,"cmd":"peek","args":["loadfogtown","--tick","60","place_fog","time_of_day","world_flags","world_flags2"],"ok":true}
+{"t":1798838270,"cmd":"trace","args":["rain","--tick","10"],"ok":true}
+{"t":1798838270,"cmd":"trace","args":["rain","--tick","20"],"ok":true}
+{"t":1798838270,"cmd":"trace","args":["rain","--tick","30"],"ok":true}
+{"t":1798838277,"cmd":"compare","args":["loadfogtown","--transplant","1"],"ok":true,"session":"loadfogtown","end":"match"}
+{"t":1798838304,"cmd":"session","args":["add","loadrain","--seconds","670","--from","rain","--tick","30","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadrain.inputs"],"ok":true}
+{"t":1798838317,"cmd":"record","args":["loadrain"],"ok":true}
+{"t":1798838322,"cmd":"compare","args":["loadrain","--transplant","1"],"ok":true,"session":"loadrain","end":"match"}
+{"t":1798838335,"cmd":"compare","args":["loadfog","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838335,"cmd":"compare","args":["loadfoggrove","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838342,"cmd":"compare","args":["loadfogback","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838345,"cmd":"compare","args":["loadfogtown","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838346,"cmd":"compare","args":["loadrain","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838347,"cmd":"compare","args":["loadfogdeath","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798838359,"cmd":"show","args":["savegame_read","--asm"],"ok":true,"sourced":3}
+{"t":1798838359,"cmd":"show","args":["saveengn_read","--asm"],"ok":true,"sourced":3}
+{"t":1798838359,"cmd":"show","args":["ACD.EXE+242AE","--asm"],"ok":true}
+{"t":1798838410,"cmd":"suspects","args":["loadfog"],"ok":true}
+{"t":1798838555,"cmd":"suspects","args":["loadfoggrove"],"ok":true}
+{"t":1798838589,"cmd":"suspects","args":["loadfogtown"],"ok":true}
+{"t":1798838623,"cmd":"suspects","args":["loadrain"],"ok":true}
+{"t":1798838685,"cmd":"suspects","args":["--unlooked","--jobs","4"],"ok":true}
+{"t":1798838717,"cmd":"show","args":["ACD.EXE+2B429","--asm"],"ok":true}
+{"t":1798838725,"cmd":"suspects","args":["--judge","ACD.EXE+2B429","--changes-nothing","a drawing slip: a fog pixel lit a little below zero reads table FFh, 64 KB into the light tables' segment, the heap's free memory past them; the game goes on the same, and the port draws it from what the run held there (hook fog_far_table), as +2BD25"],"ok":true}
+{"t":1798838725,"cmd":"scope","ok":true}
+{"t":1798838725,"cmd":"scope","args":["--help"],"ok":false}
+{"t":1798838725,"cmd":"session","args":["set","loadfog","--description","the person's report (2027-01-01): a game loaded in Ebonheart's fog by night; the dungeon loaded has none"],"ok":true}
+{"t":1798838725,"cmd":"session","args":["set","loadfogback","--description","a game saved in Ebonheart's fog by night, a dungeon without fog loaded, then the saved game: its fog put on again"],"ok":true}
+{"t":1798838725,"cmd":"session","args":["set","loadfogdeath","--description","a death in Ebonheart's fog (an edit: the personality 0), the main menu, a dungeon without fog loaded"],"ok":true}
+{"t":1798838725,"cmd":"session","args":["set","loadfoggrove","--description","a game loaded in Elden Grove, fogged by its INF's noon light; the dungeon loaded has no fog"],"ok":true}
+{"t":1798838725,"cmd":"session","args":["set","loadfogtown","--description","a clear village saved, fogged by an edit, then loaded: clear again"],"ok":true}
+{"t":1798838725,"cmd":"session","args":["set","loadrain","--description","a game loaded in a village's rain; the dungeon loaded has none"],"ok":true}
+{"t":1798838857,"cmd":"mods","args":["--sessions","loadfog,loadfogback,loadfogdeath,loadfoggrove,loadfogtown,loadrain","--jobs","4"],"ok":true}
+{"t":1798838917,"cmd":"mods","args":["--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart","--jobs","4"],"ok":true}

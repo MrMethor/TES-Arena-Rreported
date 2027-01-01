@@ -1,0 +1,7 @@
+# From questblackgateout's tick 58 (Ebonheart in fog by night), a scenario: the player's personality 0, so the next
+# minute's check kills; the death's film, the intro, the main menu, LOAD GAME, the first slot (a dungeon without fog).
+2880000:{enter} {enter} {enter}
+2887000:{esc}
+2892000:{click 320 30}
+2895000:{click 320 10}
+2915000:{hold left 600}

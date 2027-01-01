@@ -1,0 +1,34 @@
+description = "a clear village saved, fogged by an edit, then loaded: clear again"
+inputs = "loadfogtown.inputs"
+seconds = 664.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "d3e6bd4536845aa35e7c2724dbe89701b741f98d3929a4af9e68e1f84f938b3f"
+run = "0d6ba55461956fb01ad3939a4bd9e6b9c46bb63e4b283ea2623445fdf18207b6"
+ticks = 123
+clockwork = "0.1.0"
+memory = "1372238396ded673e4f24188da4d9b8ec23b2f4f2ddfe44f2ac35425c65e5d21"
+identity = "c529bc9af4352b89ff267c37733690b7a6f6980f18ab3a43f1716995ecb90c23"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "as savetown: no level gained"
+value = 0
+
+[[edit]]
+tick = 50
+at = "place_fog"
+note = "a scenario: the village in fog once it is saved"
+value = 1
+
+[[edit]]
+tick = 50
+at = "place_fog_again"
+note = "a scenario: the village in fog once it is saved"
+value = 1

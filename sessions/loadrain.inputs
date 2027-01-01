@@ -1,0 +1,6 @@
+# From rain's tick 30 (the village in the rain): LOAD GAME, the first slot (a dungeon): no rain goes on there.
+642000:{keydown esc}
+642300:{keyup esc}
+645000:{click 192 132}
+647000:{click 320 10}
+665000:{hold left 600}

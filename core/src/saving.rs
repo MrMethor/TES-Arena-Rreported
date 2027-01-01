@@ -599,8 +599,8 @@ impl Arena {
 
     /// `+2625D`: the slot clicked loaded, if it holds a game: save_slot its; the digitized sound stopped
     /// (`+23BAC`, the presentation's); no SAVEGAME there, "No game saved here...." (a message box that waits) and
-    /// the release wait again. Else the music let go (`+2FE28`), the automap written (`+2404C`), the light table
-    /// read (`+234CA`), "Kindly waiteth", the running game's files deleted (`+261FA`) and the slot's copied to
+    /// the release wait again. Else the music let go (`+2FE28`), the automap written (`+2404C`), the fog cleared
+    /// (`+234CA`), "Kindly waiteth", the running game's files deleted (`+261FA`) and the slot's copied to
     /// them (`+26671`), the city data checked (`+242AE`), the slot's files read into the state, and the level set
     /// up (`[CD42]`).
     fn load_slot(&mut self, tick: &Tick) -> Polled {
@@ -617,6 +617,8 @@ impl Arena {
         self.voice_stopped(tick);
         self.music_driver.stop_song(tick);
         self.write_automap_entry();
+        // +262A7: the fog of the place the player is in cleared, its light tables with it (`loadfog`).
+        self.fog_cleared();
         self.message_box(tick, KINDLY_WAITETH);
         // Shown while the game is read: a picture between ticks (Rrecreate D269: death's tick 14, 44 refreshes).
         self.drawn.push(Drawn::Held);

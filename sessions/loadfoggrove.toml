@@ -1,0 +1,16 @@
+description = "a game loaded in Elden Grove, fogged by its INF's noon light; the dungeon loaded has no fog"
+inputs = "loadfoggrove.inputs"
+seconds = 1089.0
+
+[from]
+session = "questgrove"
+tick = 55
+cycle = 8454323571
+
+[trace]
+hash = "eca5a500e86fa42378808e2dcc05bb9773699c69b0dd95cb02a65d7acd735ba6"
+run = "b14993719d80fbbe1f33a438a6e51df76a036bb088bf50a520307bcf376485d5"
+ticks = 82
+clockwork = "0.1.0"
+memory = "bed64f1e6719f27449b8417c5221bba54286cc9be6c892dac4864b93de8cac9c"
+identity = "d29644fdc3e69e231af565c6a63b5172e183c227167aa845102e9e1c15cf8dcb"

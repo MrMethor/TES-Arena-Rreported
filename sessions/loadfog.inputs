@@ -1,0 +1,7 @@
+# From questblackgateout's tick 58 (Ebonheart in fog by night, place_fog 83h): the game menu (Esc), LOAD GAME, the first
+# slot, the game's own save in a dungeon without fog (the person's report, 2027-01-01).
+2827000:{keydown esc}
+2827300:{keyup esc}
+2830000:{click 192 132}
+2832000:{click 320 10}
+2850000:{hold left 600}

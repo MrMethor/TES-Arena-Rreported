@@ -1,0 +1,6 @@
+# From questgrove's tick 55 (Elden Grove, fogged by its noon light 81h): LOAD GAME, the first slot (a dungeon without fog).
+1061000:{keydown esc}
+1061300:{keyup esc}
+1064000:{click 192 132}
+1066000:{click 320 10}
+1084000:{hold left 600}
