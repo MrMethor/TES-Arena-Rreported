@@ -1,0 +1,6 @@
+# From snowvillage's tick 28: LOAD GAME, the first slot (a dungeon): from a village in the snow.
+633348:{keydown esc}
+633648:{keyup esc}
+636348:{click 192 132}
+638348:{click 320 10}
+654348:{hold left 600}

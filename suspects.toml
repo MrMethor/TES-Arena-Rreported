@@ -665,6 +665,10 @@ session = "loadempty"
 run = "ff26cf19b26a107a7d383884c2464f0201ecf36d47dadf79034f214edd15909a"
 
 [[ran]]
+session = "loadfar"
+run = "ce9e614d9c42ce0a319e33e3e55d52cc63cd6b1a14e1a838d3b756b5912c644f"
+
+[[ran]]
 session = "loadfog"
 run = "538d375da54b493a5e9cda7a7b000e5a25e9ea4cb8c267db85a30cba390c6cfb"
 
@@ -691,6 +695,18 @@ run = "0e4f23f6125819bda899c33ec1c31f7d6e3c2b6d1d3e981c6e1b360c58fa1888"
 [[ran]]
 session = "loadrain"
 run = "afbbdeff93fe36c41ceed3b5dd8d4a449cfc2cba07aab471f80eecc4fb50666f"
+
+[[ran]]
+session = "loadsnow"
+run = "6b8a53ffad38f3b7863f2eec4926325dfd5333f44ade5cce2e44f22a8e386247"
+
+[[ran]]
+session = "loadtavern"
+run = "784e10de68ea359959aece901318bc510cac89bcbdb00ce706a6bee1c2fbbc42"
+
+[[ran]]
+session = "loadwild"
+run = "4e314fc619660d1b485116b227314de99713300d57fbd8d9bedf07d3ac568eb3"
 
 [[ran]]
 session = "lock"
@@ -2233,6 +2249,7 @@ sessions = [
     "zerokilltwo",
     "wildstartinn",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2526,6 +2543,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2737,6 +2758,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2895,6 +2920,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3019,6 +3048,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3461,6 +3494,7 @@ sessions = [
     "wildstartinn",
     "mapnoteleft",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4228,6 +4262,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4561,6 +4599,7 @@ sessions = [
     "loadfogtown",
     "loadfogback",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4736,6 +4775,7 @@ sessions = [
     "wildinnroom",
     "wildstartinn",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5028,6 +5068,7 @@ sessions = [
     "saveguards",
     "loadfogtown",
     "loadfogback",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -5311,6 +5352,7 @@ sessions = [
     "zerokilltwo",
     "wildstartinn",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5501,6 +5543,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5673,6 +5716,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5845,6 +5889,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6017,6 +6062,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6186,6 +6232,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6355,6 +6402,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6527,6 +6575,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6699,6 +6748,7 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6828,6 +6878,8 @@ sessions = [
     "wildinnroom",
     "wokenpast",
     "wildstartinn",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6957,6 +7009,8 @@ sessions = [
     "wildinnroom",
     "wokenpast",
     "wildstartinn",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7226,6 +7280,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7493,6 +7549,8 @@ sessions = [
     "zerokilltwo",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7696,6 +7754,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7899,6 +7959,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8051,6 +8113,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8319,6 +8383,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8588,6 +8654,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8857,6 +8925,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9126,6 +9196,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9395,6 +9467,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9664,6 +9738,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9834,6 +9910,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9976,6 +10054,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10118,6 +10198,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10260,6 +10342,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10399,6 +10483,7 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10538,6 +10623,7 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10680,6 +10766,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10822,6 +10910,8 @@ sessions = [
     "wildstartinn",
     "loadfogtown",
     "loadrain",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11133,6 +11223,8 @@ sessions = [
     "wildwhereinn",
     "wildstartinn",
     "loadfoggrove",
+    "loadwild",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11443,6 +11535,8 @@ sessions = [
     "wildwhereinn",
     "wildstartinn",
     "loadfoggrove",
+    "loadwild",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11832,6 +11926,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12221,6 +12319,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12610,6 +12712,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13000,6 +13106,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13390,6 +13500,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13780,6 +13894,10 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14165,6 +14283,9 @@ sessions = [
     "loadfoggrove",
     "loadfogtown",
     "loadrain",
+    "loadwild",
+    "loadsnow",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14436,6 +14557,7 @@ sessions = [
     "wildwhereinn",
     "wildstartinn",
     "loadfoggrove",
+    "loadwild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14732,6 +14854,7 @@ sessions = [
     "wildwhereinn",
     "wildstartinn",
     "loadfoggrove",
+    "loadwild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15029,6 +15152,7 @@ sessions = [
     "wildwhereinn",
     "wildstartinn",
     "loadfoggrove",
+    "loadwild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15239,6 +15363,10 @@ sessions = [
     "worldmapback",
     "wildstartinn",
     "loadfogtown",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15391,6 +15519,7 @@ sessions = [
     "t-53",
     "t-8",
     "twohanded",
+    "loadfar",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -16067,6 +16196,7 @@ sessions = [
     "whereisnear",
     "whereisstore",
     "whereisone",
+    "loadfar",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -16301,6 +16431,7 @@ sessions = [
     "wildstartinn",
     "mapnoteleft",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16535,6 +16666,7 @@ sessions = [
     "wildstartinn",
     "mapnoteleft",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16769,6 +16901,7 @@ sessions = [
     "wildstartinn",
     "mapnoteleft",
     "loadfogdeath",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16899,6 +17032,7 @@ sessions = [
     "rescuelair",
     "sheetartifact",
     "sheetdesc",
+    "loadfar",
 ]
 verdict = "not a bug: strcat (+09BD0) scanning for the end of the destination text at DS:1044, the 500-byte buffer text_buffer_first names by its first byte: the destination's message (+273F3) built there, inside the buffer"
 provenance = "agent"
@@ -17064,6 +17198,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: +09C30 compares two NUL-ended names to their NULs: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads, collision_grid its first 256 bytes as +0FB3A uses them, and this is another use of it; and +23F1E's names, the new note's at DS:1044 (a 500-byte buffer whose first byte text_buffer_first names) and a note's at DS:1144"
 provenance = "agent"
@@ -17514,6 +17652,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -18002,6 +18144,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -18263,6 +18409,7 @@ sessions = [
     "spellmklight",
     "spellmkname",
     "worldmapback",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -18700,6 +18847,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -19220,6 +19371,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19449,6 +19604,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19678,6 +19836,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19907,6 +20068,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20056,6 +20220,7 @@ sessions = [
     "wildcrypt",
     "wildstartinn",
     "mapnoteleft",
+    "loadwild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20111,6 +20276,7 @@ sessions = [
     "wildcrypt",
     "wildstartinn",
     "mapnoteleft",
+    "loadwild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20362,6 +20528,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20522,6 +20691,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20682,6 +20855,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20840,6 +21017,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20998,6 +21179,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21158,6 +21343,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21318,6 +21507,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21845,6 +22038,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -22201,6 +22398,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -22368,6 +22569,7 @@ sessions = [
     "wildstartinn",
     "saveguards",
     "loadfogtown",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -22528,6 +22730,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -22688,6 +22894,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -22855,6 +23065,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -23457,6 +23670,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -24872,6 +25089,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -25031,6 +25252,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -25149,6 +25374,9 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -25285,6 +25513,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: a load (saveengn_read) clears DS:1294 to 12BB as 10 dwords, encounter_taunted's word among them"
 provenance = "agent"
@@ -25370,6 +25602,10 @@ sessions = [
     "loadrain",
     "loadfogback",
     "loadfogdeath",
+    "loadwild",
+    "loadsnow",
+    "loadtavern",
+    "loadfar",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -25546,6 +25782,7 @@ sessions = [
     "saveguards",
     "mapnoteleft",
     "loadfogtown",
+    "loadfar",
 ]
 verdict = "not a bug: +26814 builds a file name in place (the AUTOMAP name around the digits): the name's other characters, not past the digits"
 provenance = "agent"
@@ -26080,6 +26317,7 @@ sessions = [
     "rename",
     "rescuelair",
     "worldmapback",
+    "loadfar",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"

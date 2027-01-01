@@ -1,0 +1,17 @@
+# From savetown's end (the village Neugrad Watch saved as "town" in the third slot): journey2's long journey to Archon in Black
+# Marsh, then LOAD GAME, the third slot, there: another climate's town, horizon and sky to the village's.
+664500:{keydown lshift}
+664600:{keydown m}
+664900:{keyup m}
+665000:{keyup lshift}
+667500:{click 480 160}
+671500:{mouse 496 130 0}
+672500:{click 496 130}
+675500:{click 206 120}
+678500:{click 124 181}
+720000:{click 320 100}
+727000:{keydown esc}
+727300:{keyup esc}
+730000:{click 192 132}
+732000:{click 320 34}
+752000:{hold left 600}

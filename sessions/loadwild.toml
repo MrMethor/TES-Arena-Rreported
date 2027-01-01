@@ -1,0 +1,16 @@
+description = "a game loaded: from the wilderness"
+inputs = "loadwild.inputs"
+seconds = 681.0
+
+[from]
+session = "wild"
+tick = 20
+cycle = 5225051028
+
+[trace]
+hash = "f714ac0783eb777140f4ca9e083a3e2303bf5c6c975235de53796c9d4355cf36"
+run = "4e314fc619660d1b485116b227314de99713300d57fbd8d9bedf07d3ac568eb3"
+ticks = 71
+clockwork = "0.1.0"
+memory = "957eb2d646163d3ed23977416894db409d74f40acc4d01e1a28278e3c09b0e45"
+identity = "309eb44dea6efb06ebde34523f30936e496cda32611cec9cbe24947bd1590025"

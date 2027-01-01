@@ -1,0 +1,16 @@
+description = "a game loaded: from a tavern, its song and its people"
+inputs = "loadtavern.inputs"
+seconds = 672.0
+
+[from]
+session = "tavern"
+tick = 30
+cycle = 5150802671
+
+[trace]
+hash = "dae3935fd93f18a9dfbad762e7e5806b69d490fc3363d7f93f67f082c47b41b9"
+run = "784e10de68ea359959aece901318bc510cac89bcbdb00ce706a6bee1c2fbbc42"
+ticks = 68
+clockwork = "0.1.0"
+memory = "73c48ae2aaf018e5048ef6cededc4af6c6916e5b60c550a7ddb5e58a1e4e883d"
+identity = "9504c51b130710bf33b6551a32f0fe3b28c26592c5b32287af231e181d184d31"

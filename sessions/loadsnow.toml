@@ -1,0 +1,22 @@
+description = "a game loaded: from a village in the snow"
+inputs = "loadsnow.inputs"
+seconds = 658.0
+
+[from]
+session = "snowvillage"
+tick = 28
+cycle = 5045450115
+
+[trace]
+hash = "be9d5284f7ccd08bafee3a8ab686d6419135aeab992e33b5c5ddaf300754bbbe"
+run = "6b8a53ffad38f3b7863f2eec4926325dfd5333f44ade5cce2e44f22a8e386247"
+ticks = 64
+clockwork = "0.1.0"
+memory = "4ea581c85c0574a70701628281ee89d90a49fcefda507b0fa5bf524765cf43fb"
+identity = "1c6c99993b62514b6c6c7f0244218e511f074fc55b4fd2d31cd19adbdc15c8c0"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0

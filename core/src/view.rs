@@ -3024,9 +3024,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             light,
             8,
         );
-        // +0C49A, +0C8DD: DS:CD97's 8, its record's flag 2.
+        // +0C49A, +0C8DD: DS:CD97's 8, its record's flag 2, before the clip's bottom is put back (+0D222): the view's
+        // last row of it isn't mirrored (`loadfar`, a puddle at the player's feet).
         if flags & 2 != 0 {
-            reflection(self.painter.buffer, (left, top), (sw, sh), &self.painter.clip, p.horizon);
+            reflection(self.painter.buffer, (left, top), (sw, sh), &clip, p.horizon);
         }
     }
 }

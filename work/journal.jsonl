@@ -33757,3 +33757,73 @@
 {"t":1798838725,"cmd":"session","args":["set","loadrain","--description","a game loaded in a village's rain; the dungeon loaded has none"],"ok":true}
 {"t":1798838857,"cmd":"mods","args":["--sessions","loadfog,loadfogback,loadfogdeath,loadfoggrove,loadfogtown,loadrain","--jobs","4"],"ok":true}
 {"t":1798838917,"cmd":"mods","args":["--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart","--jobs","4"],"ok":true}
+{"t":1798838945,"cmd":"start","args":["questblackgateout","--tick","58"],"ok":true}
+{"t":1798839104,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
+{"t":1798839521,"cmd":"show","args":["ACD.EXE+00B89"],"ok":true}
+{"t":1798839521,"cmd":"show","args":["ACD.EXE+00B89","--asm"],"ok":true}
+{"t":1798839539,"cmd":"trace","args":["savetown","--tick","124"],"ok":true}
+{"t":1798839539,"cmd":"trace","args":["journey2","--tick","2"],"ok":true}
+{"t":1798839539,"cmd":"trace","args":["journey2","--tick","20"],"ok":false}
+{"t":1798839539,"cmd":"trace","args":["journey2","--tick","40"],"ok":false}
+{"t":1798839539,"cmd":"trace","args":["journey2","--tick","50"],"ok":false}
+{"t":1798839540,"cmd":"trace","args":["journey2","--tick","60"],"ok":false}
+{"t":1798839543,"cmd":"trace","args":["journey2","--tick","8"],"ok":true}
+{"t":1798839544,"cmd":"trace","args":["journey2","--tick","10"],"ok":true}
+{"t":1798839544,"cmd":"trace","args":["journey2","--tick","12"],"ok":true}
+{"t":1798839544,"cmd":"trace","args":["journey2","--tick","13"],"ok":true}
+{"t":1798839544,"cmd":"trace","args":["journey2","--tick","14"],"ok":true}
+{"t":1798839544,"cmd":"trace","args":["journey2","--tick","15"],"ok":true}
+{"t":1798839544,"cmd":"frame","args":["journey2","--tick","15","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/j15.png"],"ok":true}
+{"t":1798839551,"cmd":"session","args":["add","loadfar","--seconds","796","--from","savetown","--tick","124","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadfar.inputs"],"ok":true}
+{"t":1798839590,"cmd":"record","args":["loadfar"],"ok":true}
+{"t":1798839590,"cmd":"trace","args":["loadfar","--tick","15"],"ok":true}
+{"t":1798839590,"cmd":"trace","args":["loadfar","--tick","17"],"ok":true}
+{"t":1798839590,"cmd":"trace","args":["loadfar","--tick","20"],"ok":true}
+{"t":1798839590,"cmd":"trace","args":["loadfar","--tick","30"],"ok":true}
+{"t":1798839590,"cmd":"trace","args":["loadfar","--tick","60"],"ok":true}
+{"t":1798839595,"cmd":"show","args":["ACD.EXE+3137D"],"ok":true}
+{"t":1798839595,"cmd":"trace","args":["loadfar","--tick","100"],"ok":true}
+{"t":1798839595,"cmd":"frame","args":["loadfar","--tick","16","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/f16.png"],"ok":true}
+{"t":1798839595,"cmd":"frame","args":["loadfar","--tick","50","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/f50.png"],"ok":true}
+{"t":1798839595,"cmd":"frame","args":["loadfar","--tick","99","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/f99.png"],"ok":true}
+{"t":1798839595,"cmd":"frame","args":["loadfar","--tick","100","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/f100.png"],"ok":true}
+{"t":1798839598,"cmd":"peek","args":["loadfar","--tick","60","location_name","place_fog","weather","location_province"],"ok":true}
+{"t":1798839604,"cmd":"session","args":["set","loadfar","--seconds","757","--description","a game saved in Neugrad Watch loaded in Archon in Black Marsh after the long journey there: another province's town"],"ok":true}
+{"t":1798839659,"cmd":"record","args":["loadfar"],"ok":true}
+{"t":1798839659,"cmd":"trace","args":["loadfar","--tick","999"],"ok":false}
+{"t":1798839659,"cmd":"frame","args":["loadfar","--tick","172","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/f.png"],"ok":true}
+{"t":1798839684,"cmd":"compare","args":["loadfar","--transplant","1"],"ok":false,"session":"loadfar","end":"tick 16: the screen"}
+{"t":1798839711,"cmd":"watch","args":["loadfar","ACD.EXE+5B997","--tick","16"],"ok":true}
+{"t":1798839711,"cmd":"peek","args":["loadfar","--tick","15","time_of_day","light_block","light_levels","dark_colours","world_flags","world_flags2","player_state"],"ok":true}
+{"t":1798839722,"cmd":"watch","args":["loadfar","ACD.EXE+5B997","--len","1","--tick","16","--ticks","1","--path"],"ok":false}
+{"t":1798839724,"cmd":"show","args":["ACD.EXE+078A8","--asm"],"ok":true}
+{"t":1798839732,"cmd":"show","args":["ACD.EXE+0E37F","--asm"],"ok":true}
+{"t":1798839758,"cmd":"watch","args":["loadfar","clip_rect","--tick","15","--ticks","2"],"ok":true}
+{"t":1798839764,"cmd":"show","args":["ACD.EXE+0D18E","--asm"],"ok":true}
+{"t":1798839769,"cmd":"show","args":["ACD.EXE+0C0F1","--asm"],"ok":true}
+{"t":1798839769,"cmd":"show","args":["ACD.EXE+0C746","--asm"],"ok":true}
+{"t":1798839861,"cmd":"compare","args":["loadfar","--transplant","1"],"ok":true,"session":"loadfar","end":"match"}
+{"t":1798839874,"cmd":"trace","args":["snowvillage","--tick","28"],"ok":true}
+{"t":1798839874,"cmd":"trace","args":["wild","--tick","20"],"ok":true}
+{"t":1798839874,"cmd":"trace","args":["tavern","--tick","30"],"ok":true}
+{"t":1798839874,"cmd":"session","args":["add","loadsnow","--seconds","658","--from","snowvillage","--tick","28","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadsnow.inputs","--description","a game loaded: from a village in the snow"],"ok":true}
+{"t":1798839875,"cmd":"session","args":["add","loadtavern","--seconds","672","--from","tavern","--tick","30","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadtavern.inputs","--description","a game loaded: from a tavern, its song and its people"],"ok":true}
+{"t":1798839875,"cmd":"session","args":["add","loadwild","--seconds","681","--from","wild","--tick","20","--inputs","/tmp/claude-0/s/779491527089/scratchpad/fog/loadwild.inputs","--description","a game loaded: from the wilderness"],"ok":true}
+{"t":1798839884,"cmd":"record","args":["loadsnow"],"ok":true}
+{"t":1798839886,"cmd":"record","args":["loadwild"],"ok":true}
+{"t":1798839887,"cmd":"record","args":["loadtavern"],"ok":true}
+{"t":1798839889,"cmd":"compare","args":["loadsnow","--transplant","1"],"ok":true,"session":"loadsnow","end":"match"}
+{"t":1798839889,"cmd":"compare","args":["loadwild","--transplant","1"],"ok":true,"session":"loadwild","end":"match"}
+{"t":1798839890,"cmd":"compare","args":["loadtavern","--transplant","1"],"ok":true,"session":"loadtavern","end":"match"}
+{"t":1798839895,"cmd":"frame","args":["snowvillage","--tick","28","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/s28.png"],"ok":true}
+{"t":1798839895,"cmd":"frame","args":["snowvillage","--tick","31","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/s31.png"],"ok":true}
+{"t":1798839895,"cmd":"frame","args":["loadsnow","--tick","6","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/fog/s6.png"],"ok":true}
+{"t":1798839895,"cmd":"trace","args":["snowvillage","--tick","31"],"ok":true}
+{"t":1798839900,"cmd":"session","args":["edit","loadsnow","1","player_record.experience","0","--note","a scenario: the experience none (no new level on the way)"],"ok":true}
+{"t":1798839909,"cmd":"record","args":["loadsnow"],"ok":true}
+{"t":1798839914,"cmd":"compare","args":["loadsnow","--transplant","1"],"ok":true,"session":"loadsnow","end":"match"}
+{"t":1798839923,"cmd":"compare","args":["loadsnow","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798839923,"cmd":"compare","args":["loadwild","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798839923,"cmd":"compare","args":["loadtavern","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798839949,"cmd":"compare","args":["loadfar","--transplant","1","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798840066,"cmd":"suspects","args":["--unlooked","--jobs","4"],"ok":true}

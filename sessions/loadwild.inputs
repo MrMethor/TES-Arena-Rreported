@@ -1,0 +1,6 @@
+# From wild's tick 20: LOAD GAME, the first slot (a dungeon): from the wilderness.
+655818:{keydown esc}
+656118:{keyup esc}
+658818:{click 192 132}
+660818:{click 320 10}
+676818:{hold left 600}

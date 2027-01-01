@@ -1,0 +1,16 @@
+description = "a game saved in Neugrad Watch loaded in Archon in Black Marsh after the long journey there: another province's town"
+inputs = "loadfar.inputs"
+seconds = 757.0
+
+[from]
+session = "savetown"
+tick = 124
+cycle = 5310573136
+
+[trace]
+hash = "1a684f4e4d4ce67ce93ec21d46db6f2d0c054b24f016444c899597d8cf1ae511"
+run = "ce9e614d9c42ce0a319e33e3e55d52cc63cd6b1a14e1a838d3b756b5912c644f"
+ticks = 172
+clockwork = "0.1.0"
+memory = "4756c3c222eff008892a12838bab1febae28a78c4380ea24acbb6f769790e56e"
+identity = "666ee1ed078a77c49dc9964b6e64b25daf537da3325589e6546c786b621aba82"

@@ -1,0 +1,6 @@
+# From tavern's tick 30: LOAD GAME, the first slot (a dungeon): from a tavern, its song and its people.
+646612:{keydown esc}
+646912:{keyup esc}
+649612:{click 192 132}
+651612:{click 320 10}
+667612:{hold left 600}

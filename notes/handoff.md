@@ -20,7 +20,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **2027-01-01, a game loaded in the fog kept it** (the person's report). The port's, not the original's: `load_screen` clears the fog of the place the player is in (`+234CA`)
   before it reads the game, and the port's `load_slot` named that step and didn't do it; the loaded place was lit by FOG.LGT. No session had loaded a game in the fog. Six do now:
   `loadfog` (Ebonheart by night to a dungeon), `loadfogback` (and back into the fog), `loadfogdeath` (after a death, from the main menu), `loadfoggrove` (Elden Grove, fogged by
-  its INF), `loadfogtown` (to a clear village), `loadrain` (from the rain); each matches in every field, frame, picture between ticks, sound and file.
+  its INF), `loadfogtown` (to a clear village), `loadrain` (from the rain); each matches in every field, frame, picture between ticks, sound and file. So do loads from elsewhere,
+  which left nothing behind: `loadfar` (a village's save in another province's town), `loadtavern`, `loadwild`, `loadsnow`. `loadfar`'s arrival in Archon by night showed one more of
+  the port's: a puddle at the view's last row was mirrored a row too far (`+0D21B` lowers the clip for `+0E37F` too, `Walk::flat`).
 - **2027-01-01, the person hears nothing in release f1bccae30** (Rrecreate D327; `notes/releases.md`, "The sound"). Not met here: that release sounds under Wine, over PipeWire
   and PulseAudio, and nothing of its sound had changed. What was found: an output lost during play, or not to be had as the program begins, left it silent until it was
   started again. The output is now kept, and goes by Windows' audio engine and Linux's sound server. Whether that was the person's cause is not known: `arena-stutter.txt`
