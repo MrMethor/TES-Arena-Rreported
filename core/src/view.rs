@@ -893,6 +893,14 @@ impl Eye<'_> {
         Seen { at, heights: heights.map(|z| z.wrapping_add(c.z)), units: 1 }
     }
 
+    /// A listed record's place and height, as [`Eye::seen`].
+    fn seen_within(&self, (x, z, y): (i16, i16, i16), within: [f64; 3]) -> Seen<1, 1> {
+        match &self.finer {
+            Some(f) => Finer { x: f.x - within[0], z: f.z + within[1], y: f.y - within[2], ..*f }.seen([(x, y)], [z], finer::FAR),
+            None => self.seen([(x, y)], [z], finer::FAR),
+        }
+    }
+
     /// `+0AC13`: a world quad as the screen face it makes, with texture `texture`: none if it is turned
     /// away (`+0AE0D`), behind the near plane (`+0B049`), beyond the sides (`+0ADD4`), above the view, or
     /// edge on.
@@ -1010,33 +1018,33 @@ pub struct Painter<'a> {
 }
 
 /// A door on its way as `+0AB37` draws it: its kind (DS:CB38: 1 sliding, 2 raising, 3 splitting), how far open
-/// (DS:CCC4), and the light tables' block (DS:CCC2's) copied after its texture.
+/// (DS:CCC4; here in texels, 8 a step), and the light tables' block (DS:CCC2's) copied after its texture.
 #[derive(Clone, Copy)]
 pub struct Opened<'a> {
     pub kind: u8,
-    pub amount: u16,
+    pub texels: u16,
     pub lights: &'a [u8],
 }
 
 /// A texture's bytes: 64 columns of 64 texels.
 const TEXTURE_SIZE: usize = 0x1000;
 
-/// `+0BAF3`: a door's texture (`from`, 64 columns of 64 texels) as DS:BA54's buffer gets it, open by `amount`: kind 1
+/// `+0BAF3`: a door's texture (`from`, 64 columns of 64 texels) as DS:BA54's buffer gets it, open by `texels`, 8 a step: kind 1
 /// slides it 8 columns a step, those it leaves 0; kind 2 raises each column 8 texels a step, the texels below 0;
 /// kind 3 parts its halves 4 columns a step each way, 0 between them. Kind 1 writes 30h more zeros past the
 /// texture, which the light tables' copy then writes over (+0ABCA): nothing reads them, the slip changes nothing.
-pub fn opened_texture(from: &[u8], kind: u8, amount: u16) -> Vec<u8> {
+pub fn opened_texture(from: &[u8], kind: u8, texels: u16) -> Vec<u8> {
     let at = |i: usize| from.get(i).copied().unwrap_or(0);
     let mut out = vec![0u8; TEXTURE_SIZE];
     match kind {
         1 => {
-            let shift = (usize::from(amount) << 9).min(TEXTURE_SIZE);
+            let shift = (usize::from(texels) << 6).min(TEXTURE_SIZE);
             for (i, b) in out[..TEXTURE_SIZE - shift].iter_mut().enumerate() {
                 *b = at(shift + i);
             }
         }
         2 => {
-            let shift = (usize::from(amount) << 3).min(64);
+            let shift = usize::from(texels).min(64);
             for column in 0..64 {
                 for row in 0..64 - shift {
                     out[column * 64 + row] = at(column * 64 + shift + row);
@@ -1044,7 +1052,7 @@ pub fn opened_texture(from: &[u8], kind: u8, amount: u16) -> Vec<u8> {
             }
         }
         _ => {
-            let shift = (usize::from(amount) << 8).min(0x800);
+            let shift = (usize::from(texels / 2) << 6).min(0x800);
             for i in 0..0x800 - shift {
                 out[i] = at(shift + i);
                 out[0x800 + shift + i] = at(0x800 + i);
@@ -1101,7 +1109,7 @@ impl<'a> Painter<'a> {
         let (built, tables, wall) = match opened {
             Some(o) => {
                 let from = page.get(usize::from(wall.face.texture)..).unwrap_or(&[]);
-                let mut bytes = opened_texture(from, o.kind, o.amount);
+                let mut bytes = opened_texture(from, o.kind, o.texels);
                 bytes.extend(o.lights.iter().copied().chain(std::iter::repeat(0)).take(TEXTURE_SIZE));
                 // +0ABDD: the face's texture at the buffer's start.
                 let mut w = *wall;
@@ -1502,9 +1510,26 @@ pub struct Listed<'a> {
     pub angle: u16,
     /// +12h: an actor's `data`, a citizen's seed (its colours, `+29324`).
     pub data: u16,
+    /// How far past `at` it is, in a picture between two passes ([`Listed::on_its_way`]): nowhere in the game's own.
+    pub within: [f64; 3],
     /// An earlier listing of the same record (a missile listed as it is thrown and again as it flies): the renderer
     /// writes the record itself, so this one finds what that one wrote.
     pub same_as: Option<usize>,
+}
+
+impl Listed<'_> {
+    /// The record seen at `x`, `z`, `y`, on its way between two passes (`crate::between`): in the cell it is over, if it was
+    /// listed in its own.
+    pub(crate) fn on_its_way(&mut self, to: [f64; 3]) {
+        let cell = |x: i16, y: i16| ((x as u16) >> 7, (y as u16) >> 7);
+        let own = self.cell == cell(self.at.0, self.at.2);
+        let whole = to.map(f64::floor);
+        self.at = (whole[0] as i32 as i16, whole[1] as i32 as i16, whole[2] as i32 as i16);
+        self.within = [to[0] - whole[0], to[1] - whole[1], to[2] - whole[2]];
+        if own {
+            self.cell = cell(self.at.0, self.at.2);
+        }
+    }
 }
 
 /// What the view's walk does to the game, found by the step's own walk (unpainted), for the step to apply
@@ -1749,6 +1774,10 @@ pub struct Walk<'a, 'b> {
     cap_texture: u16,
     /// DS:BA82: the face's corners 2 rows up (`+0AB37`, a pit's north or south side).
     raised: bool,
+    /// How much of its last step a door on its way is seen gone, in a picture between two passes: all of it in the game's own.
+    pub door_part: Option<f64>,
+    /// How far open the door of this side is seen, in the steps of `open`.
+    ajar: f64,
     /// `world_flags` & 1000h: the side is a door on its way (`+0D344`).
     moving: bool,
     /// The doors' high bytes the walk stepped (+0CE2D), the last one a cell's.
@@ -1816,6 +1845,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             box_top: 0,
             cap_texture: 0,
             raised: false,
+            door_part: None,
+            ajar: 0.0,
             moving: false,
             doors: Vec::new(),
             door_sounds: Vec::new(),
@@ -2141,6 +2172,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             0xB => {
                 (self.kind, self.transparent, self.door, self.open) = (0xB, 1, lo >> 6, 0);
+                self.ajar = 0.0;
                 if hi & 0x0F != 0 {
                     self.open = self.door_step(at, hi);
                 }
@@ -2230,6 +2262,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             self.door_sounds.push((true, at));
         }
         self.doors.push((at, 0xB0 | (amount as u8) << 1 | closing));
+        let before = f64::from(state >> 1);
+        self.ajar = before + (f64::from(amount) - before) * self.door_part.unwrap_or(1.0);
         amount as u16
     }
 
@@ -2316,12 +2350,11 @@ impl<'a, 'b> Walk<'a, 'b> {
             // +0D344: a swinging door (kind 0) turned on its first edge by (amount + 1) x 16.
             if self.door == 0 {
                 let angle = (self.open + 1) << 4;
-                let (dx, dy) = rotate(
-                    self.eye.sines,
-                    angle,
-                    x1.wrapping_sub(x0),
-                    y1.wrapping_sub(y0),
-                );
+                let (dx, dy) = (x1.wrapping_sub(x0), y1.wrapping_sub(y0));
+                let (dx, dy) = match self.door_part {
+                    Some(_) => finer::ajar(self.ajar, (dx, dy)),
+                    None => rotate(self.eye.sines, angle, dx, dy),
+                };
                 (x1, y1) = (x0.wrapping_add(dx), y0.wrapping_add(dy));
             }
             (self.moving, self.direction) = (false, -1);
@@ -2345,9 +2378,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             // +0ABA4: a door on its way that doesn't swing (DS:CB38 1 to 3) and is open some (DS:CCC4): its
             // texture built (`+0BAF3`) and drawn through DS:CCC2's tables.
-            let opened = (self.kind == 0xB && self.door >= 1 && self.open != 0).then(|| Opened {
+            let texels = (self.ajar * 8.0).round() as u16;
+            let opened = (self.kind == 0xB && self.door >= 1 && texels != 0).then(|| Opened {
                 kind: self.door,
-                amount: self.open,
+                texels,
                 lights: self.sprites.as_ref().map_or(&[][..], |s| s.lights),
             });
             self.painter
@@ -2596,7 +2630,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             ])
         };
         let (x, z, y) = l.at;
-        let Seen { at: [(lateral, depth)], heights: [rz], units } = self.eye.seen([(x, y)], [z], finer::FAR);
+        let Seen { at: [(lateral, depth)], heights: [rz], units } = self.eye.seen_within((x, z, y), l.within);
         if depth <= 20 * units {
             return;
         }
@@ -2699,7 +2733,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         let (x, z, y) = l.at;
         let Seen { at: [(lateral, depth)], heights: [rz], units } =
-            self.eye.seen([(x, y)], [z.wrapping_sub(height as i16)], finer::FAR);
+            self.eye.seen_within((x, z.wrapping_sub(height as i16), y), l.within);
         if depth <= 20 * units {
             return;
         }
@@ -3150,13 +3184,13 @@ mod tests {
     #[test]
     fn an_opening_door_moves_its_texture() {
         let from: Vec<u8> = (0..0x1000).map(|i| (i % 251) as u8 + 1).collect();
-        let slid = opened_texture(&from, 1, 2);
+        let slid = opened_texture(&from, 1, 2 * 8);
         assert_eq!(slid[..0xC00], from[0x400..]);
         assert!(slid[0xC00..].iter().all(|&b| b == 0));
-        let raised = opened_texture(&from, 2, 3);
+        let raised = opened_texture(&from, 2, 3 * 8);
         assert_eq!(raised[64 * 5..64 * 5 + 40], from[64 * 5 + 24..64 * 6]);
         assert!(raised[64 * 5 + 40..64 * 6].iter().all(|&b| b == 0));
-        let parted = opened_texture(&from, 3, 1);
+        let parted = opened_texture(&from, 3, 8);
         assert_eq!(parted[..0x700], from[0x100..0x800]);
         assert!(parted[0x700..0x900].iter().all(|&b| b == 0));
         assert_eq!(parted[0x900..], from[0x800..0xF00]);

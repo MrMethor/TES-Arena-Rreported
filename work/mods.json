@@ -1,5 +1,5 @@
 {
-  "code": "499ba898be902d9061eaac7570859323e8abbb34d24f87b48ba42f85f3022775",
+  "code": "2b89aa963d666d58054a728e617d80583119b2d84e8903eea5baaec6bc78a0d8",
   "mods": {
     "animations": {
       "sessions": 8,
@@ -19,17 +19,17 @@
     "smooth": {
       "sessions": 8,
       "switched": 1194,
-      "pictures": 2665
+      "pictures": 2677
     },
     "smooth:turning=At once": {
       "sessions": 8,
       "switched": 1194,
-      "pictures": 2484
+      "pictures": 2496
     },
     "together": {
       "sessions": 8,
       "switched": 1194,
-      "pictures": 2665
+      "pictures": 2677
     }
   }
 }

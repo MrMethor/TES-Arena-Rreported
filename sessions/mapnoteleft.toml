@@ -1,0 +1,16 @@
+description = "a note on the automap past the level's first column: the original puts it elsewhere"
+inputs = "mapnoteleft.inputs"
+seconds = 522.0
+
+[from]
+session = "dungeon"
+tick = 200
+cycle = 4056895330
+
+[trace]
+hash = "977e28a9d6b129683913ce4e29bbdee5c93e593c99c36b496ac96e8ea61e8ca3"
+run = "17692535b8deda522a57c344a390f683dbd368268b0f08e7eb331a3321a394e3"
+ticks = 45
+clockwork = "0.1.0"
+memory = "82165ea76c8e41345b1be989398b2524695cb7f2fd8e52231aad06a91b61b6ac"
+identity = "a712613b2175bacc93e38b7cb7d411bf19a7a54c7b24f76b6acf3c493fedb3d6"

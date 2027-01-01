@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2027-01-01, a release for Linux** (the person's wish; Rrecreate D325; `notes/releases.md`, "The Linux program") and **Steam's icon** in all three (D326).
+  Trying it, a note on the automap went elsewhere as Enter was pressed: the original's, now `automap_note_before_first_column` (session `mapnoteleft`), kept by default.
+- **2027-01-01, the smooth movement of the others** (Rrecreate D324): creatures, people, missiles, spells and doors. `Arena::others_way` has where the
+  pass before drew each (`shown`, matched by index, kind, picture and race; the wilderness's grid moves undone; further than 96 units is no way),
+  `Scene.on_their_way` places the scene's lists on the way, in fractions (`Listed.within`), and `Walk.door_part` the doors: a swinging one's angle by `finer::ajar`, a
+  sliding one by its texture's single texels (`Opened.texels`). Filmed: a man across the street (talk, tick 10) moved 15 to 20 pixels in every third picture of 60 a
+  second, now 5 to 6 in each; the first dungeon's gate (cell, tick 438) and a Fire Dart (dart, tick 13) in every picture. A walk's pictures, an explosion's and water
+  still step.
 - **2027-01-01, the animations' speed, a mod** (the person's wish; Rrecreate D323; `notes/view.md`, "Animations"): "Animations: Even / Original" on the MODS
   page, even to begin with. The original goes on a picture a pass, 18 a second on a fast PC; the mod holds each longer. The core is as it was.
 - **2027-01-01, the releases' name and icon** (the person's wish; `notes/releases.md`, Rrecreate D322).

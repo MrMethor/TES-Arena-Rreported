@@ -1,6 +1,6 @@
 //! Smooth movement: the world shown as often as the display shows a picture, the player's walk and turning placed between
 //! where one of the game's passes left them and where the next will (Rrecreate D317, its `docs/plans/modern-mode.md`, B). The
-//! game goes on as it did, 18.2 passes a second; what it draws in steps (a creature, a weapon, water) still steps.
+//! game goes on as it did, 18.2 passes a second; what it draws in steps (a creature's legs, a weapon, water) still steps.
 //!
 //! A pass draws its view, then looks at the keys and moves the player. The pictures after it go where it moved them, which is
 //! known by then: they come no later than the original's own. What is left of the wait is from a key to the next pass, up to
@@ -8,13 +8,16 @@
 //! the next pass will make of the keys as they are; and a key let go before that pass saw it is let go to the game after it, so
 //! that the view needn't turn back. That changes when the game sees the key, by less than a pass, and nothing else.
 //!
+//! Creatures, people, what flies and the doors are moved by a pass before it draws them: where the next will have them isn't
+//! known. They go from where the last pass but one drew them to where the last did, 55 ms behind the original's own pictures.
+//!
 //! Every picture is seen finer than the original's whole units and 512ths of a turn (`arena_core::between`), at rest too: rounded
 //! to those, a view that moves by a few of them a picture jumped by up to some pixels, near walls most.
 //!
 //! The mouse's pointer is where the mouse is at every picture, with the arrow of the part of the view it is over; the original
 //! draws it once a pass. The game has the mouse as it had: a pass reads it when it did.
 
-use arena_core::between::{Eye, Held, Way};
+use arena_core::between::{Eye, Held, Others, Way};
 use arena_core::{Arena, Screen};
 use rrc_platform::mods::{About, Mod, Now, Options};
 use rrc_platform::{Host, KeyStates};
@@ -40,14 +43,15 @@ pub struct Smooth {
     ahead: Option<Ahead>,
 }
 
-/// Where a picture is seen from, and where the mouse is in it.
-type Sight = (Eye, Option<(u16, u16)>);
+/// Where a picture is seen from, where the mouse is in it, and how much of their way on the others are.
+type Sight = (Eye, Option<(u16, u16)>, Option<f64>);
 
 /// A pass, and the pictures after it.
 struct Pass {
     number: u64,
-    /// The way of its view, where there are pictures between it and the next.
+    /// The way of its view, where there are pictures between it and the next, and what else it moved.
     way: Option<Way>,
+    others: Others,
     /// Its screen drawn again is what it was: found where it is first needed.
     again: Option<bool>,
     /// How it was last seen, and the picture.
@@ -60,24 +64,27 @@ impl Smooth {
         let last = now.last?;
         if self.pass.as_ref().is_none_or(|pass| pass.number != last.number) {
             let way = if last.sync == "play" { now.state.view_way() } else { None };
-            self.pass = Some(Pass { number: last.number, way, again: None, shown: None });
+            let others = if way.is_some() { now.state.others_way(&last.state) } else { Others::default() };
+            self.pass = Some(Pass { number: last.number, way, others, again: None, shown: None });
         }
         self.pass.as_ref()?.way
     }
 
-    /// The last pass's screen, `frame`, seen from `eye`, the pointer where the mouse is now; none where drawing it again doesn't
-    /// make what it was, so that nothing drawn like it would belong after it.
-    fn seen(&mut self, now: &Now<Arena, Screen>, frame: &Frame, way: &Way, eye: &Eye) -> Option<Frame> {
+    /// The last pass's screen, `frame`, seen from `eye`, the pointer where the mouse is now and the others `part` of their way on;
+    /// none where drawing it again doesn't make what it was, so that nothing drawn like it would belong after it.
+    fn seen(&mut self, now: &Now<Arena, Screen>, frame: &Frame, way: &Way, eye: &Eye, part: f64) -> Option<Frame> {
         let (last, pass) = (now.last?, self.pass.as_mut()?);
-        let from = |eye: &Eye, mouse| last.presentation.seen_from(&last.frame, now.state, eye, mouse);
-        let again = *pass.again.get_or_insert_with(|| from(&way.from, None) == *frame);
+        let from = |eye: &Eye, mouse, others| last.presentation.seen_from(&last.frame, now.state, eye, mouse, others);
+        let again = *pass.again.get_or_insert_with(|| from(&way.from, None, None) == *frame);
         if !again {
             return None;
         }
         let mouse = now.pointer.map(|(x, y)| (x.max(0) as u16, y.max(0) as u16));
         // At rest one picture is all the pass's.
-        if pass.shown.as_ref().is_none_or(|(sight, _)| *sight != (*eye, mouse)) {
-            pass.shown = Some(((*eye, mouse), from(eye, mouse)));
+        let others = pass.others.any().then_some((&pass.others, part));
+        let sight = (*eye, mouse, others.map(|(_, part)| part));
+        if pass.shown.as_ref().is_none_or(|(shown, _)| *shown != sight) {
+            pass.shown = Some((sight, from(eye, mouse, others)));
         }
         pass.shown.as_ref().map(|(_, seen)| seen.clone())
     }
@@ -146,7 +153,7 @@ impl Mod<Arena, Screen> for Smooth {
             eye = eye.turned(to - eye.angle());
         }
         // At rest too: seen in whole units it would stand up to one of them aside.
-        if let Some(seen) = self.seen(now, frame, &way, &eye) {
+        if let Some(seen) = self.seen(now, frame, &way, &eye, part) {
             *frame = seen;
         }
     }

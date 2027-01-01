@@ -4310,6 +4310,9 @@ pub struct Scene<'a> {
     pub view_camera: Option<view::Camera>,
     /// And between whole units, for a picture between two passes (`Screen::seen_from`): none in the game's own.
     pub finer: Option<finer::Finer>,
+    /// Where such a picture has what is listed (`shown`), by its place there, and how much of its last step a door on its way is seen
+    /// gone: none in the game's own.
+    pub on_their_way: Option<(&'a [Option<[f64; 3]>], f64)>,
     /// `world_frame_count` as the view was drawn (an animated flat's frame by its low byte, the volcano's whole).
     pub view_frames: u16,
     /// What a mod shows in place of the animations' own pictures: none in the game's own.
@@ -4792,6 +4795,7 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
         address: record_address(shown),
         angle: r.angle,
         data: r.data,
+        within: [0.0; 3],
         same_as: None,
     }
 }
@@ -4936,6 +4940,7 @@ impl rrc_runtime::present::Shows for Arena {
             camera,
             view_camera: self.view_camera,
             finer: None,
+            on_their_way: None,
             view_frames: self.clock.frames,
             given: None,
             view_light: self.view_light.clone(),
@@ -6319,7 +6324,13 @@ impl Screen {
             })
             .collect();
         link_same(&scene.shown, &mut listed);
+        for (l, to) in listed.iter_mut().zip(scene.on_their_way.map_or(&[][..], |(to, _)| to)) {
+            if let Some(to) = to {
+                l.on_its_way(*to);
+            }
+        }
         let mut walk = view::Walk::new(cells, eye, painter);
+        walk.door_part = scene.on_their_way.map(|(_, part)| part);
         walk.fading = scene.moving_walls.to_vec();
         walk.begin(scene.side_start);
         walk.sprites = Some(view::Sprites {

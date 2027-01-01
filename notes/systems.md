@@ -383,7 +383,8 @@ in its place (its x word 0 if emptied: freed), the key's 4 bytes and DS:1044's 3
 quirk: a click above the map's first row puts its note 5553h rows away, the division unsigned
 (`automap_note_above_map`); a margin note is tested against the click's column and never found, so it can't be
 edited and a click on it makes another (`automap_margin_note_never_found`); x 0 is both free and the first column
-(`automap_note_column_zero`, a test shows it: no session reaches the column); an empty new note is written
+(`automap_note_column_zero`, a test shows it: no session reaches the column); a click past the level's first column gives a negative one, whose bit 15 is
+the margin's (`automap_note_before_first_column`, session `mapnoteleft`: drawn at x 7FF6h or so, which wraps elsewhere); an empty new note is written
 (`automap_note_empty_kept`). The bytes after a note's zero are written as DS:1044 holds them, which the files'
 comparison checks.
 

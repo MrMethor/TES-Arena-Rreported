@@ -36,7 +36,7 @@ name="Arena-Rreported-${release:-$port_rev}"
 name="${name// /-}"
 
 (cd "$rrecreate" && cargo build --release --target "$target" -p rrc -p clockwork --quiet)
-# The program's icon is the game's own, from the person's copy: it goes into the release, never into the repository.
+# The program's icon is the one Steam shows for the game: it goes into the release, never into the repository.
 PORT_ICON="$("$here/tools/game-icon.sh")"
 export PORT_ICON
 (cd "$here" && cargo build --release --target "$target" -p arena-port -p arena-core --quiet)

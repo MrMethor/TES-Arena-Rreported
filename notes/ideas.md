@@ -5,7 +5,6 @@ A list to choose from, written 2026-12-31 with the person. Nothing here is decid
 
 ## In the plan already
 
-- **Smooth movement of the rest** (begun): creatures, townspeople, missiles, spells and doors, as the player's own movement is.
 - **A new renderer** (large): any resolution, widescreen, a wider field of view. Waits for the person's word.
 - **Mouse look** (medium). Waits for the person's word.
 
@@ -33,7 +32,6 @@ drivers for the Roland MT-32, the AWE32, the Gravis Ultrasound and others beside
 
 ## Where it runs
 
-- **A Linux package** (small): the port runs there already; it is only packaged for Windows and Android. With a gamepad, the Steam Deck.
 - **macOS** (medium): never tried, and there is no Mac to try it on.
 - **A web browser** (large): the sound, the saved games and the player's own game files each need another way there.
 
@@ -72,5 +70,5 @@ drivers for the Roland MT-32, the AWE32, the Gravis Ultrasound and others beside
 
 1. The smooth movement finished.
 2. Quick save and autosave.
-3. The gamepad, then the Linux package.
+3. The gamepad, for the Steam Deck above all.
 4. The new renderer.

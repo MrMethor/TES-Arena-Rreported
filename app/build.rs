@@ -1,4 +1,5 @@
-//! What Windows shows of arena.exe: its icon, a file the release's script names in `PORT_ICON`, and its name. The icon is the
+//! What Windows shows of arena.exe: its icon, a file the release's script names in `PORT_ICON`, and its name. A Linux program has
+//! no icon of its own: its window is given one, and `PORT_ICON` names its pixels (`tools/window-icon.sh`). The icon is the
 //! game's own and isn't in the repository; a build without it has none.
 
 use std::path::PathBuf;
@@ -9,12 +10,19 @@ const NAME: &str = "The Elder Scrolls I: Arena";
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=PORT_ICON");
-    let Ok(icon) = std::env::var("PORT_ICON") else { return };
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo names it"));
+    let system = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let icon = std::env::var("PORT_ICON").ok();
+    let pixels = match &icon {
+        Some(icon) if system == "linux" => std::fs::read(icon).expect("PORT_ICON's pixels are read"),
+        _ => Vec::new(),
+    };
+    std::fs::write(out.join("icon.argb"), pixels).expect("the icon's pixels are written");
+    let Some(icon) = icon else { return };
+    println!("cargo:rerun-if-changed={icon}");
+    if system != "windows" {
         return;
     }
-    println!("cargo:rerun-if-changed={icon}");
-    let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo names it"));
     let (script, object) = (out.join("arena.rc"), out.join("arena.res.o"));
     let version = env!("CARGO_PKG_VERSION");
     let text = format!(

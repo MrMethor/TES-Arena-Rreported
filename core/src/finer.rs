@@ -36,6 +36,16 @@ pub fn turned(angle: f64, x: f64, y: f64) -> (f64, f64) {
     (x * cos - y * sin - 1.0, x * sin + y * cos - 1.0)
 }
 
+/// A swinging door's side (x, y) `ajar` steps open, 1 to 7 as `+0D344` turns it ((steps + 1) x 16): shut it is at no angle, so the
+/// step from there is two steps' turn.
+pub fn ajar(ajar: f64, (x, y): (i16, i16)) -> (i16, i16) {
+    let angle = if ajar < 1.0 { ajar * 32.0 } else { (ajar + 1.0) * 16.0 };
+    let (x, y) = turned(angle, x.into(), y.into());
+    // The unit `turned` takes off comes with the turn.
+    let less = 1.0 - ajar.min(1.0);
+    ((x + less).round() as i16, (y + less).round() as i16)
+}
+
 impl Finer {
     /// `points` of the map and heights as the view sees them, kept as fine as they fit under `far`.
     pub fn seen<const N: usize, const M: usize>(
@@ -74,6 +84,17 @@ mod tests {
         let steps: Vec<f64> = places.windows(2).map(|two| two[1] - two[0]).collect();
         // Each step the next one's, but for what the turn itself changes.
         assert!(steps.windows(2).all(|two| (two[1] - two[0]).abs() < 0.35), "{steps:?}");
+    }
+
+    #[test]
+    fn a_door_swings_evenly_from_shut_to_a_quarter_turn() {
+        let side = (128, 0);
+        assert_eq!(ajar(0.0, side), side);
+        // As the original has it at its own steps: the last is a quarter of a turn.
+        let (x, y) = ajar(7.0, side);
+        assert!(x.abs() <= 1 && (y - 128).abs() <= 1, "{x} {y}");
+        let heights: Vec<i16> = (0..=8).map(|k| ajar(f64::from(k) / 4.0, side).1).collect();
+        assert!(heights.windows(2).all(|two| (1..=14).contains(&(two[1] - two[0]))), "{heights:?}");
     }
 
     #[test]

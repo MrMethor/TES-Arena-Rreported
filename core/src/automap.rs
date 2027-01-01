@@ -387,7 +387,7 @@ impl Arena {
                 continue;
             }
             let (x, y) = (word(note, 0), word(note, 2));
-            let place = if x & 0x8000 != 0 {
+            let place = if note_in_margin(x) {
                 (x & 0x7FFF, y)
             } else {
                 let (column, row) = (x as i16, y as i16);
@@ -441,11 +441,12 @@ impl Arena {
             }
             let (x, y) = (word(note, 0), word(note, 2));
             let width = font.width(note_text(note));
-            if x & 0x8000 != 0 && !rrc_runtime::keeps("automap_margin_note_never_found") {
+            let in_margin = note_in_margin(x);
+            if in_margin && !rrc_runtime::keeps("automap_margin_note_never_found") {
                 let x = x & 0x7FFF;
                 return (x..=x.wrapping_add(width)).contains(&click.0) && (y..=y.wrapping_add(8)).contains(&click.1);
             }
-            let (x, y) = ((x & 0x7FFF) as i16, y as i16);
+            let (x, y) = (if in_margin { x & 0x7FFF } else { x } as i16, y as i16);
             let least = x.wrapping_sub((width / 3 & 0xFF) as i16);
             column <= x && row >= y && row <= y.wrapping_add(2) && column >= least
         })
@@ -483,7 +484,7 @@ impl Arena {
                 if let Some(b) = buffer.get_mut(text.len()) {
                     *b = 0;
                 }
-                let at = if key.0 & 0x8000 != 0 && !rrc_runtime::keeps("automap_margin_note_never_found") {
+                let at = if note_in_margin(key.0) && !rrc_runtime::keeps("automap_margin_note_never_found") {
                     (key.0 & 0x7FFF, key.1)
                 } else {
                     self.note_place(key)
@@ -567,6 +568,13 @@ fn word(note: &[u8], at: usize) -> u16 {
 fn note_text(note: &[u8]) -> &[u8] {
     let text = &note[4..NOTE];
     &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())]
+}
+
+/// Whether a note's x word (bit 15) is a place in the margin rather than the level's column. A column before the level's first
+/// has the bit too, so a note on the sheet there is drawn as the margin's at 7FF6h or so across, which comes out elsewhere on
+/// the screen or not at all (quirk `automap_note_before_first_column`); fixed, one from C000h up is a column.
+fn note_in_margin(x: u16) -> bool {
+    x & 0x8000 != 0 && (x < 0xC000 || rrc_runtime::keeps("automap_note_before_first_column"))
 }
 
 /// Whether a note is free: its x word 0. That is the map's first column's too (quirk `automap_note_column_zero`: a

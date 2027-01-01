@@ -8,7 +8,7 @@
 use crate::drawn::Drawn;
 use crate::finer::Finer;
 pub use crate::movement::Held;
-use crate::{Arena, Modal, Screen, Stage, movement, planes, view};
+use crate::{Arena, Modal, Screen, Shown, Stage, movement, planes, view};
 use rrc_runtime::present::{Frame, Presentation, Shows};
 
 /// Where a view is seen from, and what its floor and ceiling are cast from (`Tables`: a turn, a jump and a fall build them;
@@ -28,12 +28,30 @@ pub struct Way {
     pub to: Eye,
 }
 
+/// What else a pass moved: where the one before it drew each of what its view lists (creatures, people, what flies), by its place
+/// in that list. A pass moves them and the doors before it draws them, so a picture between two passes has them on the way
+/// to where this pass drew them, a pass behind the view.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Others {
+    from: Vec<Option<[f64; 3]>>,
+    doors: bool,
+}
+
 /// Half a turn of `player_angle`'s 512, and half the wilderness's grid: its 128 cells of 128 units go on from the middle as the
 /// player comes near its edge, 64 cells of them put elsewhere.
 const HALF_TURN: i32 = 256;
 const GRID_MOVES: i32 = 64 * 128;
 /// The furthest a pass moves the player, in the map's units: a cell. The fastest walk measured is a quarter of one.
 const FURTHEST: i32 = 128;
+/// The furthest a pass moves anything else: in the sessions a creature 35 at most, an arrow or a spell 50; what was put elsewhere 128
+/// and more.
+const FURTHEST_ELSE: f64 = 96.0;
+
+/// A record's place as the view has it: x, height, y.
+fn place(shown: &Shown) -> [f64; 3] {
+    let r = &shown.record;
+    [(r.x as i16).into(), r.z.into(), (r.y as i16).into()]
+}
 
 /// `angle` as so many of `player_angle`'s units from -256 to 255.
 fn turned(angle: i32) -> i32 {
@@ -107,7 +125,48 @@ impl Way {
     }
 }
 
+impl Others {
+    /// Whether anything is on its way.
+    pub fn any(&self) -> bool {
+        self.doors || self.from.iter().any(Option::is_some)
+    }
+
+    /// Each of `shown` so much of its way on, 0 to 1: none where it is still, or wasn't there.
+    fn at(&self, shown: &[Shown], part: f64) -> Vec<Option<[f64; 3]>> {
+        let on = |from: [f64; 3], to: [f64; 3]| std::array::from_fn(|i| from[i] + (to[i] - from[i]) * part);
+        self.from.iter().zip(shown).map(|(from, shown)| from.map(|from| on(from, place(shown)))).collect()
+    }
+}
+
 impl Arena {
+    /// What the last pass moved besides the view, `before` the state it began with.
+    pub fn others_way(&self, before: &Arena) -> Others {
+        if self.level.inf_key() != before.level.inf_key() {
+            return Others::default();
+        }
+        let same = |a: &Shown, b: &Shown| {
+            (a.index, a.missile, a.effect, a.layer) == (b.index, b.missile, b.effect, b.layer)
+                && (a.record.data, a.record.picture, a.race) == (b.record.data, b.record.picture, b.race)
+        };
+        let from = |now: &Shown| {
+            let to = place(now);
+            let mut from = place(before.shown.iter().rev().find(|then| same(then, now))?);
+            // The wilderness's grid moved on under them.
+            for i in [0, 2] {
+                let by = to[i] - from[i];
+                if (by.abs() - f64::from(GRID_MOVES)).abs() <= FURTHEST_ELSE {
+                    from[i] += by.signum() * f64::from(GRID_MOVES);
+                }
+            }
+            let near = from.iter().zip(to).all(|(from, to)| (to - from).abs() <= FURTHEST_ELSE);
+            (near && from != to).then_some(from)
+        };
+        // A door on its way, as the view found it: its high byte's low bits, 0Eh for one that stands open. The step a click
+        // gives it is one, from shut.
+        let moves = |cell: &u16| cell >> 12 == 0xB && !matches!(cell >> 8 & 0x0F, 0 | 0x0E);
+        Others { from: self.shown.iter().map(from).collect(), doors: self.scene().map.iter().any(moves) }
+    }
+
     /// The way of the view through the last pass; none where the next goes on elsewhere (a level entered, a spell's place, a
     /// screen opened), or where the pass drew more than its view.
     pub fn view_way(&self) -> Option<Way> {
@@ -150,11 +209,21 @@ impl Arena {
 
 impl Screen {
     /// The screen of `state`'s last pass drawn again as it was then, seen from `eye`, the pointer at the `mouse` where that is
-    /// given: `self` and `frame` are what the pass found. From where the pass saw it, with its own pointer, it is the pass's
-    /// own, pixel for pixel, but for the animations a mod gave other pictures ([`crate::given`]).
-    pub fn seen_from(&self, frame: &Frame, state: &Arena, eye: &Eye, mouse: Option<(u16, u16)>) -> Frame {
+    /// given, and the `others` so much of their way on (0 to 1) where that is: `self` and `frame` are what the pass found. From
+    /// where the pass saw it, with its own pointer and the others where it drew them, it is the pass's own, pixel for pixel, but
+    /// for the animations a mod gave other pictures ([`crate::given`]).
+    pub fn seen_from(
+        &self,
+        frame: &Frame,
+        state: &Arena,
+        eye: &Eye,
+        mouse: Option<(u16, u16)>,
+        others: Option<(&Others, f64)>,
+    ) -> Frame {
         let (mut screen, mut frame) = (self.clone(), frame.clone());
         let mut scene = state.scene().with_given(state);
+        let on_their_way = others.map(|(others, part)| (others.at(&state.shown, part), part));
+        scene.on_their_way = on_their_way.as_ref().map(|(to, part)| (to.as_slice(), *part));
         scene.view_camera = Some(eye.camera);
         if let Some(finer) = eye.finer {
             // The compass and the fog go by the view too, not by the player a pass on.
@@ -191,6 +260,27 @@ impl Screen {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Actor;
+
+    #[test]
+    fn the_others_go_from_where_the_pass_before_drew_them_and_what_was_put_elsewhere_doesnt() {
+        let at = |x: u16, index: usize| Shown {
+            record: Actor { x, y: 640, z: -4, ..Actor::default() },
+            index,
+            ..Shown::default()
+        };
+        let mut before = Arena::default();
+        before.shown = vec![at(1000, 16), at(1000, 17), at(1000, 18), at(9300, 19)];
+        let mut now = Arena::default();
+        // One that stands, one that walks, one put elsewhere, one on the wilderness's grid that moved on, one that wasn't there.
+        now.shown = vec![at(1000, 16), at(1010, 17), at(1400, 18), at(1100, 19), at(1000, 20)];
+        let others = now.others_way(&before);
+        assert!(others.any());
+        let half = others.at(&now.shown, 0.5);
+        assert_eq!(half, [None, Some([1005.0, -4.0, 640.0]), None, Some([1104.0, -4.0, 640.0]), None]);
+        assert_eq!(others.at(&now.shown, 1.0)[1], Some([1010.0, -4.0, 640.0]));
+        assert!(!now.others_way(&now.clone()).any());
+    }
 
     #[test]
     fn a_way_goes_from_where_the_pass_saw_to_where_the_next_will_by_the_shorter_turn() {

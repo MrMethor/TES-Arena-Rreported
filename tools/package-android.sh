@@ -50,10 +50,11 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 bash "$here/tools/licences.sh" "$work/licences" arena-android aarch64-linux-android "The app"
-# The icon is the game's own, from the person's copy (ImageMagick makes its larger size): it goes into the app, never into the
-# repository. A launcher cuts it to its shape, so its edges go on past it.
-icon="$("$here/tools/game-icon.sh")"
-convert "$icon" -background black -alpha remove -filter Lanczos -resize 288x288 \
+# The icon is the one Steam shows for the game: it goes into the app, never into the repository. A launcher cuts it to its
+# shape, so its edges go on past it.
+icon="$work/largest.png"
+convert "$("$here/tools/game-icon.sh")[0]" "$icon"
+convert "$icon" -filter Lanczos -resize 288x288 \
   -set option:distort:viewport 432x432-72-72 -virtual-pixel Mirror -distort SRT 0 +repage "$work/whole.png"
 convert "$icon" -filter Lanczos -resize 192x192 "$work/icon.png"
 RRC_LICENCES="$work/licences" RRC_ICON_WHOLE="$work/whole.png" \

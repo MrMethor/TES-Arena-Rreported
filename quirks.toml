@@ -112,6 +112,17 @@ mended = "the division is signed."
 provenance = "agent"
 
 [[quirk]]
+name = "automap_note_before_first_column"
+at = "ACD.EXE+032FE"
+what = "a note's x word marks the margin by its bit 15 (+032FE, +0343C, +031FE), but a click on the automap's sheet right of the level's first column gives a negative column (+03745: the window's first column plus CDh less the click's x over 3), which has the bit too: the note is drawn as a margin one at x 7FF6h or so, whose place in the buffer wraps to another spot on the screen or off it, and a click on it never finds it"
+fix = "an x word from C000h up is a column, drawn and found as the others"
+shown = "mapnoteleft tick 19: the screen"
+plain = "Automap notes past the level's edge jump elsewhere"
+explains = "The top bit of a note's column marks a note in the margin. Columns past the level's edge are negative and have that bit too, so the note is drawn about 32,000 pixels across and wraps to another spot, or off the screen."
+mended = "the map's negative columns are told from the margin."
+provenance = "agent"
+
+[[quirk]]
 name = "automap_note_column_zero"
 at = "ACD.EXE+23FF9"
 what = "a note's x word 0 marks it free (+032FE leaves it undrawn, +23FB3 writes a new note over the first such, +23F1E passes it), but 0 is also the level's first column: a note made there is never drawn and the next note is written over it; and the click's search (+033BF) tests free notes too, so a click on that column's cells at a free note's rows finds it and edits it, written back at x 0 and lost the same way"

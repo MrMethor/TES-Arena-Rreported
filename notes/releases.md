@@ -51,9 +51,10 @@ repository's `sessions\`, commits and pushes them; the cloud session follows the
 
 ## Before a release
 
-- **The name and the icon** (the person's, 2027-01-01; Rrecreate D322): "The Elder Scrolls I: Arena" in the window's bar and under the app's icon; the icon is the
-  game's own ARENA.ICO (64 by 64), which Steam's version has in its folder, read from the person's copy by `tools/game-icon.sh` as a release is packed. It is in
-  the releases at their word and never in the repository. A build without it (`cargo build`) has no icon.
+- **The name and the icon** (the person's, 2027-01-01; Rrecreate D322, D326): "The Elder Scrolls I: Arena" in the window's bar and under the app's icon; the icon is the
+  one Steam shows for the game (the warrior in the horned helmet; not ARENA.ICO of the game's folder, another of the painting's figures). `tools/game-icon.sh` gives it to the
+  packing scripts, made once on a machine by `tools/steam-icon.py` from Steam's own pictures (`~/.rrecreate/arena-steam.ico`; the host
+  `shared.akamai.steamstatic.com` has to be allowed). It is in the releases at the person's word and never in the repository. A build without it (`cargo build`) has no icon.
 - **The code is committed:** the script refuses changes in `core`, `mods`, `app`, `Cargo.toml`, `Cargo.lock`, `standalone.json` or
   `quirks.toml` (a release is of a commit).
 - **The book is current:** after a change to the mapping or the knowledge, `rrc standalone` writes `standalone.json`
@@ -123,6 +124,14 @@ The first play package ran the port through `rrc start` from a script ("Play Are
 start from power-on need no recording. The person then said what a port is, a standalone program reading the
 original's files: D226 made the port unpack the program and start from its book itself, and the play package became
 `arena.exe` alone.
+
+## The Linux program
+
+`Arena-Rreported-NAME-linux-x64.tar.gz` (Rrecreate D325), built by `tools/package-linux.sh` on Ubuntu 24.04: `arena` alone, as the Windows zip, with its licences and a
+README. It needs glibc 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 or later), ALSA's library and an X server (Xwayland on a Wayland desktop); the script refuses a
+program that needs more. Tried under a window manager on a display of two monitors: the whole of the first, a window, the keys by their places under a French layout, the
+wheel, the sound, a start with no terminal (the folder asked by `zenity` or `kdialog`), and with Ubuntu 22.04's own libraries. To try that again: its `ubuntu-base`
+archive's `ld-linux-x86-64.so.2 --library-path ... ./arena`. Not tried: a graphical desktop on a real PC, and a Steam Deck.
 
 ## The Android app
 

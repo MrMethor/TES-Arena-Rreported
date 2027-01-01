@@ -33620,3 +33620,21 @@
 {"t":1798770410,"cmd":"start","args":["dart","--tick","13"],"ok":true}
 {"t":1798770414,"cmd":"start","args":["kaelkey","--tick","36"],"ok":true}
 {"t":1798771590,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at 41bccae started 1798769508"}
+{"t":1798772466,"cmd":"show","args":["--asm","+03745"],"ok":false}
+{"t":1798772545,"cmd":"session","args":["add","--help"],"ok":false}
+{"t":1798772545,"cmd":"session","args":["show","dungeon"],"ok":false}
+{"t":1798772545,"cmd":"ticks","args":["dungeon"],"ok":false}
+{"t":1798772556,"cmd":"session","args":["add","mapnoteleft","--from","dungeon","--tick","200","--seconds","522","--inputs","sessions/mapnoteleft.inputs","--description","a note on the automap past the level's first column: the original puts it elsewhere"],"ok":true}
+{"t":1798772566,"cmd":"record","args":["mapnoteleft"],"ok":true}
+{"t":1798772588,"cmd":"compare","args":["mapnoteleft","--transplant","1"],"ok":true,"session":"mapnoteleft","end":"match"}
+{"t":1798772593,"cmd":"frame","args":["mapnoteleft","--tick","40","--screen","--out","/tmp/claude-0/s/779491527089/scratchpad/lin/o.png"],"ok":true}
+{"t":1798772607,"cmd":"quirk","args":["automap_note_before_first_column","--at","ACD.EXE+032FE","--what","a note's x word marks the margin by its bit 15 (+032FE, +0343C, +031FE), but a click on the automap's sheet right of the level's first column gives a negative column (+03745: the window's first column plus CDh less the click's x over 3), which has the bit too: the note is drawn as a margin one at x 7FF6h or so, whose place in the buffer wraps to another spot on the screen or off it, and a click on it never finds it","--fix","an x word from C000h up is a column, drawn and found as the others","--plain","Automap notes past the level's edge jump elsewhere"],"ok":true}
+{"t":1798772718,"cmd":"compare","args":["mapnoteleft","--transplant","1"],"ok":true,"session":"mapnoteleft","end":"match"}
+{"t":1798772728,"cmd":"compare","args":["mapnoteleft","--transplant","1","--fix","automap_note_before_first_column"],"ok":false}
+{"t":1798772758,"cmd":"suspects","args":["mapnoteleft"],"ok":true}
+{"t":1798772758,"cmd":"quirk","args":["automap_note_before_first_column"],"ok":true}
+{"t":1798772901,"cmd":"start","args":["classlist","--tick","4"],"ok":true}
+{"t":1798773432,"cmd":"mods","args":["--jobs","4"],"ok":false}
+{"t":1798773485,"cmd":"mods","args":["--jobs","4","--sessions","collapsemonsters,death,menuloaddeath,menuloaddeathexit,pilfercaught,spelldisease,spelltransfer,weaponclass,weaponclassraces,wildstart"],"ok":true}
+{"t":1798773587,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
+{"t":1798773656,"cmd":"mods","args":["--jobs","4"],"ok":true}

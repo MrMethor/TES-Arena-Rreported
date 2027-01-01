@@ -1,0 +1,11 @@
+# From the dungeon session's tick 200, the player near the level's first columns: the automap (M, held), then a note on
+# the map's sheet past the level's first column, left of the margin (clicks give x twice the game's): "out" at
+# (200, 80); then one where the original draws it, "two"; then Esc (held) closes it.
+508300:{keydown m}
+508600:{keyup m}
+510800:{click 400 80}
+512300:out{enter}
+514800:{click 236 120}
+516300:two{enter}
+518800:{keydown esc}
+519100:{keyup esc}
