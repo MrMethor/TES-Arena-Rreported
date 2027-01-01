@@ -33609,3 +33609,6 @@
 {"t":1798767855,"cmd":"start","args":["streets","--tick","80"],"ok":true}
 {"t":1798767858,"cmd":"start","args":["dungeon","--tick","200"],"ok":true}
 {"t":1798767915,"cmd":"start","args":["talk","--tick","10"],"ok":true}
+{"t":1798768617,"cmd":"mods","args":["--jobs","4"],"ok":true}
+{"t":1798768725,"cmd":"mods","args":["--bugs","--jobs","4"],"ok":true}
+{"t":1798769483,"cmd":"work","args":["--played","--all","--jobs","3"],"ok":false}

@@ -1,6 +1,11 @@
 {
-  "code": "89034de222d73e7c98811832a14e855ce0de24b7981ae8cf83bbe6ffe256b610",
+  "code": "499ba898be902d9061eaac7570859323e8abbb34d24f87b48ba42f85f3022775",
   "mods": {
+    "animations": {
+      "sessions": 8,
+      "switched": 1194,
+      "pictures": 2272
+    },
     "lighter": {
       "sessions": 8,
       "switched": 1194,
