@@ -7,9 +7,13 @@
   "ticks": 59,
   "fed": [],
   "differs": null,
-  "fields_only": false,
-  "drew": true,
-  "unsounded": [],
-  "port": "fb8175bed52e62dea3fc5eebe19f6861867fcea9e1072a16c87fe11f0c8e4095",
+  "fields_only": true,
+  "drew": false,
+  "unsounded": [
+    "opl",
+    "pcm",
+    "mixer"
+  ],
+  "port": "1ebd1af1c9691efa4c51f7f3dcb8bf24a8dc725db5274260330f23323e4de34f",
   "by": "comparison"
 }
